@@ -44,7 +44,7 @@ const ARTIKELLISTA = (typeof ARTIKLAR !== 'undefined' && Array.isArray(ARTIKLAR)
 
 /* --- Artiklar --- */
 const formateraDatum = (iso) =>
-  new Date(iso).toLocaleDateString('sv-SE', { year: 'numeric', month: 'short', day: 'numeric' });
+  new Date(iso).toLocaleDateString('sv-SE', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC'});
 
 function artikelRadHTML(a) {
   return `

@@ -19,7 +19,7 @@ ErrorDocument 405 /404.html
 ErrorDocument 410 /404.html
 ErrorDocument 500 /404.html
 
-# ---------- 3. Rotfallback för ikoner ----------
+# ---------- 3. Rotfallback ----------
 # Alla bilder ligger i /bilder/, men vissa klienter hämtar dessa
 # sökvägar direkt från domänroten utan att läsa HTML-taggarna:
 # webbläsare och RSS-läsare tar /favicon.ico, iOS tar
@@ -28,6 +28,9 @@ ErrorDocument 500 /404.html
   RedirectMatch 301 ^/favicon\.ico$ https://portalcs.se/bilder/favicon.ico
   RedirectMatch 301 ^/favicon\.svg$ https://portalcs.se/bilder/favicon.svg
   RedirectMatch 301 ^/apple-touch-icon(-precomposed)?\.png$ https://portalcs.se/bilder/apple-touch-icon.png
+
+  RewriteCond %{HTTP_HOST} !^portalcs\.se$ [NC]
+  RewriteRule ^ https://portalcs.se%{REQUEST_URI} [R=302,L]
 
   RedirectMatch 301 ^/og-image\.png$ https://portalcs.se/bilder/og-image.png
   RedirectMatch 301 ^/(integritetspolicy|leverantorsinfo|sarbarhetsrapportering)$ https://portalcs.se/$1.html
@@ -55,7 +58,7 @@ AddType text/plain .txt
   Header always set Cross-Origin-Embedder-Policy "require-corp"
   Header always set X-Permitted-Cross-Domain-Policies "none"
   
-  # HSTS — (24 timmar). Se intern README-LOOPIA.md innan det höjs.
+  # HSTS. Se intern README-LOOPIA.md innan det höjs.
   # includeSubDomains och preload är MEDVETET utelämnade eftersom
   # subdomäner planeras. Läs varningen innan de läggs till.
   Header always set Strict-Transport-Security "max-age=86400"
