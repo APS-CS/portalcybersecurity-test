@@ -38,6 +38,12 @@
   --measure:       720px;     /* läsbredd för text */
   --radius:        12px;
   --radius-sm:     8px;
+
+  /* --- Mått som följer enheten --- */
+  --header-h:      74px;                        /* sidhuvudets höjd */
+  --gutter:        clamp(20px, 5.5vw, 28px);    /* sidmarginal, mjuk mellan 320 och 510 px */
+  --tap:           44px;                        /* minsta träffyta för finger */
+  --rail-fade:     clamp(.75rem, 6vw, 3rem);    /* kanttoning på tjänstebanan */
 }
 /* ▲▲▲  SLUT PÅ VARUMÄRKESPROFIL  ▲▲▲ */
 
@@ -46,17 +52,28 @@
 
 /* ===================== GRUND ===================== */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  /* Ankarlänkar (#tjanster, #kontakt) hamnar annars under det fasta sidhuvudet. */
+  scroll-padding-top: calc(var(--header-h) + 12px);
+  /* iOS förstorar annars texten när telefonen vrids till liggande. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 body {
   margin: 0;
   font-family: var(--font-body);
   color: var(--ink);
   background: var(--bg);
   line-height: 1.7;
-  font-size: 17px;
+  /* rem i stället för px: följer besökarens egen textstorlek.
+     Glider mjukt från 16 px (smal mobil) till 17 px (cirka 420 px och uppåt). */
+  font-size: clamp(1rem, .96rem + .25vw, 1.0625rem);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
+/* Ingen fördröjning för dubbeltrycks-zoom på det som går att trycka på. */
+a, button { touch-action: manipulation; }
 img { max-width: 100%; display: block; }
 a { color: var(--accent); text-decoration: none; }
 
@@ -67,11 +84,24 @@ h1, h2, h3 {
   letter-spacing: -.01em;
   margin: 0 0 .5em;
   color: var(--navy);
+  /* Långa sammansatta ord får inte sticka ut ur skärmen. */
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 5 5;
+  -webkit-hyphenate-limit-before: 5;
+  -webkit-hyphenate-limit-after: 5;
+  text-wrap: balance;
 }
 p { margin: 0 0 1em; }
 
-.container { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: 28px; }
-section { padding: clamp(72px, 11vw, 132px) 0; }
+/* max() med säkra ytor: innehållet går fritt från kamerahack och rundade
+   hörn när telefonen ligger ned (kräver viewport-fit=cover i HTML). */
+.container {
+  width: 100%; max-width: var(--maxw); margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left));
+  padding-right: max(var(--gutter), env(safe-area-inset-right));
+}
+section { padding: clamp(56px, 11vw, 132px) 0; }
 
 /* Liten etikett ovanför rubriker */
 .eyebrow {
@@ -98,46 +128,52 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
   cursor: pointer;
   transition: background .18s ease, border-color .18s ease, color .18s ease;
   white-space: nowrap;
+  min-height: var(--tap);
 }
+.btn:active { transform: scale(.98); }
 .btn-primary { background: var(--accent); color: var(--accent-ink); }
-.btn-primary:hover { background: var(--accent-dark); }
+@media (hover: hover) { .btn-primary:hover { background: var(--accent-dark); } }
 .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
-.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+@media (hover: hover) { .btn-ghost:hover { border-color: var(--accent); color: var(--accent); } }
 
 /* Tunn textlänk med pil */
 .link-arrow {
   display: inline-flex; align-items: center; gap: .4em;
   font-weight: 600; font-size: .95rem;
 }
+.link-arrow:active svg { transform: translateX(3px); }
 .link-arrow svg { width: 16px; height: 16px; transition: transform .15s ease; }
-.link-arrow:hover svg { transform: translateX(3px); }
+@media (hover: hover) { .link-arrow:hover svg { transform: translateX(3px); } }
 
 /* ===================== LOGOTYP ===================== */
 .logo { display: inline-flex; align-items: center; line-height: 1; }
 .logo-img { height: 32px; width: auto; display: block; }
 .site-footer .logo-img { height: 36px; }
 @media (max-width: 720px) { .logo-img { height: 28px; } }
+.site-header .logo, .footer-logo { min-height: var(--tap); }
 
 /* ===================== HEADER ===================== */
 .site-header {
   position: sticky; top: 0; z-index: 50;
+  background: rgba(251, 251, 248, .92);                          /* äldre mobilwebbläsare */
   background: color-mix(in srgb, var(--bg) 85%, transparent);
+  -webkit-backdrop-filter: blur(10px);                             /* Safari före 18 */
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line-soft);
 }
-.nav { display: flex; align-items: center; justify-content: space-between; height: 74px; }
+.nav { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); }
 .nav-links { display: flex; align-items: center; gap: 2.2rem; list-style: none; margin: 0; padding: 0; }
 .nav-links a { color: var(--muted); font-size: .95rem; font-weight: 500; transition: color .15s ease; }
-.nav-links a:hover { color: var(--ink); }
+@media (hover: hover) { .nav-links a:hover { color: var(--ink); } }
 .nav-actions { display: flex; align-items: center; gap: 1rem; }
 .nav-toggle {
   display: none; background: none; border: 1px solid var(--line);
-  border-radius: 8px; width: 42px; height: 42px; cursor: pointer; color: var(--ink);
+  border-radius: 8px; width: var(--tap); height: var(--tap); padding: 0; cursor: pointer; color: var(--ink);
 }
 .nav-toggle svg { width: 22px; height: 22px; margin: auto; }
 
 /* ===================== HERO ===================== */
-.hero { padding: clamp(80px, 13vw, 150px) 0 clamp(64px, 9vw, 110px); position: relative; }
+.hero { padding: clamp(56px, 13vw, 150px) 0 clamp(48px, 9vw, 110px); position: relative; }
 .hero::before {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
   top: -8%; right: -4%; width: 480px; height: 480px;
@@ -146,7 +182,7 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
 }
 @media (max-width: 720px) { .hero::before { width: 320px; height: 320px; opacity: .7; } }
 .hero .container { max-width: 860px; }
-.hero h1 { font-size: clamp(2.6rem, 6.5vw, 4.6rem); font-weight: 500; margin-bottom: .3em; }
+.hero h1 { font-size: clamp(2.3rem, 1.4rem + 4.6vw, 4.6rem); font-weight: 500; margin-bottom: .3em; }
 .hero .lead {
   font-size: clamp(1.1rem, 2.2vw, 1.3rem); color: var(--muted);
   max-width: 600px; margin: 0 0 2.2rem;
@@ -157,7 +193,7 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
 .rule { height: 1px; background: var(--line-soft); border: 0; margin: 0; }
 
 /* ===================== SEKTIONSHUVUD ===================== */
-.section-head { max-width: var(--measure); margin-bottom: 3.5rem; }
+.section-head { max-width: var(--measure); margin-bottom: clamp(2rem, 6vw, 3.5rem); }
 .section-head h1,
 .section-head h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); font-weight: 500; }
 .section-head p { color: var(--muted); font-size: 1.1rem; margin-bottom: 0; }
@@ -192,18 +228,19 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
   border-bottom: 1px solid var(--line);
   transition: padding-left .2s ease;
 }
-.article-row:hover { padding-left: 10px; }
+.article-row:active h3 { color: var(--accent); }
+@media (hover: hover) { .article-row:hover { padding-left: 10px; } }
 .row-meta {
-  display: flex; align-items: center; gap: .8rem;
+  display: flex; align-items: center; flex-wrap: wrap; gap: .1rem .8rem;
   font-size: .78rem; color: var(--faint); margin-bottom: .5rem;
 }
 .row-meta .cat,
 .tag { color: var(--accent); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .article-row h3 {
-  font-size: 1.4rem; font-weight: 500; color: var(--ink); margin-bottom: .35rem;
+  font-size: clamp(1.2rem, 1rem + 1vw, 1.4rem); font-weight: 500; color: var(--ink); margin-bottom: .35rem;
   transition: color .15s ease;
 }
-.article-row:hover h3 { color: var(--accent); }
+@media (hover: hover) { .article-row:hover h3 { color: var(--accent); } }
 .article-row p { color: var(--muted); font-size: .98rem; margin-bottom: 0; max-width: var(--measure); }
 
 /* Filterknappar */
@@ -213,7 +250,7 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
   background: transparent; border: 1px solid var(--line); color: var(--muted);
   padding: .45em 1.1em; border-radius: 999px; cursor: pointer; transition: all .15s ease;
 }
-.filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+@media (hover: hover) { .filter-btn:hover { border-color: var(--accent); color: var(--accent); } }
 .filter-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
 /* ===================== KONTAKT / CTA ===================== */
@@ -223,7 +260,11 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
 .contact p { color: var(--muted); max-width: 520px; margin: 0 auto 2rem; font-size: 1.1rem; }
 
 /* ===================== FOOTER ===================== */
-.site-footer { border-top: 1px solid var(--line); padding: 3rem 0 2.5rem; font-size: .92rem; }
+.site-footer {
+  border-top: 1px solid var(--line); font-size: .92rem;
+  /* Går fritt från hemindikatorn längst ned på telefoner utan hemknapp. */
+  padding: 3rem 0 max(2.5rem, calc(1.5rem + env(safe-area-inset-bottom)));
+}
 .footer-logo { margin-bottom: 2rem; }
 
 .footer-grid {
@@ -240,7 +281,7 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
 }
 .footer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
 .footer-list a { color: var(--muted); transition: color .15s ease; }
-.footer-list a:hover { color: var(--accent); }
+@media (hover: hover) { .footer-list a:hover { color: var(--accent); } }
 
 .footer-social a { display: inline-flex; align-items: center; gap: .7rem; }
 .social-icon {
@@ -250,7 +291,12 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
   transition: background .15s ease, border-color .15s ease, color .15s ease;
 }
 .social-icon svg { width: 17px; height: 17px; }
-.footer-social a:hover .social-icon {
+@media (hover: hover) {
+  .footer-social a:hover .social-icon {
+    background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+  }
+}
+.footer-social a:active .social-icon {
   background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
 }
 
@@ -271,14 +317,20 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
 /* ===================== ARTIKELLÄSVY ===================== */
 .article-hero { padding: clamp(56px, 8vw, 96px) 0 0; }
 .article-hero .container { max-width: var(--measure); }
-.back-link { display: inline-flex; align-items: center; gap: .4em; color: var(--muted); font-size: .9rem; margin-bottom: 1.8rem; }
-.back-link:hover { color: var(--accent); }
+.back-link { display: inline-flex; align-items: center; gap: .4em; color: var(--muted); font-size: .9rem; margin-bottom: 1.4rem; }
+@media (hover: hover) { .back-link:hover { color: var(--accent); } }
 .back-link svg { width: 16px; height: 16px; }
-.article-meta { display: flex; align-items: center; gap: .8rem; font-size: .8rem; color: var(--faint); margin-bottom: .9rem; }
-.article-hero h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); font-weight: 500; }
+.article-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .1rem .8rem; font-size: .8rem; color: var(--faint); margin-bottom: .9rem; }
+/* 24 px vid 320 px bredd: "Sårbarhetsrapportering" ryms på en rad. */
+.article-hero h1 { font-size: clamp(1.5rem, .9rem + 3vw, 3.2rem); font-weight: 500; }
 
-.prose { max-width: var(--measure); margin-inline: auto; padding-block: 2.5rem 0; font-size: 1.12rem; }
-.prose h2 { font-size: 1.6rem; font-weight: 500; margin-top: 2.6rem; }
+.prose {
+  max-width: var(--measure); margin-inline: auto; padding-block: clamp(1.5rem, 5vw, 2.5rem) 0;
+  font-size: clamp(1.03rem, .98rem + .4vw, 1.12rem);
+  overflow-wrap: break-word;
+}
+.prose p, .prose li { text-wrap: pretty; }
+.prose h2 { font-size: clamp(1.35rem, 1.15rem + 1vw, 1.6rem); font-weight: 500; margin-top: 2.6rem; }
 .prose h3 { font-size: 1.25rem; font-weight: 600; font-family: var(--font-body); margin-top: 2rem; }
 .prose p { color: var(--ink-soft); }
 .prose ul, .prose ol { color: var(--ink-soft); padding-left: 1.3rem; margin: 0 0 1.3rem; }
@@ -290,7 +342,7 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
 .callout {
   background: color-mix(in srgb, var(--accent) 6%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
-  border-radius: var(--radius); padding: 1.25rem 1.5rem; margin: 2rem 0;
+  border-radius: var(--radius); padding: clamp(1rem, 4vw, 1.25rem) clamp(1.1rem, 4.5vw, 1.5rem); margin: 2rem 0;
 }
 .callout p:last-child { margin-bottom: 0; }
 
@@ -318,19 +370,55 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
   .principles { grid-template-columns: 1fr; gap: 1.8rem; }
 }
 @media (max-width: 720px) {
-  body { font-size: 16px; }
   .nav-links {
-    position: fixed; inset: 74px 0 auto 0; flex-direction: column; align-items: stretch;
+    position: fixed; inset: var(--header-h) 0 auto 0; flex-direction: column; align-items: stretch;
     gap: 0; background: var(--bg); border-bottom: 1px solid var(--line);
-    padding: .5rem 28px 1.5rem;
+    padding: .25rem max(var(--gutter), env(safe-area-inset-right)) 1rem max(var(--gutter), env(safe-area-inset-left));
+    /* Ryms alltid på skärmen, även liggande. dvh räknar bort webbläsarens
+       adressfält; vh-raden är reserv för äldre webbläsare. */
+    max-height: calc(100vh - var(--header-h));
+    max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto; overscroll-behavior: contain;
     transform: translateY(-10px); opacity: 0; visibility: hidden;
     transition: transform .25s ease, opacity .25s ease, visibility .25s ease;
     box-shadow: 0 20px 40px -24px rgba(0,0,0,.25);
   }
   .nav-links.open { transform: translateY(0); opacity: 1; visibility: visible; }
-  .nav-links a { padding: .9rem 0; border-bottom: 1px solid var(--line-soft); }
+  /* display:block ger hela radens bredd som träffyta och jämna avdelare. */
+  .nav-links a { display: block; padding: .9rem 0; border-bottom: 1px solid var(--line-soft); }
+  .nav-links li:last-child a { border-bottom: 0; }
   .nav-toggle { display: grid; }
   .nav-actions .btn { display: none; }
+}
+
+/* ===================== ENHETSANPASSNING ===================== */
+/* Styrs av vad enheten kan, inte av skärmbredd: en surfplatta med finger
+   får stora träffytor, en smal bärbar med mus får dem inte. */
+
+/* Finger som pekdon: minst 44 px träffyta på allt som går att trycka på. */
+@media (pointer: coarse) {
+  .nav-toggle { width: 48px; height: 48px; }
+  .link-arrow, .back-link { min-height: var(--tap); }
+  .back-link { margin-bottom: .8rem; }
+  .filters { gap: .6rem; }
+  .filter-btn { min-height: var(--tap); padding-inline: 1.25em; }
+  .footer-list { gap: .15rem; }
+  .footer-list a, .footer-bottom a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); }
+  .footer-social { gap: .4rem; }
+  .rail-btn { width: 3rem; height: 3rem; }
+}
+/* Surfplatta och liggande telefon: toppmenyn visas som rad men styrs med finger. */
+@media (pointer: coarse) and (min-width: 721px) {
+  .nav-links { gap: 1.4rem; }
+  .nav-links a { display: inline-flex; align-items: center; min-height: var(--tap); padding-inline: .4rem; }
+}
+
+/* Liggande telefon: skärmen är låg, så sidhuvudet krymper och luften minskar. */
+@media (max-height: 480px) and (orientation: landscape) {
+  :root { --header-h: 56px; }
+  .logo-img { height: 26px; }
+  section { padding-block: clamp(40px, 8vh, 72px); }
+  .hero { padding-block: clamp(32px, 8vh, 64px); }
 }
 
 /* ===================== Tjänsterail ===================== */
@@ -357,7 +445,8 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
   transition:background-color .2s ease, color .2s ease, border-color .2s ease;
 }
 .rail-btn svg{ width:1.15rem; height:1.15rem; }
-.rail-btn:hover{ background:var(--navy); color:var(--accent-ink); border-color:var(--navy); }
+@media (hover: hover) { .rail-btn:hover{ background:var(--navy); color:var(--accent-ink); border-color:var(--navy); } }
+.rail-btn:active{ background:var(--navy); color:var(--accent-ink); border-color:var(--navy); }
 .rail-btn:focus-visible{ outline:2px solid var(--navy); outline-offset:3px; }
 
 .icon-play{ display:none; }
@@ -369,8 +458,8 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
   cursor:grab;
   touch-action:pan-y;
   contain:layout paint;
-  -webkit-mask-image:linear-gradient(to right, transparent 0, #000 3rem, #000 calc(100% - 3rem), transparent 100%);
-          mask-image:linear-gradient(to right, transparent 0, #000 3rem, #000 calc(100% - 3rem), transparent 100%);
+  -webkit-mask-image:linear-gradient(to right, transparent 0, #000 var(--rail-fade), #000 calc(100% - var(--rail-fade)), transparent 100%);
+          mask-image:linear-gradient(to right, transparent 0, #000 var(--rail-fade), #000 calc(100% - var(--rail-fade)), transparent 100%);
 }
 .rail-viewport:focus-visible{ outline:2px solid var(--babyblue); outline-offset:4px; }
 [data-rail-drag] .rail-viewport{ cursor:grabbing; }

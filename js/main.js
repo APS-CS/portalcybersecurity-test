@@ -52,11 +52,24 @@ const ARTIKELLISTA = (typeof ARTIKLAR !== 'undefined' && Array.isArray(ARTIKLAR)
   };
   toggle.addEventListener('click', () => setOpen(!links.classList.contains('open')));
   links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+  const isOpen = () => links.classList.contains('open');
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !links.classList.contains('open')) return;
+    if (e.key !== 'Escape' || !isOpen()) return;
     setOpen(false);
     toggle.focus();
   });
+  /* Tryck utanför menyn stänger den. */
+  document.addEventListener('click', (e) => {
+    if (!isOpen() || !(e.target instanceof Element)) return;
+    if (!e.target.closest('.nav-links, .nav-toggle')) setOpen(false);
+  });
+  /* Övergång mobil -> bred layout (vriden telefon, storleksändrat fönster):
+     menyn ska inte ligga kvar som "öppen" när knappen inte längre syns.
+     Brytpunkten måste stämma med max-width: 720px i style.css. */
+  const bred = window.matchMedia('(min-width: 721px)');
+  if (bred.addEventListener) {
+    bred.addEventListener('change', () => { if (isOpen()) setOpen(false); });
+  }
 })();
 
 /* --- Artiklar --- */
