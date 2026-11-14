@@ -133,6 +133,20 @@ stoppar `innerHTML` med flera) och lägg aldrig
 `style="..."`-attribut i markup (CSP:n blockerar dem) — använd klasser i
 `css/style.css`.
 
+## Mobil och mörkt läge
+
+Sajten har en enda kodbas som anpassar sig efter enheten. Brytpunkten för
+mobilmenyn är 720 px och står på två ställen som måste stämma överens:
+`@media (max-width: 720px)` i `css/style.css` och `(min-width: 721px)` i
+`js/main.js`.
+
+Mörkt läge följer enhetens inställning (`prefers-color-scheme`). Det finns
+ingen knapp, eftersom ett sparat val skulle kräva lagring i webbläsaren, och
+integritetspolicyn säger att ingenting lagras. Färgerna för mörkt läge ligger
+direkt efter de ljusa överst i `css/style.css`. Logotypen finns i två
+varianter, `bilder/logo.svg` och `bilder/logo-dark.svg`, som väljs i
+`js/partials.js`. Ändras den ena ska den andra följa med.
+
 ## Varumärke
 
 Färgerna ligger som variabler överst i `css/style.css` (marinblå `--navy` som

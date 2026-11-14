@@ -50,11 +50,17 @@
   const ICON_MENU =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
 
+  // Logotypen finns i två färgsättningar. <picture> låter webbläsaren välja
+  // efter enhetens färgläge utan skript och utan att något sparas.
+  const LOGO =
+    `<picture><source srcset="${base}bilder/logo-dark.svg" media="(prefers-color-scheme: dark)">`
+  + `<img class="logo-img" src="${base}bilder/logo.svg" alt="Portal Cybersecurity"></picture>`;
+
   const header = `
   <header class="site-header">
     <div class="container nav">
       <a class="logo" href="${base}index.html" aria-label="Portal Cybersecurity — startsida">
-        <img class="logo-img" src="${base}bilder/logo.svg" alt="Portal Cybersecurity">
+        ${LOGO}
       </a>
       <nav>
         <ul class="nav-links">
@@ -77,7 +83,7 @@
 
   const footerFull = footer(`
       <a class="logo footer-logo" href="${base}index.html" aria-label="Portal Cybersecurity — startsida">
-        <img class="logo-img" src="${base}bilder/logo.svg" alt="Portal Cybersecurity">
+        ${LOGO}
       </a>
       <div class="footer-grid">
         <p class="footer-about">${OM_TEXT}</p>

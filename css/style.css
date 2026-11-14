@@ -22,7 +22,8 @@
   /* --- Text --- */
   --ink:           #19222E;   /* Rubriker & huvudtext */
   --muted:         #59636F;   /* Brödtext, dämpad */
-  --faint:         #8A929C;   /* Metadata, mycket dämpad */
+  --faint:         #646D78;   /* Metadata, dämpad. Mörkast möjliga gräns för 4,5:1 mot --bg-alt */
+  --label:         #2F6DA6;   /* Små blå etiketter (01, 02 ...). Babyblå ger bara 2,4:1 mot ljus bakgrund */
   --ink-soft:      #36414E;   /* Brödtext i artiklar (prose) */
 
   /* --- Linjer --- */
@@ -39,11 +40,54 @@
   --radius:        12px;
   --radius-sm:     8px;
 
+  --bg-glass:      rgba(251, 251, 248, .92);  /* sidhuvud i webbläsare utan color-mix */
+  --glow:          rgba(106, 172, 219, .20);  /* ljusskenet bakom hero */
+  --shadow:        rgba(0, 0, 0, .25);
+
+  /* Talar om för webbläsaren att båda lägena stöds, så rullningslister
+     och sidans grundfärg följer med redan innan stilmallen har laddats. */
+  color-scheme: light dark;
+
   /* --- Mått som följer enheten --- */
   --header-h:      74px;                        /* sidhuvudets höjd */
   --gutter:        clamp(20px, 5.5vw, 28px);    /* sidmarginal, mjuk mellan 320 och 510 px */
   --tap:           44px;                        /* minsta träffyta för finger */
   --rail-fade:     clamp(.75rem, 6vw, 3rem);    /* kanttoning på tjänstebanan */
+}
+/* --- Mörkt läge ---
+   Följer enhetens inställning. Ingen knapp och ingenting sparas i
+   webbläsaren. Bara färgvariablerna byts; resten av stilmallen är
+   gemensam. --navy är rubrikfärg och blir därför ljus, --accent är
+   länk- och knappfärg och blir ljusblå med mörk text ovanpå.
+   Logotypen byts i js/partials.js (bilder/logo-dark.svg). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --navy:          #e6eef8;
+    --babyblue:      #7ab6e2;
+    --babyblue-soft: #14263d;
+    --blue-mid:      #5a9bd3;
+
+    --accent:        #8cc0ea;
+    --accent-dark:   #add4f3;   /* hover: ljusare i stället för mörkare */
+    --accent-ink:    #0b1524;
+
+    --bg:            #0b1524;
+    --bg-alt:        #101d30;
+    --surface:       #15243a;
+
+    --ink:           #e8edf4;
+    --muted:         #aab5c3;
+    --faint:         #8793a3;
+    --label:         #7ab6e2;
+    --ink-soft:      #cdd5e0;
+
+    --line:          rgba(232, 237, 244, .16);
+    --line-soft:     rgba(232, 237, 244, .09);
+
+    --bg-glass:      rgba(11, 21, 36, .92);
+    --glow:          rgba(106, 172, 219, .14);
+    --shadow:        rgba(0, 0, 0, .6);
+  }
 }
 /* ▲▲▲  SLUT PÅ VARUMÄRKESPROFIL  ▲▲▲ */
 
@@ -147,6 +191,7 @@ section { padding: clamp(56px, 11vw, 132px) 0; }
 
 /* ===================== LOGOTYP ===================== */
 .logo { display: inline-flex; align-items: center; line-height: 1; }
+.logo picture { display: contents; }
 .logo-img { height: 32px; width: auto; display: block; }
 .site-footer .logo-img { height: 36px; }
 @media (max-width: 720px) { .logo-img { height: 28px; } }
@@ -155,7 +200,7 @@ section { padding: clamp(56px, 11vw, 132px) 0; }
 /* ===================== HEADER ===================== */
 .site-header {
   position: sticky; top: 0; z-index: 50;
-  background: rgba(251, 251, 248, .92);                          /* äldre mobilwebbläsare */
+  background: var(--bg-glass);                                     /* äldre mobilwebbläsare */
   background: color-mix(in srgb, var(--bg) 85%, transparent);
   -webkit-backdrop-filter: blur(10px);                             /* Safari före 18 */
   backdrop-filter: blur(10px);
@@ -177,7 +222,7 @@ section { padding: clamp(56px, 11vw, 132px) 0; }
 .hero::before {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
   top: -8%; right: -4%; width: 480px; height: 480px;
-  background: radial-gradient(circle, rgba(106,172,219,.20), rgba(106,172,219,0) 66%);
+  background: radial-gradient(circle, var(--glow), transparent 66%);
   filter: blur(16px);
 }
 @media (max-width: 720px) { .hero::before { width: 320px; height: 320px; opacity: .7; } }
@@ -208,7 +253,7 @@ section { padding: clamp(56px, 11vw, 132px) 0; }
 }
 .service .num {
   font-family: var(--font-body); font-size: .8rem; font-weight: 600;
-  letter-spacing: .1em; color: var(--babyblue); margin-bottom: 1rem; display: block;
+  letter-spacing: .1em; color: var(--label); margin-bottom: 1rem; display: block;
 }
 .service h3 { font-size: 1.3rem; font-weight: 500; margin-bottom: .5rem; }
 .service p { color: var(--muted); font-size: .98rem; margin-bottom: 0; }
@@ -381,7 +426,7 @@ section { padding: clamp(56px, 11vw, 132px) 0; }
     overflow-y: auto; overscroll-behavior: contain;
     transform: translateY(-10px); opacity: 0; visibility: hidden;
     transition: transform .25s ease, opacity .25s ease, visibility .25s ease;
-    box-shadow: 0 20px 40px -24px rgba(0,0,0,.25);
+    box-shadow: 0 20px 40px -24px var(--shadow);
   }
   .nav-links.open { transform: translateY(0); opacity: 1; visibility: visible; }
   /* display:block ger hela radens bredd som träffyta och jämna avdelare. */
