@@ -2,7 +2,8 @@
 .DS_Store
 Thumbs.db
 *.zip
-# Dokumentationen förs i ett eget lokalt förråd utan fjärrförråd och pushas aldrig.
+# Dokumentation och tester förs i egna lokala förråd utan fjärrförråd och pushas aldrig.
 docs/
+test/
 __pycache__/
 *.pyc

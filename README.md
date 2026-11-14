@@ -80,6 +80,10 @@ Sajten driftas på **Loopia** (UNIX-plattformen, Apache 2.4) under
 **portalcs.se**. Det här repot är enbart versionshantering — GitHub
 publicerar ingenting.
 
+Testerna ligger i `test/` och dokumentationen i `docs/`. Båda mapparna är egna
+lokala git-förråd utan fjärrförråd. De ingår inte i det här kodförrådet
+(`.gitignore`) och pushas därför aldrig till GitHub.
+
 Vid uppdatering: kör först testerna (kräver bara Python 3, inga paket):
 
 ```
@@ -93,13 +97,8 @@ meny, filter och tjänstebana och provar sedan angrepp mot sidan (HTML-injektion
 `eval`, exfiltrering, inramning). Det kräver Node 22 eller senare och Chrome,
 inga paket. Lägg till `--external` för att även kontrollera externa länkar.
 
-Alla fynd från granskningen, uppdelade efter kategori och steg i kundresan
-med PoC och underlag för riktlinjer, finns i `docs/`. Mappen är ett eget lokalt
-git-förråd utan fjärrförråd. Den ingår inte i det här kodförrådet (`.gitignore`)
-och pushas därför aldrig till GitHub.
-
 Ladda sedan upp ändrade filer till `public_html/` via Loopias
-filhanterare eller SFTP. Följande hör hemma i repot men ska **inte**
+filhanterare eller SFTP. Följande ska **inte**
 laddas upp: `README.md`, `SECURITY.md`, `artiklar/_mall.html` och mapparna
 `test/` och `docs/` (`.htaccess` blockerar dem som skyddsnät om de ändå råkar följa med).
 
