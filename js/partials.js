@@ -22,8 +22,15 @@
     ['Artiklar',   'artiklar.html'],
     ['Kontakt',    'index.html#kontakt'],
   ];
+  // Markerar aktuell sida i menyn. Bara artikelsidorna har en egen menypunkt;
+  // övriga punkter är ankare på startsidan.
+  const path = window.location.pathname;
+  const iArtiklar = /\/artiklar(\.html|\/)/.test(path);
   const navLinks = () =>
-    NAV.map(([t, h]) => `<li><a href="${base}${h}">${t}</a></li>`).join('\n          ');
+    NAV.map(([t, h]) => {
+      const current = (h === 'artiklar.html' && iArtiklar) ? ' aria-current="page"' : '';
+      return `<li><a href="${base}${h}"${current}>${t}</a></li>`;
+    }).join('\n          ');
 
   // Sidfotens egna länkar.
   const FOOTER_LINKS = [
@@ -57,6 +64,7 @@
   + `<img class="logo-img" src="${base}bilder/logo.svg" alt="Portal Cybersecurity"></picture>`;
 
   const header = `
+  <a class="skip-link" href="#innehall">Hoppa till innehållet</a>
   <header class="site-header">
     <div class="container nav">
       <a class="logo" href="${base}index.html" aria-label="Portal Cybersecurity — startsida">
@@ -126,6 +134,11 @@
     ? window.trustedTypes.createPolicy('portal-html', { createHTML: kontrollera })
     : null;
   const tt = (s) => (policy ? policy.createHTML(s) : kontrollera(s));
+
+  // Mål för genvägen "Hoppa till innehållet". tabindex gör att fokus
+  // faktiskt flyttas dit, inte bara skrollpositionen.
+  const main = document.querySelector('main');
+  if (main && !main.id) { main.id = 'innehall'; main.setAttribute('tabindex', '-1'); }
 
   document.querySelectorAll('[data-include="header"]').forEach(el => { el.outerHTML = tt(header); });
   document.querySelectorAll('[data-include="footer"]').forEach(el => {
