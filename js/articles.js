@@ -7,6 +7,14 @@
    ================================================================= */
 const ARTIKLAR = [
   {
+    titel:    "Claude Fable 5.2 som stöd vid säkerhetsgranskning",
+    utdrag:   "Claude Fable 5.2 användes för att granska webbplatsens säkerhet. Här beskrivs modellens styrkor och begränsningar, hur tekniken kan användas för både angrepp och försvar och vilka lärdomar företag kan dra.",
+    kategori: "Projekt",
+    datum:    "2026-11-14",
+    lasetid:  "8 min",
+    url:      "artiklar/fable-5-2-sakerhetsgranskning.html"
+  },
+  {
     titel:    "AI-drivna cyberhot: vad IVA:s rapport betyder för er",
     utdrag:   "IVA:s rapport pekar på att AI framför allt förändrar takten och skalan i cyberangrepp. Här är vad det betyder och fem saker att börja med.",
     kategori: "Cyberhot",
@@ -47,8 +55,8 @@ const ARTIKLAR = [
     url: "artiklar/miljodata-lackan-sa-skyddar-du-dig.html"
   },
   {
-    titel: "Projektlogg: så byggde jag den här sajten säkert",
-    utdrag: "En genomgång av hur sajten är uppbyggd och vilka säkerhetsval som ligger bakom.",
+    titel: "Projektlogg: säkerhetsvalen bakom webbplatsen",
+    utdrag: "Så är webbplatsen uppbyggd med enkel teknik, få beroenden och skydd i webbläsaren. En genomgång av säkerhetsvalen och vad de innebär i praktiken.",
     kategori: "Projekt",
     datum: "2026-05-10",
     lasetid: "4 min",

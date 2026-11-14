@@ -5,10 +5,11 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'; worker-src 'none'; media-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types portal-html">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Projektlogg: så byggde jag den här sajten säkert — Portal Cybersecurity</title>
+  <title>Projektlogg: säkerhetsvalen bakom webbplatsen — Portal Cybersecurity</title>
   <link rel="canonical" href="https://portalcs.se/artiklar/projektlogg-denna-sajt.html">
-  <meta name="description" content="En genomgång av hur den här sajten är byggd och vilka säkerhetsval som ligger bakom — enkelhet som säkerhetsprincip.">
-  <!-- Ikoner & mobilfärg -->
+  <meta name="description" content="Så är webbplatsen uppbyggd med enkel teknik, få beroenden och skydd i webbläsaren. En genomgång av säkerhetsvalen och vad de innebär i praktiken.">
+
+  <!-- Ikoner och mobilfärg -->
   <link rel="icon" href="../bilder/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../bilder/favicon.ico" sizes="32x32">
   <link rel="apple-touch-icon" href="../bilder/apple-touch-icon.png">
@@ -17,11 +18,14 @@
   <meta name="theme-color" content="#0d2d5e" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1524" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="article">
+  <meta property="og:title" content="Projektlogg: säkerhetsvalen bakom webbplatsen">
+  <meta property="og:description" content="Enkel teknik, få beroenden och kontrollerade skydd. Så har säkerheten påverkat webbplatsens utformning.">
   <meta property="og:image" content="https://portalcs.se/bilder/og-image.png">
 
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body data-base="../">
+
   <div data-include="header"></div>
 
   <main>
@@ -38,37 +42,52 @@
             <span>·</span>
             <span>4 min</span>
           </div>
-          <h1>Projektlogg: så byggde jag den här sajten säkert</h1>
+          <h1>Projektlogg: säkerhetsvalen bakom webbplatsen</h1>
         </div>
       </div>
 
       <div class="container">
         <div class="prose">
-          <p>Den här sajten är medvetet enkel — och det är ett säkerhetsval i sig. Här går jag igenom hur den är byggd och varför, för dig som är nyfiken på hur säkerhetstänk kan se ut i praktiken redan från grunden.</p>
+          <p>Den här webbplatsen är byggd för att presentera information och artiklar. Tekniken har valts efter det behovet. Genom att begränsa antalet funktioner och beroenden blir det lättare att överblicka koden, underhålla webbplatsen och kontrollera säkerheten. Här beskrivs de viktigaste valen och vad de innebär i praktiken.</p>
 
-          <h2>Statisk sajt = mindre angreppsyta</h2>
-          <p>Sajten är byggd med ren HTML, CSS och lite JavaScript. Det finns ingen databas, inget inloggningssystem och ingen serverkod som kan utnyttjas. Färre rörliga delar betyder helt enkelt färre saker som kan gå sönder eller missbrukas.</p>
+          <h2>En statisk webbplats minskar angreppsytan</h2>
+          <p>Webbplatsen består av HTML, CSS och en mindre mängd JavaScript. Sidorna levereras som filer utan någon databas eller inloggningsfunktion. Det finns därför inga användarkonton att ta över och ingen databas att angripa genom webbplatsens funktioner.</p>
 
-          <h2>HTTPS från start</h2>
-          <p>All trafik till och från besökare är krypterad via HTTPS. Det är i dag en självklarhet snarare än ett extra steg — men värt att alltid kontrollera att det faktiskt är påslaget.</p>
+          <p>Det minskar angreppsytan, alltså de delar som en angripare kan försöka utnyttja. Det betyder däremot inte att webbplatsen är riskfri. JavaScript-koden, webbservern och åtkomsten till publiceringen behöver fortfarande skyddas. Även en statisk webbplats kan ändras eller sprida skadligt innehåll om någon får obehörig åtkomst till filerna.</p>
 
-          <h2>Inga onödiga beroenden</h2>
-          <p>Stora ramverk och tredjepartsskript är medvetet bortvalda. Varje extern kodbit man laddar in är något man måste lita på. Färre beroenden, mindre risk.</p>
+          <h2>HTTPS skyddar överföringen</h2>
+          <p>Trafiken mellan besökarens webbläsare och webbplatsen överförs med HTTPS. Det krypterar förbindelsen och skyddar innehållet mot avlyssning och ändringar under överföringen.</p>
+
+          <p>HTTPS är en grundläggande del av skyddet, men säger inte att webbplatsens kod är fri från brister. Certifikatet behöver vara giltigt och besök via HTTP ska styras om till HTTPS. Skyddet behöver alltså fungera även när besökaren inte själv skriver in en krypterad adress.</p>
+
+          <h2>Få beroenden gör koden lättare att kontrollera</h2>
+          <p>Stora ramverk och externa tredjepartsskript har valts bort. Webbplatsens skript och stilmallar hämtas från den egna webbplatsen. Det begränsar beroendet av kod som andra aktörer kan ändra utan att webbplatsens ägare styr över det.</p>
+
+          <p>Färre beroenden innebär också färre komponenter att bevaka och uppdatera. Samtidigt måste den egna koden granskas. Egen kod är inte automatiskt säkrare, men en begränsad kodmängd gör det lättare att förstå vad varje del gör.</p>
+
+          <h2>Webbläsaren får tydliga begränsningar</h2>
+          <p>Sidan anger en säkerhetspolicy, Content Security Policy, som begränsar vilka resurser webbläsaren får ladda och vilken kod den får köra. Skript får exempelvis bara hämtas från den egna webbplatsen. Policyn blockerar även flera funktioner som sidan inte behöver, däribland inbäddade ramar och formuläröverföringar.</p>
+
+          <p>Det ger ett extra skydd om oönskat innehåll skulle hamna på sidan. Policyn behöver dock vara anpassad till webbplatsens funktioner och kontrolleras i webbläsaren. En inställning som ser strikt ut i koden är inte tillräcklig om den saknar stöd eller används fel.</p>
 
           <div class="callout">
-            <p><strong>Principen:</strong> Säkerhet handlar ofta om att <em>ta bort</em> saker, inte lägga till. Det enklaste systemet som löser uppgiften är oftast också det säkraste.</p>
+            <p><strong>Principen:</strong> Varje funktion och beroende ska fylla ett tydligt behov. Det som inte behövs ska heller inte behöva skyddas och underhållas.</p>
           </div>
 
-          <h2>AI som stöd</h2>
-          <p>Delar av koden, testerna och dokumentationen är framtagna med AI-stöd. Allt är granskat av mig, och ansvaret för innehållet är mitt.</p>
+          <h2>AI som stöd i utveckling och granskning</h2>
+          <p>Delar av koden, testerna och dokumentationen har tagits fram med AI-stöd. AI kan hjälpa till att upptäcka möjliga brister och föreslå tester, men även generera felaktig kod eller dra slutsatser som saknar stöd i resultaten.</p>
 
-          <h2>Samma råd jag ger till kunder</h2>
-          <p>Att hålla saker enkla, förstå vad varje del gör och välja beprövade lösningar framför komplicerade genvägar — det är samma grundregler som gäller för en webbplats som för en hel verksamhet. Säkerhet behöver inte vara avancerat för att vara effektivt.</p>
+          <p>Därför behöver både ändringar och tester granskas. Ett godkänt test visar bara att det som faktiskt prövades fungerade under de förutsättningar som gällde. Ansvaret för den publicerade koden och innehållet ligger hos webbplatsens ägare.</p>
+
+          <h2>Säkerheten behöver följas upp</h2>
+          <p>En enkel konstruktion underlättar underhållet, men gör inte webbplatsen underhållsfri. Ändringar kan påverka befintliga skydd, och webbhotellets inställningar kan skilja sig från den lokala testmiljön. Därför behöver relevanta kontroller göras även efter publicering.</p>
+
+          <p>De grundläggande valen är användbara även i större sammanhang: anpassa tekniken efter behovet, begränsa beroenden och kontrollera att skydden fungerar där de ska användas. Enkelheten gör säkerhetsarbetet mer hanterbart. Det är genom granskning och uppföljning som skyddens faktiska verkan kan bedömas.</p>
         </div>
       </div>
     </article>
 
-    <div data-include="cta" data-titel="Nyfiken på hur jag kan hjälpa dig?" data-text="Hör av dig så pratar vi om din situation – helt förutsättningslöst."></div>
+    <div data-include="cta" data-titel="Vill du diskutera säkerheten i din verksamhet?" data-text="Hör av dig för ett samtal om förutsättningar, behov och möjliga nästa steg."></div>
   </main>
 
   <div data-include="footer" data-variant="article"></div>
