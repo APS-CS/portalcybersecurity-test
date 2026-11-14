@@ -94,7 +94,9 @@ meny, filter och tjänstebana och provar sedan angrepp mot sidan (HTML-injektion
 inga paket. Lägg till `--external` för att även kontrollera externa länkar.
 
 Alla fynd från granskningen, uppdelade efter kategori och steg i kundresan
-med PoC och underlag för riktlinjer, finns i [docs/](docs/README.md).
+med PoC och underlag för riktlinjer, finns i `docs/`. Mappen är ett eget lokalt
+git-förråd utan fjärrförråd. Den ingår inte i det här kodförrådet (`.gitignore`)
+och pushas därför aldrig till GitHub.
 
 Ladda sedan upp ändrade filer till `public_html/` via Loopias
 filhanterare eller SFTP. Följande hör hemma i repot men ska **inte**
