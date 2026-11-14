@@ -107,7 +107,7 @@ AddType text/plain .txt
   # Utvecklingsfiler utan inledande punkt.
   RewriteRule (^|/)(_mall\.html|README\.md|SECURITY\.md|_config\.yml|_headers)$ - [NC,R=404,L]
   RewriteRule (^|/)(test|docs|__pycache__|node_modules)(/|$) - [NC,R=404,L]
-  RewriteRule \.(md|py|pyc|mjs|sh|bak|orig|swp|zip|log|sql)$ - [NC,R=404,L]
+  RewriteRule \.(md|py|pyc|mjs|sh|bak|orig|swp|zip|bundle|log|sql)$ - [NC,R=404,L]
 
   # artiklar bor i artiklar.html; mappen artiklar/ innehåller bara artiklarna.
   # Måste ligga före katalogregeln, annars fångar -d den och ger 404.
