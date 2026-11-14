@@ -93,6 +93,9 @@ meny, filter och tjänstebana och provar sedan angrepp mot sidan (HTML-injektion
 `eval`, exfiltrering, inramning). Det kräver Node 22 eller senare och Chrome,
 inga paket. Lägg till `--external` för att även kontrollera externa länkar.
 
+Felen som testerna har hittat, med steg för att återskapa dem, finns i
+[test/FYND.md](test/FYND.md).
+
 Ladda sedan upp ändrade filer till `public_html/` via Loopias
 filhanterare eller SFTP. Följande hör hemma i repot men ska **inte**
 laddas upp: `README.md`, `SECURITY.md`, `artiklar/_mall.html` och mappen
