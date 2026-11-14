@@ -38,8 +38,9 @@ MITRE ATT&CK som utgångspunkt:
 | Skydd | Vad det gör |
 |---|---|
 | Strikt Content-Security-Policy på varje sida | Allt innehåll får bara laddas från egen domän. `connect-src 'none'` stänger fetch, XHR, WebSocket och beacon, alltså de vanliga vägarna att skicka ut data i bakgrunden. Navigering går inte att stänga med CSP, det finns inget direktiv för det som webbläsare implementerar. |
-| Trusted Types (`portal-html`-policy) | I webbläsare med stöd vägrar DOM ta emot HTML som inte gått genom sajtens namngivna policy. All HTML-skrivning samlas därmed på ett fåtal granskningsbara ställen i `js/`. Policyn sanerar inte, den släpper igenom det den får. Skyddet mot främmande kod ligger i `script-src 'self'`, skyddet mot inbäddad markup i artikeldata i `esc()` på raden nedan. |
-| Escaping + URL-validering (`esc`/`safeUrl` i `js/main.js`) | All artikeldata escapas innan rendering; endast `https:`/`mailto:` och relativa länkar släpps igenom |
+| Trusted Types (`portal-html`-policy) | I webbläsare med stöd vägrar DOM ta emot HTML som inte gått genom sajtens namngivna policy. Policyn skapas i `js/partials.js`, exporteras inte och släpper bara igenom de tre färdiga mallarna (sidhuvud och två sidfötter). Allt annat kastar fel. |
+| Ingen HTML-tolkning av data (`el`/`safeUrl` i `js/main.js`) | Artikellistan byggs med `createElement` och `textContent`, så artikeldata kan aldrig bli markup; endast `https:`/`mailto:` och relativa länkar släpps igenom |
+| Automatiska kontroller (`test/site_test.py`) | Verifierar före uppladdning att CSP är identisk på alla sidor och i `.htaccess`, att ingen inbäddad kod eller tredjepartsresurs smugit in, att länkar, sitemap och artikelregister stämmer och att `security.txt` inte håller på att löpa ut |
 | Systemtypsnitt — inga typsnittsfiler | Besökaren laddar ingenting; CSP:n sätter `font-src 'none'` |
 | Referrer-Policy + clickjacking-spärr | Begränsar informationsläckage och inramning av sajten |
 | `.htaccess` | HTTP-säkerhetsheaders (HSTS, `frame-ancestors`, `nosniff` m.m.), blockering av interna filer och avstängd kataloglistning — aktiv i produktion på Loopia (Apache 2.4) |
@@ -79,10 +80,16 @@ Sajten driftas på **Loopia** (UNIX-plattformen, Apache 2.4) under
 **portalcs.se**. Det här repot är enbart versionshantering — GitHub
 publicerar ingenting.
 
-Vid uppdatering: ladda upp ändrade filer till `public_html/` via Loopias
-filhanterare eller SFTP. Tre filer hör hemma i repot men ska **inte**
-laddas upp: `README.md`, `SECURITY.md` och `artiklar/_mall.html`
-(`.htaccess` blockerar dem som skyddsnät om de ändå råkar följa med).
+Vid uppdatering: kör först testerna (kräver bara Python 3, inga paket):
+
+```
+python -m unittest discover -s . -p "*test.py" -v
+```
+
+Ladda sedan upp ändrade filer till `public_html/` via Loopias
+filhanterare eller SFTP. Följande hör hemma i repot men ska **inte**
+laddas upp: `README.md`, `SECURITY.md`, `artiklar/_mall.html` och mappen
+`test/` (`.htaccess` blockerar dem som skyddsnät om de ändå råkar följa med).
 
 ## Lägga till en artikel
 
@@ -111,7 +118,8 @@ laddas upp: `README.md`, `SECURITY.md` och `artiklar/_mall.html`
 
 Allt gemensamt ligger i `js/partials.js`. Menyn definieras i `NAV`-listan och
 används av både sidhuvud och sidfot — en ändring där slår igenom på alla sidor.
-Skriv aldrig HTML till DOM utanför `tt()`-policyn och lägg aldrig
+Skriv aldrig HTML till DOM från andra filer än `partials.js` (testerna
+stoppar `innerHTML` med flera) och lägg aldrig
 `style="..."`-attribut i markup (CSP:n blockerar dem) — använd klasser i
 `css/style.css`.
 

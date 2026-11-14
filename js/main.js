@@ -10,8 +10,15 @@ if (window.top !== window.self) {
 }
 
 
-const esc = (s) => String(s).replace(/[&<>"']/g, c =>
-  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* Bygger ett element utan HTML-tolkning. Text sätts alltid via
+   textContent, så artikeldata kan aldrig bli markup. main.js skriver
+   därmed ingen HTML till DOM och behöver ingen Trusted Types-policy. */
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = String(text);
+  return node;
+};
 
 const safeUrl = (raw) => {
   const u = String(raw).trim();
@@ -23,8 +30,6 @@ const safeUrl = (raw) => {
   if (u.includes(':')) return '#';
   return u;
 };
-
-const tt = (typeof window.PortalTT === 'function') ? window.PortalTT : ((s) => s);
 
 const ARTIKELLISTA = (typeof ARTIKLAR !== 'undefined' && Array.isArray(ARTIKLAR)) ? ARTIKLAR : null;
 
@@ -46,18 +51,18 @@ const ARTIKELLISTA = (typeof ARTIKLAR !== 'undefined' && Array.isArray(ARTIKLAR)
 const formateraDatum = (iso) =>
   new Date(iso).toLocaleDateString('sv-SE', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC'});
 
-function artikelRadHTML(a) {
-  return `
-    <a class="article-row reveal" href="${esc(safeUrl(a.url))}">
-      <div class="row-meta">
-        <span class="cat">${esc(a.kategori)}</span>
-        <span>${esc(formateraDatum(a.datum))}</span>
-        <span>·</span>
-        <span>${esc(a.lasetid)}</span>
-      </div>
-      <h3>${esc(a.titel)}</h3>
-      <p>${esc(a.utdrag)}</p>
-    </a>`;
+function artikelRad(a) {
+  const rad = el('a', 'article-row reveal');
+  rad.setAttribute('href', safeUrl(a.url));
+  const meta = el('div', 'row-meta');
+  meta.append(
+    el('span', 'cat', a.kategori),
+    el('span', '', formateraDatum(a.datum)),
+    el('span', '', '·'),
+    el('span', '', a.lasetid)
+  );
+  rad.append(meta, el('h3', '', a.titel), el('p', '', a.utdrag));
+  return rad;
 }
 
 /* Senaste artiklar (startsidan) — revealas av observern som initieras sist. */
@@ -65,7 +70,7 @@ function artikelRadHTML(a) {
   const wrap = document.querySelector('[data-latest-articles]');
   if (!wrap || !ARTIKELLISTA) return;
   const limit = parseInt(wrap.dataset.latestArticles || '3', 10) || 3;
-  wrap.innerHTML = tt(ARTIKELLISTA.slice(0, limit).map(artikelRadHTML).join(''));
+  wrap.replaceChildren(...ARTIKELLISTA.slice(0, limit).map(artikelRad));
 })();
 
 /* Alla artiklar + kategorifilter (artikelsidan). Vid filtrering efter
@@ -75,9 +80,9 @@ function artikelRadHTML(a) {
   if (!wrap || !ARTIKELLISTA) return;
 
   function render(list) {
-    wrap.innerHTML = tt(list.length
-      ? list.map(artikelRadHTML).join('')
-      : '<p class="articles-empty">Inga artiklar i den här kategorin ännu.</p>');
+    wrap.replaceChildren(...(list.length
+      ? list.map(artikelRad)
+      : [el('p', 'articles-empty', 'Inga artiklar i den här kategorin ännu.')]));
     wrap.querySelectorAll('.reveal').forEach(i => i.classList.add('in'));
   }
   render(ARTIKELLISTA);
@@ -85,9 +90,12 @@ function artikelRadHTML(a) {
   const filterWrap = document.querySelector('[data-filters]');
   if (!filterWrap) return;
   const kategorier = ['Alla', ...new Set(ARTIKELLISTA.map(a => a.kategori))];
-  filterWrap.innerHTML = tt(kategorier.map((k, i) =>
-    `<button class="filter-btn${i === 0 ? ' active' : ''}" data-kat="${esc(k)}">${esc(k)}</button>`
-  ).join(''));
+  filterWrap.replaceChildren(...kategorier.map((k, i) => {
+    const btn = el('button', 'filter-btn' + (i === 0 ? ' active' : ''), k);
+    btn.type = 'button';
+    btn.dataset.kat = k;
+    return btn;
+  }));
   filterWrap.addEventListener('click', (e) => {
     const btn = e.target.closest('.filter-btn');
     if (!btn) return;

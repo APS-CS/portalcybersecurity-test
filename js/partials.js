@@ -10,12 +10,6 @@
    Körs FÖRE main.js (se script-ordningen i varje sida).
    ================================================================= */
 (function () {
-  const policy = window.trustedTypes
-    ? trustedTypes.createPolicy('portal-html', { createHTML: (s) => s })
-    : null;
-  const tt = (s) => (policy ? policy.createHTML(s) : s);
-  window.PortalTT = tt; // delas med main.js, överväger att slå ihop partials med main. 
-
   // Tillåten bas: '' (rot), '../' (artiklar) eller '/' (felsidor som
   // kan serveras på valfritt djup, t.ex. 404). Annat faller tillbaka till ''.
   const base = ['../','/'].includes(document.body.dataset.base)
@@ -112,6 +106,20 @@
         <span>© <span data-year></span> Portal Cybersecurity</span>
         <span><a href="${base}artiklar.html">← Tillbaka till artiklar</a></span>
       </div>`);
+
+  /* Trusted Types. Policyn släpper bara igenom de tre färdiga mallarna
+     ovan, tecken för tecken. Allt annat kastar fel. Den exporteras inte:
+     ingen annan kod kan använda den för att skriva HTML till DOM, och
+     main.js bygger sina element med createElement/textContent. */
+  const MALLAR = new Set([header, footerFull, footerArticle]);
+  const kontrollera = (s) => {
+    if (!MALLAR.has(s)) throw new TypeError('portal-html: okänd mall avvisad');
+    return s;
+  };
+  const policy = (window.trustedTypes && typeof window.trustedTypes.createPolicy === 'function')
+    ? window.trustedTypes.createPolicy('portal-html', { createHTML: kontrollera })
+    : null;
+  const tt = (s) => (policy ? policy.createHTML(s) : kontrollera(s));
 
   document.querySelectorAll('[data-include="header"]').forEach(el => { el.outerHTML = tt(header); });
   document.querySelectorAll('[data-include="footer"]').forEach(el => {

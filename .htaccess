@@ -28,10 +28,6 @@ ErrorDocument 500 /404.html
   RedirectMatch 301 ^/favicon\.ico$ https://portalcs.se/bilder/favicon.ico
   RedirectMatch 301 ^/favicon\.svg$ https://portalcs.se/bilder/favicon.svg
   RedirectMatch 301 ^/apple-touch-icon(-precomposed)?\.png$ https://portalcs.se/bilder/apple-touch-icon.png
-
-  RewriteCond %{HTTP_HOST} !^portalcs\.se$ [NC]
-  RewriteRule ^ https://portalcs.se%{REQUEST_URI} [R=302,L]
-
   RedirectMatch 301 ^/og-image\.png$ https://portalcs.se/bilder/og-image.png
   RedirectMatch 301 ^/(integritetspolicy|leverantorsinfo|sarbarhetsrapportering)$ https://portalcs.se/$1.html
   RedirectMatch 404 ^/(js|css|bilder)/?$
@@ -74,9 +70,6 @@ AddType text/plain .txt
 
 # ---------- 6. Indexering: bara sidorna i sitemap.xml ----------
 <IfModule mod_headers.c>
-  <FilesMatch "\.(js|css|svg|webmanifest|json)$">
-    Header always set X-Robots-Tag "noindex"
-  </FilesMatch>
   <FilesMatch "\.(js|css|svg|webmanifest|json|txt|png|ico)$">
     Header always set X-Robots-Tag "noindex"
   </FilesMatch>
@@ -93,11 +86,28 @@ AddType text/plain .txt
 # ---------- 7. Uppladdning och nekande ----------
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # Tvinga HTTPS. Båda villkoren måste vara uppfyllda för omdirigering:
+  # ligger TLS-avslutningen i en proxy framför Apache är HTTPS "off" men
+  # X-Forwarded-Proto "https", och då får regeln inte slå till (annars
+  # blir det en omdirigeringsloop). ACME-kontrollen undantas.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+  RewriteRule ^ https://portalcs.se%{REQUEST_URI} [R=301,L]
+
+  # Kanoniskt värdnamn (www och alias pekas om till portalcs.se).
+  RewriteCond %{HTTP_HOST} !^portalcs\.se$ [NC]
+  RewriteRule ^ https://portalcs.se%{REQUEST_URI} [R=301,L]
+
+  # Dolda filer och mappar (.git, .vscode, .htaccess ...) utom .well-known.
   RewriteCond %{REQUEST_URI} (^|/)\.(?!well-known(/|$))
   RewriteRule ^ - [R=404,L]
 
   # Utvecklingsfiler utan inledande punkt.
-  RewriteRule (^|/)(_mall\.html|README\.md|SECURITY\.md|_config\.yml|_headers|\.nojekyll)$ - [R=404,L]
+  RewriteRule (^|/)(_mall\.html|README\.md|SECURITY\.md|_config\.yml|_headers)$ - [NC,R=404,L]
+  RewriteRule (^|/)(test|__pycache__|node_modules)(/|$) - [NC,R=404,L]
+  RewriteRule \.(py|pyc|sh|bak|orig|swp|zip|log|sql)$ - [NC,R=404,L]
 
   # artiklar bor i artiklar.html; mappen artiklar/ innehåller bara artiklarna.
   # Måste ligga före katalogregeln, annars fångar -d den och ger 404.
@@ -115,6 +125,7 @@ AddType text/plain .txt
   ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType text/css "access plus 7 days"
   ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType text/javascript "access plus 7 days"
   ExpiresByType image/svg+xml "access plus 30 days"
   ExpiresByType image/png "access plus 30 days"
 </IfModule>
