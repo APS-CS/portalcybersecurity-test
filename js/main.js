@@ -21,12 +21,17 @@ const el = (tag, className, text) => {
 };
 
 const safeUrl = (raw) => {
-  const u = String(raw).trim();
+  if (typeof raw !== 'string') return '#';
+  const u = raw.trim();
   // Ordningen är avsiktlig: kända farliga former avvisas först,
   // sedan tillåtlistan, sist kolonkontrollen. Kolonkontrollen får
   // inte flyttas upp, https: och mailto: innehåller båda kolon.
+  // Blanktecken och styrtecken avvisas helt: webbläsaren tar bort tabb
+  // och radbrytning ur en URL, så "/<tabb>/evil.example" skulle annars
+  // bli "//evil.example".
+  if (!u || /[\s\u0000-\u001f\u007f]/.test(u)) return '#';
   if (u.startsWith('//') || u.includes('\\')) return '#';
-  if (/^(https:|mailto:)/i.test(u)) return u;
+  if (/^(https:\/\/[^/]|mailto:)/i.test(u)) return u;
   if (u.includes(':')) return '#';
   return u;
 };
@@ -38,18 +43,34 @@ const ARTIKELLISTA = (typeof ARTIKLAR !== 'undefined' && Array.isArray(ARTIKLAR)
   const toggle = document.querySelector('.nav-toggle');
   const links = document.querySelector('.nav-links');
   if (!toggle || !links) return;
-  toggle.addEventListener('click', () => {
-    const open = links.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', open);
+  /* Ett enda ställe ändrar menyns tillstånd, så klass, aria-expanded
+     och knappens namn aldrig kan hamna i otakt. */
+  const setOpen = (open) => {
+    links.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? 'Stäng meny' : 'Öppna meny');
+  };
+  toggle.addEventListener('click', () => setOpen(!links.classList.contains('open')));
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !links.classList.contains('open')) return;
+    setOpen(false);
+    toggle.focus();
   });
-  links.querySelectorAll('a').forEach(a =>
-    a.addEventListener('click', () => links.classList.remove('open'))
-  );
 })();
 
 /* --- Artiklar --- */
-const formateraDatum = (iso) =>
-  new Date(iso).toLocaleDateString('sv-SE', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC'});
+const formateraDatum = (iso) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';   // hellre tomt än "Invalid Date"
+  return d.toLocaleDateString('sv-SE', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+};
+
+/* Antal rader på startsidan: heltal 1–50, annars 3. */
+const senasteAntal = (wrap) => {
+  const n = Number(wrap.dataset.latestArticles);
+  return (Number.isInteger(n) && n >= 1 && n <= 50) ? n : 3;
+};
 
 function artikelRad(a) {
   const rad = el('a', 'article-row reveal');
@@ -69,8 +90,7 @@ function artikelRad(a) {
 (function () {
   const wrap = document.querySelector('[data-latest-articles]');
   if (!wrap || !ARTIKELLISTA) return;
-  const limit = parseInt(wrap.dataset.latestArticles || '3', 10) || 3;
-  wrap.replaceChildren(...ARTIKELLISTA.slice(0, limit).map(artikelRad));
+  wrap.replaceChildren(...ARTIKELLISTA.slice(0, senasteAntal(wrap)).map(artikelRad));
 })();
 
 /* Alla artiklar + kategorifilter (artikelsidan). Vid filtrering efter
@@ -94,13 +114,16 @@ function artikelRad(a) {
     const btn = el('button', 'filter-btn' + (i === 0 ? ' active' : ''), k);
     btn.type = 'button';
     btn.dataset.kat = k;
+    btn.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
     return btn;
   }));
   filterWrap.addEventListener('click', (e) => {
     const btn = e.target.closest('.filter-btn');
     if (!btn) return;
-    filterWrap.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    filterWrap.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+    });
     const kat = btn.dataset.kat;
     render(kat === 'Alla' ? ARTIKELLISTA : ARTIKELLISTA.filter(a => a.kategori === kat));
   });

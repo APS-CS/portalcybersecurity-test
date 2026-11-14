@@ -158,6 +158,7 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
 
 /* ===================== SEKTIONSHUVUD ===================== */
 .section-head { max-width: var(--measure); margin-bottom: 3.5rem; }
+.section-head h1,
 .section-head h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); font-weight: 500; }
 .section-head p { color: var(--muted); font-size: 1.1rem; margin-bottom: 0; }
 
@@ -301,6 +302,10 @@ section { padding: clamp(72px, 11vw, 132px) 0; }
 /* ===================== ANIMATIONER ===================== */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
 .reveal.in { opacity: 1; transform: none; }
+/* Utan JavaScript finns ingen som lägger på .in. Visa allt direkt. */
+@media (scripting: none) {
+  .reveal { opacity: 1; transform: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }

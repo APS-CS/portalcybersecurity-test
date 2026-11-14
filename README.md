@@ -84,7 +84,14 @@ Vid uppdatering: kör först testerna (kräver bara Python 3, inga paket):
 
 ```
 python -m unittest discover -s . -p "*test.py" -v
+node test/browser_check.mjs
 ```
+
+Det första kommandot granskar filerna (CSP, länkar, sitemap och reglerna i
+`.htaccess`). Det andra öppnar varje sida i headless Chrome, klickar igenom
+meny, filter och tjänstebana och provar sedan angrepp mot sidan (HTML-injektion,
+`eval`, exfiltrering, inramning). Det kräver Node 22 eller senare och Chrome,
+inga paket. Lägg till `--external` för att även kontrollera externa länkar.
 
 Ladda sedan upp ändrade filer till `public_html/` via Loopias
 filhanterare eller SFTP. Följande hör hemma i repot men ska **inte**
