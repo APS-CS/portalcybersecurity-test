@@ -36,6 +36,7 @@ ErrorDocument 500 /404.html
 # ---------- 4. Teckenkodning ----------
 AddDefaultCharset UTF-8
 AddType text/plain .txt
+AddType application/manifest+json .webmanifest
 
 
 # ---------- 5. Säkerhetsheaders ----------
