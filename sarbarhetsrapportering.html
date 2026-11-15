@@ -23,8 +23,25 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div data-include="header"></div>
-<main>
+  <a class="skip-link" href="#innehall">Hoppa till innehållet</a>
+  <header class="site-header pa-marin">
+    <div class="container header-inner">
+      <a class="logo" href="index.html" aria-label="Portal Cybersecurity — startsida">
+        <img class="logo-img" src="bilder/logo-dark.svg" alt="Portal Cybersecurity" width="98" height="32">
+      </a>
+      <nav class="site-nav" aria-label="Huvudmeny">
+        <ul class="nav-links">
+          <li><a href="index.html#tjanster">Tjänster</a></li>
+          <li><a href="index.html#arbetssatt">Arbetssätt</a></li>
+          <li><a href="artiklar.html">Artiklar</a></li>
+          <li><a href="index.html#kontakt">Kontakt</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn-primary header-cta" href="index.html#kontakt">Boka ett samtal</a>
+    </div>
+    <div class="framsteg" aria-hidden="true"></div>
+  </header>
+<main id="innehall" tabindex="-1">
 <article>
 <div class="article-hero">
 <div class="container">
@@ -171,8 +188,36 @@ Till startsidan
 </div>
 </article>
 </main>
-<div data-include="footer"></div>
-<script src="js/partials.js"></script>
+  <footer class="site-footer">
+    <div class="container">
+      <a class="logo footer-logo" href="index.html" aria-label="Portal Cybersecurity — startsida">
+        <picture><source srcset="bilder/logo-dark.svg" media="(prefers-color-scheme: dark)"><img class="logo-img" src="bilder/logo.svg" alt="Portal Cybersecurity" width="110" height="36"></picture>
+      </a>
+      <div class="footer-grid">
+        <p class="footer-about">Portal Cybersecurity är en oberoende konsultverksamhet inom informations- och cybersäkerhet med bas i Stockholm. Vi arbetar med styrning, regelefterlevnad och beredskap.</p>
+        <nav class="footer-col" aria-labelledby="footer-info">
+          <h2 class="footer-head" id="footer-info">Information</h2>
+          <ul class="footer-list">
+            <li><a href="integritetspolicy.html">Integritetspolicy</a></li>
+            <li><a href="sarbarhetsrapportering.html">Sårbarhetsrapportering</a></li>
+            <li><a href="leverantorsinfo.html">Leverantörsinformation</a></li>
+          </ul>
+        </nav>
+        <div class="footer-col">
+          <h2 class="footer-head" id="footer-social">Följ oss</h2>
+          <ul class="footer-list footer-social" aria-labelledby="footer-social">
+            <li><a href="https://www.linkedin.com/company/portalcybersecurity/" target="_blank" rel="me noopener noreferrer"><span class="social-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.94 5.5a1.94 1.94 0 1 1-3.88 0 1.94 1.94 0 0 1 3.88 0zM3.4 8.9h3.1V21H3.4zm5.6 0h2.97v1.65h.04c.41-.78 1.42-1.6 2.93-1.6 3.13 0 3.71 2.06 3.71 4.74V21h-3.1v-5.66c0-1.35-.02-3.09-1.88-3.09-1.88 0-2.17 1.47-2.17 2.99V21H9z"/></svg></span>LinkedIn</a></li>
+            <li><a href="https://www.facebook.com/portalcybersecurity" target="_blank" rel="me noopener noreferrer"><span class="social-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.9 21v-8.2h2.75l.41-3.19H13.9V7.57c0-.92.26-1.55 1.58-1.55h1.69V3.17c-.29-.04-1.3-.13-2.47-.13-2.44 0-4.11 1.49-4.11 4.23v2.36H7.83v3.19h2.76V21z"/></svg></span>Facebook</a></li>
+            <li><a href="https://www.instagram.com/portalcybersecurity" target="_blank" rel="me noopener noreferrer"><span class="social-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.1" cy="6.9" r="1.1" fill="currentColor" stroke="none"/></svg></span>Instagram</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Portal Cybersecurity · Enskild firma, Sverige</span>
+        <span><a href="mailto:info@portalcs.se">info@portalcs.se</a></span>
+      </div>
+    </div>
+  </footer>
 <script src="js/main.js"></script>
 </body>
 </html>

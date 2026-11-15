@@ -1,0 +1,168 @@
+/* =================================================================
+   POC — bara för poc.html. Laddas efter style.css.
+   Prövar: en scen där man rullar genom portalen, rullberättelse med
+   rityta, ord som tänds vid rullning, bildplatser som täcks av och
+   rubrik som glider in rad för rad. Allt ligger bakom @supports och
+   prefers-reduced-motion. Utan stöd visas samma innehåll i vanlig följd.
+   ================================================================= */
+
+/* Insidan av portalen: ljus i ljust läge, en ton ljusare marin i mörkt. */
+.pa-papper {
+  --bg: #FBFBF8; --bg-alt: #F1F0EA; --surface: #FFFFFF;
+  --ink: #0b1524; --ink-2: #38424f; --link: #0d2d5e; --accent: #8a2c0d; --mark: #b8431c;
+  --line: #6b7480; --rule: rgba(11, 21, 36, .16);
+  background: var(--bg); color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  .pa-papper {
+    --bg: #15243a; --bg-alt: #101d30; --surface: #1b2d47;
+    --ink: #e8edf4; --ink-2: #c5ced9; --link: #a9d0f2; --accent: #f5b79e; --mark: #e88a66;
+    --line: #8793a3; --rule: rgba(232, 237, 244, .2);
+  }
+}
+
+/* ===================== SCENEN ===================== */
+.scen { padding: 0; --px: 74%; --py: 50%; --rx: 150px; --ry: 176px; }
+.scen-ute, .scen-inne { padding: clamp(48px, 7vw, 96px) 0; position: relative; }
+.scen-text { max-width: 40rem; }
+.scen h1 { font-size: clamp(2.6rem, 1.4rem + 5.2vw, 5.5rem); letter-spacing: -.02em; line-height: 1.02; margin-bottom: .35em; }
+.scen .lead { font-size: clamp(1.15rem, 1rem + .6vw, 1.35rem); color: var(--ink-2); max-width: 30em; margin: 0 0 2rem; }
+.scen-ring { display: none; }
+.scen .ingang { margin: 0; max-width: 34rem; }
+.scen .ingang-rubrik { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem); margin-bottom: 1rem; }
+.portal-val { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.portal-val a {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  min-height: 68px; padding: .8rem .25rem; border-bottom: 1px solid var(--rule);
+  color: var(--ink); font-family: var(--font-display); font-size: clamp(1.15rem, 1rem + .6vw, 1.45rem); line-height: 1.25;
+}
+.portal-val svg { width: 22px; height: 22px; flex: none; color: var(--mark); transition: transform .2s ease; }
+@media (hover: hover) {
+  .portal-val a:hover { color: var(--link); }
+  .portal-val a:hover svg { transform: translateX(6px); }
+}
+
+/* ===================== BILDPLATSER ===================== */
+/* Förslag på var bilder kan stå. Inga bilder är framtagna. */
+.bildplats {
+  margin: 0; display: grid; place-items: center; text-align: center;
+  border: 2px dashed var(--line); border-radius: var(--radius);
+  background: repeating-linear-gradient(135deg, transparent 0 14px, var(--rule) 14px 15px), var(--bg-alt);
+  color: var(--ink-2); overflow: hidden;
+}
+.bildplats figcaption, .bildplats > span { display: grid; gap: .35rem; padding: 1rem 1.25rem; max-width: 30rem; font-size: .92rem; line-height: 1.45; }
+.bildplats strong { color: var(--accent); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.bildplats-format { font-size: .85rem; font-variant-numeric: tabular-nums; }
+.bildplats--bred { aspect-ratio: 21 / 9; margin-bottom: clamp(2.5rem, 6vw, 5rem); }
+.bildplats--portratt { aspect-ratio: 4 / 5; max-width: 300px; margin-top: 2rem; }
+.bildplats--portal { width: calc(var(--rx) * 2); height: calc(var(--ry) * 2); border-radius: 50%; margin: 2.5rem auto 0; }
+.bildplats--portal figcaption { padding: 0 2.2rem; font-size: .85rem; }
+.bildplats--tumme { aspect-ratio: 4 / 3; font-size: .78rem; }
+.bildplats--tumme > span { padding: .5rem; font-size: .78rem; }
+@media (max-width: 640px) { .bildplats--bred { aspect-ratio: 4 / 3; } }
+
+.poc .article-row { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); column-gap: 1.5rem; align-items: start; }
+.poc .article-row .bildplats--tumme { grid-row: 1 / span 3; }
+.poc .article-row > :not(.bildplats) { grid-column: 2; }
+@media (max-width: 560px) {
+  .poc .article-row { grid-template-columns: minmax(0, 1fr); }
+  .poc .article-row > :not(.bildplats) { grid-column: 1; }
+  .poc .article-row .bildplats--tumme { grid-row: auto; margin-bottom: 1rem; aspect-ratio: 16 / 9; }
+}
+
+/* ===================== JÄTTERUBRIK ===================== */
+.jatte { font-size: clamp(2.4rem, 1rem + 6.5vw, 6.5rem); line-height: 1; letter-spacing: -.025em; max-width: 12em; margin-bottom: clamp(2.5rem, 6vw, 5rem); }
+.jatte span {
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 100% / 100% .06em;
+  padding-bottom: .04em;
+}
+
+/* ===================== RULLBERÄTTELSE ===================== */
+.rull { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem clamp(2.5rem, 6vw, 6rem); align-items: start; }
+.rull-bild { position: sticky; top: calc(var(--header-h) + 2rem); }
+.rull-yta { display: block; width: 100%; max-width: 560px; height: auto; aspect-ratio: 1; }
+.rull-steg { list-style: none; margin: 0; padding: 0; }
+.rull-steg .princip {
+  min-height: 62vh; display: flex; flex-direction: column; justify-content: center;
+  border-top: 0; border-left: 4px solid var(--rule); padding: 0 0 0 clamp(1.25rem, 3vw, 2.5rem);
+  transition: border-color .3s ease;
+}
+.rull-steg .princip.aktiv { border-left-color: var(--mark); }
+.rull-steg .princip h3 { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.7rem, 1.2rem + 2vw, 2.8rem); letter-spacing: -.01em; }
+.rull-steg .princip p { font-size: clamp(1.1rem, 1rem + .5vw, 1.35rem); max-width: 24em; }
+@media (max-width: 900px) {
+  .rull { grid-template-columns: minmax(0, 1fr); }
+  .rull-bild { top: 0; z-index: 2; background: var(--bg-alt); padding: .5rem 0; }
+  .rull-yta { max-width: none; width: auto; height: 38vh; margin-inline: auto; }
+  .rull-steg .princip { min-height: 52vh; }
+}
+@media (scripting: none) {
+  .rull { grid-template-columns: minmax(0, 1fr); }
+  .rull-steg .princip { min-height: 0; padding-block: 1.25rem; }
+}
+
+/* ===================== RÖRELSE ===================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* Rubriken glider in ord för ord när sidan öppnas. */
+  .rad-in > span { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .12em; margin-bottom: -.12em; }
+  .rad-in > span > span { display: inline-block; animation: rad-in .7s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .rad-in > span:nth-child(2) > span { animation-delay: .09s; }
+  .rad-in > span:nth-child(3) > span { animation-delay: .18s; }
+  @keyframes rad-in { from { transform: translateY(105%); } }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 620px) {
+    /* Scenen står still medan man rullar. Portalen öppnar sig runt
+       bildplatsen och insidan med situationsvalen tar över. */
+    .scen { height: 230vh; view-timeline-name: --scen; --topp: var(--header-h); }
+    .scen-fast { position: sticky; top: var(--topp); height: calc(100vh - var(--topp)); height: calc(100svh - var(--topp)); overflow: hidden; }
+    .scen-ute, .scen-inne { position: absolute; inset: 0; padding: 0; display: grid; align-items: center; }
+    .scen-inne {
+      animation: oppna cubic-bezier(.6, 0, .9, .5) both; animation-timeline: --scen; animation-range: contain 0% contain 80%;
+    }
+    @keyframes oppna {
+      from { clip-path: ellipse(var(--rx) var(--ry) at var(--px) var(--py)); }
+      to   { clip-path: ellipse(160vmax 160vmax at var(--px) var(--py)); }
+    }
+    /* Tangentbordet får aldrig hamna på något som är dolt. */
+    .scen-inne:focus-within { animation: none; clip-path: none; }
+    .scen-ute:focus-within ~ .scen-inne { animation: none; clip-path: ellipse(var(--rx) var(--ry) at var(--px) var(--py)); }
+
+    .scen-ring {
+      display: block; position: absolute; left: var(--px); top: var(--py);
+      width: calc(var(--rx) * 2); height: calc(var(--ry) * 2); translate: -50% -50%;
+      border-radius: 50%; border: 4px solid var(--mark);
+      outline: 1px solid var(--line); outline-offset: 30px;
+      animation: ring linear both; animation-timeline: --scen; animation-range: contain 0% contain 45%;
+    }
+    @keyframes ring { to { scale: 3.2; opacity: 0; } }
+    .scen-text { animation: ut linear both; animation-timeline: --scen; animation-range: contain 8% contain 50%; }
+    @keyframes ut { to { opacity: 0; translate: 0 -40px; } }
+
+    .scen .bildplats--portal { position: absolute; left: var(--px); top: var(--py); translate: -50% -50%; margin: 0; }
+    .scen .ingang { animation: in linear both; animation-timeline: --scen; animation-range: contain 35% contain 75%; }
+    @keyframes in { from { opacity: 0; translate: -40px 0; } }
+
+    /* Orden i rubriken stryks under i tur och ordning. */
+    .jatte { view-timeline-name: --jatte; }
+    .jatte span { animation: stryk linear both; animation-timeline: --jatte; }
+    .jatte span:nth-child(1) { animation-range: entry 80% cover 38%; }
+    .jatte span:nth-child(2) { animation-range: cover 30% cover 44%; }
+    .jatte span:nth-child(3) { animation-range: cover 38% cover 52%; }
+    .jatte span:nth-child(4) { animation-range: cover 46% cover 60%; }
+    @keyframes stryk { from { background-size: 0 .06em; } }
+
+    /* Bildplatserna täcks av från vänster när de kommer in i bild. */
+    .bildplats--bred, .bildplats--portratt, .bildplats--tumme {
+      animation: tack-av linear both; animation-timeline: view(); animation-range: entry 5% cover 35%;
+    }
+    @keyframes tack-av { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 620px) and (max-width: 900px) {
+    .scen { --px: 50%; --py: 76%; --rx: 92px; --ry: 108px; --topp: 0px; }
+    .scen-ute, .scen-inne { align-items: start; padding-top: clamp(24px, 5vh, 56px); }
+    .scen .bildplats--portal figcaption span:not(.bildplats-format) { display: none; }
+    .portal-val a { min-height: 56px; padding-block: .5rem; }
+  }
+}

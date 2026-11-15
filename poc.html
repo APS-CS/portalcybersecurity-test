@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'; worker-src 'none'; media-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types portal-html">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>POC — Portal Cybersecurity — Praktisk cybersäkerhet för organisationer</title>
+	<link rel="canonical" href="https://portalcs.se/poc.html">
+  <meta name="robots" content="noindex">
+
+  <meta name="description" content="Portal Cybersecurity hjälper organisationer med praktisk cybersäkerhet. Tydliga råd och konkreta steg, anpassade efter din vardag.">
+  <meta property="og:title" content="Portal Cybersecurity">
+  <meta property="og:description" content="Praktisk cybersäkerhet för företag.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://portalcs.se/bilder/og-image.png">
+
+  <!-- Ikoner & mobilfärg -->
+  <link rel="icon" href="bilder/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="bilder/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="bilder/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0d2d5e" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1524" media="(prefers-color-scheme: dark)">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/poc.css">
+  
+</head>
+<body>
+
+  <a class="skip-link" href="#innehall">Hoppa till innehållet</a>
+  <header class="site-header pa-marin">
+    <div class="container header-inner">
+      <a class="logo" href="index.html" aria-label="Portal Cybersecurity — startsida">
+        <img class="logo-img" src="bilder/logo-dark.svg" alt="Portal Cybersecurity" width="98" height="32">
+      </a>
+      <nav class="site-nav" aria-label="Huvudmeny">
+        <ul class="nav-links">
+          <li><a href="#tjanster">Tjänster</a></li>
+          <li><a href="#arbetssatt">Arbetssätt</a></li>
+          <li><a href="artiklar.html">Artiklar</a></li>
+          <li><a href="#kontakt">Kontakt</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn-primary header-cta" href="#kontakt">Boka ett samtal</a>
+    </div>
+    <div class="framsteg" aria-hidden="true"></div>
+  </header>
+
+  <main id="innehall" tabindex="-1" class="poc">
+    <!-- SCEN: hero på utsidan, situationsvalen på insidan av portalen -->
+    <section class="scen" aria-labelledby="hero-rubrik">
+      <div class="scen-fast">
+        <div class="scen-ute pa-marin">
+          <div class="container scen-inre">
+            <div class="scen-text">
+              <p class="eyebrow">Cybersäkerhet för organisationer</p>
+              <h1 id="hero-rubrik" class="rad-in"><span><span>Trygg</span></span> <span><span>digital</span></span> <span><span>vardag.</span></span></h1>
+              <p class="lead">Portal Cybersecurity hjälper dig att skydda din verksamhet med tydliga råd och konkreta steg, anpassade efter din vardag.</p>
+              <div class="hero-cta">
+                <a class="btn btn-primary" href="#kontakt">Boka ett samtal</a>
+                <a class="link-arrow" href="#tjanster">Se vad vi erbjuder
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="scen-ring" aria-hidden="true"></div>
+        </div>
+        <div class="scen-inne pa-papper">
+          <div class="container scen-inre">
+            <nav class="ingang" aria-labelledby="ingang-rubrik">
+              <h2 class="ingang-rubrik" id="ingang-rubrik">Vad stämmer bäst på er?</h2>
+              <ul class="portal-val">
+                <li><a href="#tjanster" data-situation="nis2"><span>Jag omfattas av NIS2</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+                <li><a href="#tjanster" data-situation="krav"><span>Jag ska upphandla eller svara på säkerhetskrav</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+                <li><a href="#tjanster" data-situation="ordning"><span>Jag vill få ordning på policyer och rutiner</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+                <li><a href="#tjanster" data-situation="incident"><span>Jag har haft en incident</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+              </ul>
+            </nav>
+          </div>
+          <figure class="bildplats bildplats--portal"><figcaption><strong>Bildförslag</strong><span>Det man ser genom portalen: Stockholm i gryningsljus eller en lugn kontorsmiljö i motljus. Duoton i marinblått.</span><span class="bildplats-format">Stående, 600 × 704 px</span></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="tjanster" aria-labelledby="tjanster-rubrik">
+      <div class="container">
+        <figure class="bildplats bildplats--bred"><figcaption><strong>Bildförslag</strong><span>Närbild på händer, anteckningar och dokument vid ett arbetsbord. Ingen skärm med kod, inga hänglås. Svartvit med marinblå ton.</span><span class="bildplats-format">Liggande, 21:9, 1600 × 686 px</span></figcaption></figure>
+      </div>
+      <div class="container split">
+        <div class="split-head">
+          <p class="eyebrow">Tjänster</p>
+          <h2 id="tjanster-rubrik">Säkerhet som är enkel att förstå</h2>
+          <fieldset class="valjare kraver-js">
+            <legend>Visa tjänster för</legend>
+            <label class="val"><input type="radio" name="situation" value="nis2"><span>Jag omfattas av NIS2</span></label>
+            <label class="val"><input type="radio" name="situation" value="krav"><span>Jag ska upphandla eller svara på säkerhetskrav</span></label>
+            <label class="val"><input type="radio" name="situation" value="ordning"><span>Jag vill få ordning på policyer och rutiner</span></label>
+            <label class="val"><input type="radio" name="situation" value="incident"><span>Jag har haft en incident</span></label>
+            <label class="val"><input type="radio" name="situation" value="alla" checked><span>Alla tjänster</span></label>
+          </fieldset>
+        </div>
+        <div>
+          <p class="visually-hidden" role="status" id="tjanst-status"></p>
+          <div class="rek" id="rek" hidden>
+            <p class="list-label">Börja här</p>
+            <ol class="tjanster" id="lista-rek"></ol>
+            <p class="rek-nasta"><a class="link-arrow" href="#kontakt">Boka ett samtal <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+          </div>
+          <p class="list-label" id="ovriga-rubrik" hidden>Övriga tjänster</p>
+          <ol class="tjanster tjanster--alla" id="lista-alla">
+            <li class="tjanst" data-t="genomgang">
+              <h3>Säkerhetsgenomgång</h3>
+              <p>Vi går igenom konton, information, leverantörer och beredskap och ger er en prioriterad lista på vad som bör åtgärdas först.</p>
+            </li>
+            <li class="tjanst" data-t="nis2">
+              <h3>NIS2 och cybersäkerhetslagen</h3>
+              <p>Omfattas ni av lagen? Vi reder ut det, jämför mot kraven och tar fram en plan för det som saknas.</p>
+            </li>
+            <li class="tjanst" data-t="klassning">
+              <h3>Informationsklassning</h3>
+              <p>Vilken information är känslig, och vem ska komma åt den? Vi sätter en modell som går att använda i vardagen.</p>
+            </li>
+            <li class="tjanst" data-t="kontinuitet">
+              <h3>Kontinuitet och incidenthantering</h3>
+              <p>Frågan är inte om något går sönder, utan hur snabbt ni är igång igen. Vi tar fram planerna och testar dem innan de behövs.</p>
+            </li>
+            <li class="tjanst" data-t="policyer">
+              <h3>Policyer och rutiner</h3>
+              <p>Styrande dokument som beskriver hur ni faktiskt arbetar, inte hyllvärmare. Konkreta och möjliga att följa.</p>
+            </li>
+            <li class="tjanst" data-t="inkop">
+              <h3>Säkerhetskrav vid inköp</h3>
+              <p>Vi hjälper er ställa rätt krav på leverantörer och system, och att följa upp att kraven faktiskt uppfylls.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARBETSSÄTT: rullberättelse. Ritytan går från oreda till ordning -->
+    <section id="arbetssatt" class="alt-bg" aria-labelledby="arbetssatt-rubrik">
+      <div class="container">
+        <p class="eyebrow">Arbetssätt</p>
+        <h2 class="jatte" id="arbetssatt-rubrik"><span>Tydligt,</span> <span>prioriterat</span> <span>och utan</span> <span>genvägar</span></h2>
+
+        <div class="rull">
+          <div class="rull-bild kraver-js">
+            <canvas class="rull-yta" id="rull-yta" width="560" height="560" role="img" aria-label="Illustration: utspridda punkter ordnas i rader, sorteras med de viktigaste överst och får till sist stöd av raka linjer."></canvas>
+          </div>
+          <ol class="rull-steg">
+            <li class="princip" data-steg="1">
+              <h3>Tydlighet</h3>
+              <p>Råd utan teknisk jargong. Du ska förstå vad vi gör och varför.</p>
+            </li>
+            <li class="princip" data-steg="2">
+              <h3>Det viktigaste först</h3>
+              <p>Vi börjar med åtgärderna som ger störst effekt — inte de dyraste.</p>
+            </li>
+            <li class="princip" data-steg="3">
+              <h3>Grundat i riktlinjer</h3>
+              <p>Lösningar som vilar på etablerade riktlinjer och sunt förnuft.</p>
+            </li>
+          </ol>
+        </div>
+
+          <figure class="skiss" data-sort="effekt" aria-labelledby="skiss-rubrik">
+            <h3 class="skiss-rubrik" id="skiss-rubrik">Det viktigaste först, i ett exempel</h3>
+            <figcaption class="skiss-not">Principskiss med fem påhittade åtgärder. Den visar hur ordningen ändras med vad man sorterar efter, inte verkliga uppgifter.</figcaption>
+            <fieldset class="skiss-val kraver-js">
+              <legend>Sortera efter</legend>
+              <label class="val"><input type="radio" name="sortering" value="effekt" checked><span>Störst effekt först</span></label>
+              <label class="val"><input type="radio" name="sortering" value="kostnad"><span>Dyrast först</span></label>
+            </fieldset>
+            <div class="skiss-kropp">
+            <table class="prio">
+              <thead>
+                <tr><th scope="col"><span class="visually-hidden">Ordning</span></th><th scope="col">Åtgärd</th><th scope="col">Effekt</th><th scope="col">Kostnad</th></tr>
+              </thead>
+              <tbody id="prio-rader">
+                <tr data-a="a" data-effekt="5" data-kostnad="2">
+                  <td class="ordning"></td>
+                  <th scope="row">Åtgärd A <span class="borja">Börja här</span></th>
+                  <td><span class="matare" data-v="5" aria-hidden="true"></span>Mycket hög</td>
+                  <td><span class="matare matare--kostnad" data-v="2" aria-hidden="true"></span>Låg</td>
+                </tr>
+                <tr data-a="b" data-effekt="4" data-kostnad="1">
+                  <td class="ordning"></td>
+                  <th scope="row">Åtgärd B <span class="borja">Börja här</span></th>
+                  <td><span class="matare" data-v="4" aria-hidden="true"></span>Hög</td>
+                  <td><span class="matare matare--kostnad" data-v="1" aria-hidden="true"></span>Mycket låg</td>
+                </tr>
+                <tr data-a="c" data-effekt="3" data-kostnad="5">
+                  <td class="ordning"></td>
+                  <th scope="row">Åtgärd C <span class="borja">Börja här</span></th>
+                  <td><span class="matare" data-v="3" aria-hidden="true"></span>Medel</td>
+                  <td><span class="matare matare--kostnad" data-v="5" aria-hidden="true"></span>Mycket hög</td>
+                </tr>
+                <tr data-a="d" data-effekt="2" data-kostnad="4">
+                  <td class="ordning"></td>
+                  <th scope="row">Åtgärd D <span class="borja">Börja här</span></th>
+                  <td><span class="matare" data-v="2" aria-hidden="true"></span>Låg</td>
+                  <td><span class="matare matare--kostnad" data-v="4" aria-hidden="true"></span>Hög</td>
+                </tr>
+                <tr data-a="e" data-effekt="1" data-kostnad="3">
+                  <td class="ordning"></td>
+                  <th scope="row">Åtgärd E <span class="borja">Börja här</span></th>
+                  <td><span class="matare" data-v="1" aria-hidden="true"></span>Mycket låg</td>
+                  <td><span class="matare matare--kostnad" data-v="3" aria-hidden="true"></span>Medel</td>
+                </tr>
+              </tbody>
+            </table>
+              <svg class="karta" viewBox="0 -6 264 226" width="264" height="226" aria-hidden="true" focusable="false">
+                <path class="karta-axel" d="M34 6V190H254"/>
+                <text class="karta-etikett" x="40" y="12">Effekt</text>
+                <text class="karta-etikett" x="254" y="208" text-anchor="end">Kostnad</text>
+                <polyline class="karta-vag vag-effekt" pathLength="1" points="100,26 54,62 238,98 192,134 146,170"/>
+                <polyline class="karta-vag vag-kostnad" pathLength="1" points="238,98 192,134 146,170 100,26 54,62"/>
+                <g class="karta-pkt pkt-a"><circle class="karta-ring" cx="100" cy="26" r="10"/><circle class="karta-prick" cx="100" cy="26" r="4.5"/><text x="114" y="30.5" text-anchor="start">A</text></g>
+                <g class="karta-pkt pkt-b"><circle class="karta-ring" cx="54" cy="62" r="10"/><circle class="karta-prick" cx="54" cy="62" r="4.5"/><text x="68" y="66.5" text-anchor="start">B</text></g>
+                <g class="karta-pkt pkt-c"><circle class="karta-ring" cx="238" cy="98" r="10"/><circle class="karta-prick" cx="238" cy="98" r="4.5"/><text x="224" y="102.5" text-anchor="end">C</text></g>
+                <g class="karta-pkt pkt-d"><circle class="karta-ring" cx="192" cy="134" r="10"/><circle class="karta-prick" cx="192" cy="134" r="4.5"/><text x="206" y="138.5" text-anchor="start">D</text></g>
+                <g class="karta-pkt pkt-e"><circle class="karta-ring" cx="146" cy="170" r="10"/><circle class="karta-prick" cx="146" cy="170" r="4.5"/><text x="160" y="174.5" text-anchor="start">E</text></g>
+              </svg>
+            </div>
+            <p class="skiss-status" id="skiss-status" role="status">Störst effekt först: åtgärd A görs först. Den ger mycket hög effekt till låg kostnad.</p>
+          </figure>
+      </div>
+    </section>
+
+    <section id="artiklar" aria-labelledby="artiklar-rubrik">
+      <div class="container split">
+        <div class="split-head">
+          <p class="eyebrow">Artiklar</p>
+          <h2 id="artiklar-rubrik">Kunskap att ta med sig</h2>
+          <p class="articles-more"><a class="link-arrow" href="artiklar.html">Alla artiklar
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a></p>
+        </div>
+        <div>
+          <div class="article-list">
+            <a class="article-row" href="artiklar/fable-5-2-sakerhetsgranskning.html" data-kategori="Projekt">
+              <span class="bildplats bildplats--tumme" aria-hidden="true"><span>Bildförslag: ett föremål per artikel mot enfärgad bakgrund. 4:3</span></span>
+              <div class="row-meta">
+                <span class="cat">Projekt</span>
+                <time datetime="2026-11-14">14 nov 2026</time>
+                <span aria-hidden="true">·</span>
+                <span>8 min</span>
+              </div>
+              <h3>Claude Fable 5.2 som stöd vid säkerhetsgranskning</h3>
+              <p>Claude Fable 5.2 användes för att granska webbplatsens säkerhet. Här beskrivs modellens styrkor och begränsningar, hur tekniken kan användas för både angrepp och försvar och vilka lärdomar företag kan dra.</p>
+            </a>
+            <a class="article-row" href="artiklar/ai-drivna-cyberhot-iva-rapport.html" data-kategori="Cyberhot">
+              <span class="bildplats bildplats--tumme" aria-hidden="true"><span>Bildförslag: ett föremål per artikel mot enfärgad bakgrund. 4:3</span></span>
+              <div class="row-meta">
+                <span class="cat">Cyberhot</span>
+                <time datetime="2026-08-16">16 aug 2026</time>
+                <span aria-hidden="true">·</span>
+                <span>4 min</span>
+              </div>
+              <h3>AI-drivna cyberhot: vad IVA:s rapport betyder för er</h3>
+              <p>IVA:s rapport pekar på att AI framför allt förändrar takten och skalan i cyberangrepp. Här är vad det betyder och fem saker att börja med.</p>
+            </a>
+            <a class="article-row" href="artiklar/lagspelare-i-ett-stort-lag.html" data-kategori="Beredskap">
+              <span class="bildplats bildplats--tumme" aria-hidden="true"><span>Bildförslag: ett föremål per artikel mot enfärgad bakgrund. 4:3</span></span>
+              <div class="row-meta">
+                <span class="cat">Beredskap</span>
+                <time datetime="2026-07-16">16 jul 2026</time>
+                <span aria-hidden="true">·</span>
+                <span>4 min</span>
+              </div>
+              <h3>Lagspelare i ett väldigt stort lag</h3>
+              <p>Civilt försvar handlar sällan om hjälteinsatser. Det handlar om en vardag som fungerar även när något stör och om vad vi faktiskt kan göra.</p>
+            </a>
+          </div>
+
+          <div class="underlag">
+            <div class="underlag-del">
+              <h3>Ramverk</h3>
+              <blockquote>
+                <p>Arbetet utgår från ISO/IEC 27001 och ISO/IEC 27002 för styrning av informationssäkerhet, CIS Controls v8 för tekniska skyddsåtgärder och NIST:s ramverk för struktur i risk- och incidentarbetet.</p>
+                <p>Portal Cybersecurity är inte certifierat mot någon av standarderna. De används som referens för det egna arbetet och som gemensamt språk i uppdrag, inte som ett intyg.</p>
+              </blockquote>
+              <p>Källa: <a class="textlank" href="leverantorsinfo.html">Leverantörsinformation</a></p>
+            </div>
+            <div class="underlag-del">
+              <h3>Underlag</h3>
+              <ul class="underlag-lista">
+                <li><a href="leverantorsinfo.html">Leverantörsinformation</a><span>Underlag för leverantörsbedömning av Portal Cybersecurity.</span></li>
+                <li><a href="sarbarhetsrapportering.html">Sårbarhetsrapportering</a><span>Så rapporterar du en sårbarhet på portalcs.se.</span></li>
+                <li><a href="integritetspolicy.html">Integritetspolicy</a><span>Så här behandlar vi dina uppgifter</span></li>
+              </ul>
+            </div>
+            <div class="underlag-del">
+              <h3>Referenser</h3>
+              <p class="platshallare"><strong>Platshållare</strong> Här visas referensuppdrag när det finns uppdrag som får nämnas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="kontakt" class="kontakt pa-marin" aria-labelledby="kontakt-rubrik">
+      <div class="container split">
+        <div class="split-head">
+          <p class="eyebrow">Kontakt</p>
+          <h2 id="kontakt-rubrik">Vill du komma igång?</h2>
+          <p>Boka ett samtal så går vi igenom dina behov tillsammans.</p>
+          <dl class="fakta">
+            <div><dt>Kostnad</dt><dd>Samtalet är kostnadsfritt.</dd></div>
+            <div><dt>Uppgifter</dt><dd>Namn, organisation och ärende. Telefonnummer om du vill.</dd></div>
+            <div><dt>E-post</dt><dd><a href="mailto:info@portalcs.se">info@portalcs.se</a></dd></div>
+          </dl>
+          <figure class="bildplats bildplats--portratt"><figcaption><strong>Bildförslag</strong><span>Porträtt av innehavaren i naturligt ljus mot neutral bakgrund. Ger samtalet ett ansikte.</span><span class="bildplats-format">Stående, 4:5, 640 × 800 px</span></figcaption></figure>
+        </div>
+        <div>
+          <div class="falt-grupp kraver-js" role="group" aria-label="Uppgifter till mejlet">
+            <div class="falt">
+              <label for="k-namn">Namn</label>
+              <input id="k-namn" type="text" autocomplete="name" maxlength="120">
+            </div>
+            <div class="falt">
+              <label for="k-org">Organisation</label>
+              <input id="k-org" type="text" autocomplete="organization" maxlength="120">
+            </div>
+            <div class="falt">
+              <label for="k-arende">Ärende</label>
+              <select id="k-arende">
+                <option value="">Välj ärende</option>
+                <option value="nis2">Jag omfattas av NIS2</option>
+                <option value="krav">Jag ska upphandla eller svara på säkerhetskrav</option>
+                <option value="ordning">Jag vill få ordning på policyer och rutiner</option>
+                <option value="incident">Jag har haft en incident</option>
+                <option value="annat">Något annat</option>
+              </select>
+            </div>
+            <div class="falt">
+              <label for="k-tel">Telefon <span class="valfritt">(valfritt)</span></label>
+              <input id="k-tel" type="tel" autocomplete="tel" maxlength="40">
+            </div>
+          </div>
+          <div class="kontakt-skicka">
+            <a class="btn btn-primary" id="k-skicka" href="mailto:info@portalcs.se">Skicka ett mejl</a>
+            <p>Knappen öppnar ditt e-postprogram. Ingenting skickas från webbplatsen.</p>
+          </div>
+
+          <h3 class="steg-rubrik">Det här händer sedan</h3>
+          <ol class="steg">
+            <li><span><strong>Ditt e-postprogram öppnas</strong> med ett mejl till info@portalcs.se, ifyllt med det du har skrivit här. Uppgifterna lämnar inte din enhet förrän du själv skickar mejlet, och inget sparas på webbplatsen.</span></li>
+            <li><span class="platshallare"><strong>Platshållare</strong> Vad som händer när mejlet har kommit fram och hur snabbt ni svarar.</span></li>
+            <li><span><strong>Samtalet är kostnadsfritt.</strong> Vi går igenom dina behov tillsammans.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="logo footer-logo" href="index.html" aria-label="Portal Cybersecurity — startsida">
+        <picture><source srcset="bilder/logo-dark.svg" media="(prefers-color-scheme: dark)"><img class="logo-img" src="bilder/logo.svg" alt="Portal Cybersecurity" width="110" height="36"></picture>
+      </a>
+      <div class="footer-grid">
+        <p class="footer-about">Portal Cybersecurity är en oberoende konsultverksamhet inom informations- och cybersäkerhet med bas i Stockholm. Vi arbetar med styrning, regelefterlevnad och beredskap.</p>
+        <nav class="footer-col" aria-labelledby="footer-info">
+          <h2 class="footer-head" id="footer-info">Information</h2>
+          <ul class="footer-list">
+            <li><a href="integritetspolicy.html">Integritetspolicy</a></li>
+            <li><a href="sarbarhetsrapportering.html">Sårbarhetsrapportering</a></li>
+            <li><a href="leverantorsinfo.html">Leverantörsinformation</a></li>
+          </ul>
+        </nav>
+        <div class="footer-col">
+          <h2 class="footer-head" id="footer-social">Följ oss</h2>
+          <ul class="footer-list footer-social" aria-labelledby="footer-social">
+            <li><a href="https://www.linkedin.com/company/portalcybersecurity/" target="_blank" rel="me noopener noreferrer"><span class="social-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.94 5.5a1.94 1.94 0 1 1-3.88 0 1.94 1.94 0 0 1 3.88 0zM3.4 8.9h3.1V21H3.4zm5.6 0h2.97v1.65h.04c.41-.78 1.42-1.6 2.93-1.6 3.13 0 3.71 2.06 3.71 4.74V21h-3.1v-5.66c0-1.35-.02-3.09-1.88-3.09-1.88 0-2.17 1.47-2.17 2.99V21H9z"/></svg></span>LinkedIn</a></li>
+            <li><a href="https://www.facebook.com/portalcybersecurity" target="_blank" rel="me noopener noreferrer"><span class="social-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.9 21v-8.2h2.75l.41-3.19H13.9V7.57c0-.92.26-1.55 1.58-1.55h1.69V3.17c-.29-.04-1.3-.13-2.47-.13-2.44 0-4.11 1.49-4.11 4.23v2.36H7.83v3.19h2.76V21z"/></svg></span>Facebook</a></li>
+            <li><a href="https://www.instagram.com/portalcybersecurity" target="_blank" rel="me noopener noreferrer"><span class="social-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.1" cy="6.9" r="1.1" fill="currentColor" stroke="none"/></svg></span>Instagram</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Portal Cybersecurity · Enskild firma, Sverige</span>
+        <span><a href="mailto:info@portalcs.se">info@portalcs.se</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/poc.js"></script>
+</body>
+</html>
