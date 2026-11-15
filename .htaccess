@@ -121,12 +121,15 @@ AddType application/manifest+json .webmanifest
 </IfModule>
 
 # ---------- 8. Cachning ----------
+# HTML, CSS och JS kontrolleras mot servern vid varje besök. Svaret är
+# 304 utan innehåll när filen är oförändrad. Med längre tid såg
+# återkommande besökare gammal artikellista i upp till sju dagar.
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType text/html "access plus 0 seconds"
-  ExpiresByType text/css "access plus 7 days"
-  ExpiresByType application/javascript "access plus 7 days"
-  ExpiresByType text/javascript "access plus 7 days"
+  ExpiresByType text/css "access plus 0 seconds"
+  ExpiresByType application/javascript "access plus 0 seconds"
+  ExpiresByType text/javascript "access plus 0 seconds"
   ExpiresByType image/svg+xml "access plus 30 days"
   ExpiresByType image/png "access plus 30 days"
 </IfModule>
