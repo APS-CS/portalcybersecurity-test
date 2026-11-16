@@ -79,3 +79,12 @@ const NIS2_REGLER = {
   förbehåll: "Det här är en fingervisning, inte ett besked. Verksamhetsutövaren bedömer själv om lagen gäller. Vissa verksamheter omfattas oavsett storlek.",
   vidare_text: "Men era kunder kan ställa krav."
 };
+
+/* Låst mot ändring. Texten och reglerna ska vara exakt de som står
+   här, oavsett vad annan kod på sidan gör efteråt. */
+(function frys(o) {
+  Object.getOwnPropertyNames(o).forEach(function (k) {
+    if (o[k] && typeof o[k] === 'object') { frys(o[k]); }
+  });
+  return Object.freeze(o);
+})(NIS2_REGLER);

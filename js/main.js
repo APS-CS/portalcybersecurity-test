@@ -29,11 +29,20 @@ if (window.top !== window.self) {
     }
   }
 
+  /* Varje del körs för sig. Ett fel i en del (en spärrad rityta, en
+     datafil som inte laddats, en webbläsare utan stöd) får inte stoppa
+     de andra: mejllänken, filtret och årtalet ska fungera ändå. Felet
+     skrivs till konsolen så att det syns vid provning. */
+  function modul(del) {
+    try { del(); }
+    catch (fel) { if (window.console && console.error) { console.error(fel); } }
+  }
+
   /* ---------- Situationer (startsidan) ----------
      Panelerna är <details> och fungerar utan skript. Här läggs bara
      till: mejlet får besökarens val förifyllt, valet följer med till
      kontaktdelen och en länk till #val-n öppnar rätt panel. */
-  (function () {
+  modul(function () {
     var paneler = Array.prototype.slice.call(document.querySelectorAll('details.panel'));
     if (!paneler.length) { return; }
     var data = (typeof SITUATIONER !== 'undefined' && Array.isArray(SITUATIONER)) ? SITUATIONER : [];
@@ -68,16 +77,21 @@ if (window.top !== window.self) {
       var mal = document.getElementById(window.location.hash.slice(1));
       if (mal) { mal.open = true; }
     }
-  })();
+  });
 
   /* ---------- NIS2-guiden (panel 1) ----------
      Tre frågor ger en fingervisning ur js/nis2-regler.js. Guiden ger
      aldrig ett besked: svaret är alltid "sannolikt" eller "behöver
      bedömas". Ingenting skickas eller sparas. */
-  (function () {
+  modul(function () {
     var plats = document.getElementById('nis2-guide');
     if (!plats || typeof NIS2_REGLER === 'undefined' || !NIS2_REGLER) { return; }
     var R = NIS2_REGLER;
+    /* Guiden visas bara om reglerna har väntad form. Hellre ingen guide
+       än en som svarar fel för att en lista saknas. */
+    if (!Array.isArray(R.sektorer) || !Array.isArray(R.storlek) || !Array.isArray(R.utfall)
+        || !R.sektorer.length || !R.storlek.length || !R.utfall.length
+        || typeof R.förbehåll !== 'string' || !R.förbehåll) { return; }
 
     function el(tagg, klass, text) {
       var n = document.createElement(tagg);
@@ -145,10 +159,10 @@ if (window.top !== window.self) {
     }
     [sektor.val, storlek.val, koncern.val].forEach(function (s) { s.addEventListener('change', visa); });
     plats.append(fragor, svar);
-  })();
+  });
 
   /* ---------- Prioriteringsskissen (startsidan) ---------- */
-  (function () {
+  modul(function () {
     var kropp = document.getElementById('prio-rader');
     var status = document.getElementById('skiss-status');
     var radios = document.querySelectorAll('input[name="sortering"]');
@@ -176,13 +190,13 @@ if (window.top !== window.self) {
     });
     var vald = document.querySelector('input[name="sortering"]:checked');
     if (vald && vald.value !== 'effekt' && Object.prototype.hasOwnProperty.call(TEXT, vald.value)) { sortera(vald.value); }
-  })();
+  });
 
   /* ---------- Mejlförberedaren (startsidan) ----------
      Fälten fyller i ämne och text i en vanlig mailto-länk. Uppgifterna
      stannar i sidan tills besökaren själv skickar mejlet från sitt eget
      e-postprogram. Ingenting skickas härifrån. */
-  (function () {
+  modul(function () {
     var lank = document.getElementById('k-skicka');
     if (!lank) { return; }
     var ADRESS = 'mailto:info@portalcs.se';
@@ -229,11 +243,11 @@ if (window.top !== window.self) {
     [falt.namn, falt.org, falt.tel].forEach(function (f) { f.addEventListener('input', uppdatera); });
     falt.arende.addEventListener('change', uppdatera);
     uppdatera();
-  })();
+  });
 
   /* ---------- Artikelfilter (artikelöversikten) ----------
      Knapparna står i HTML, en per kategori i listan. */
-  (function () {
+  modul(function () {
     var hallare = document.querySelector('[data-filters]');
     var rader = Array.prototype.slice.call(document.querySelectorAll('[data-all-articles] [data-kategori]'));
     var status = document.getElementById('filter-status');
@@ -253,10 +267,10 @@ if (window.top !== window.self) {
         if (status) { status.textContent = antal + (antal === 1 ? ' artikel visas.' : ' artiklar visas.'); }
       });
     });
-  })();
+  });
 
   /* ---------- Menyn markerar aktuell sektion (startsidan) ---------- */
-  (function () {
+  modul(function () {
     if (!('IntersectionObserver' in window)) { return; }
     var lankar = Object.create(null);
     document.querySelectorAll('.nav-links a[href^="#"]').forEach(function (a) {
@@ -274,27 +288,30 @@ if (window.top !== window.self) {
       var sektion = document.getElementById(id);
       if (sektion) { io.observe(sektion); }
     });
-  })();
+  });
 
   /* ---------- Artikelns rubrik följer med vid sidbyte ----------
      Rubriken i listan får samma namn som rubriken på artikelsidan, så
      webbläsaren kan låta den glida dit. Utan stöd händer ingenting. */
-  document.querySelectorAll('.article-row').forEach(function (rad) {
-    rad.addEventListener('click', function () {
-      var rubrik = rad.querySelector('h2, h3');
-      if (rubrik && !mindreRorelse.matches) { rubrik.style.viewTransitionName = 'artikel-titel'; }
+  modul(function () {
+    document.querySelectorAll('.article-row').forEach(function (rad) {
+      rad.addEventListener('click', function () {
+        var rubrik = rad.querySelector('h2, h3');
+        if (rubrik && !mindreRorelse.matches) { rubrik.style.viewTransitionName = 'artikel-titel'; }
+      });
     });
   });
 
   /* ---------- Rullberättelsen under Arbetssätt (startsidan) ----------
      Se kommentaren i början av blocket nedan. */
-  (function () {
+  modul(function () {
     'use strict';
 
     var yta = document.getElementById('rull-yta');
     var steg = Array.prototype.slice.call(document.querySelectorAll('.rull-steg [data-steg]'));
     if (!yta || !yta.getContext || !steg.length) { return; }
     var ctx = yta.getContext('2d');
+    if (!ctx) { return; }   // ritytan kan vara spärrad; då visas bara texten
     var mindreRorelse = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     var ANTAL = 60, KOL = 10, RADER = 6;
@@ -399,10 +416,12 @@ if (window.top !== window.self) {
     if (morkt.addEventListener) {
       morkt.addEventListener('change', function () { lasFarger(); senast = -1; begar(); });
     }
-  })();
+  });
 
   /* ---------- Årtal i sidfoten ---------- */
-  document.querySelectorAll('[data-year]').forEach(function (n) {
-    n.textContent = String(new Date().getFullYear());
+  modul(function () {
+    document.querySelectorAll('[data-year]').forEach(function (n) {
+      n.textContent = String(new Date().getFullYear());
+    });
   });
 })();

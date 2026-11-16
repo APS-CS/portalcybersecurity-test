@@ -253,6 +253,7 @@ FARLIGT_I_HTML = (
     (r'(?:href|src)="http://', 'okrypterad länk'),
     (r'<a\s(?=[^>]*target="_blank")(?![^>]*rel="[^"]*noopener)[^>]*>', 'target=_blank utan noopener'),
     (r'<meta[^>]*http-equiv="refresh"', 'meta refresh'),
+    (r'<!--(?:(?!-->).)*(?:TODO|FIXME|href=|src=|lösenord|password)', 'kommentar som läcker intern uppgift'),
 )
 
 FARLIGT_I_JS = (

@@ -61,3 +61,12 @@ const SITUATIONER = [
     tjänster: ["kontinuitet"]
   }
 ];
+
+/* Låst mot ändring. Texten och reglerna ska vara exakt de som står
+   här, oavsett vad annan kod på sidan gör efteråt. */
+(function frys(o) {
+  Object.getOwnPropertyNames(o).forEach(function (k) {
+    if (o[k] && typeof o[k] === 'object') { frys(o[k]); }
+  });
+  return Object.freeze(o);
+})(SITUATIONER);

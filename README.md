@@ -214,3 +214,6 @@ mellan de sex länsstyrelserna.
 partner för akut hjälp ska en rad läggas överst i rutan: "Akut hjälp dygnet
 runt via vår partner [PARTNER], [KONTAKTVÄG]." Hänvisningarna till CERT-SE och
 IMY ska stå kvar under den.
+
+Planerat: en egen incidentsida (`incident.html`). När den finns läggs en länk
+sist i rutan: "Mer om vad ni gör vid en incident".
