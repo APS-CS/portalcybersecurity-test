@@ -259,7 +259,7 @@ if (window.top !== window.self) {
       var arende = (val && val.value) ? ren(val.textContent) : '';
       if (!namn && !org && !tel && !arende) { lank.setAttribute('href', ADRESS); return; }
 
-      var rader = ['Hej!', '', 'Jag vill boka ett samtal.', ''];
+      var rader = ['Hej!', '', 'Vi vill boka ett samtal.', ''];
       if (namn)   { rader.push('Namn: ' + namn); }
       if (org)    { rader.push('Organisation: ' + org); }
       if (arende) { rader.push('Ärende: ' + arende); }

@@ -11,7 +11,7 @@ const synlig = s => JSON.stringify(s).replace(/[\u0080-\uFFFF]/g, c => '\\u' + c
 
 /* K03: samma sätt som main.js bygger mejllänken. */
 function lank(ren, namn, org) {
-  const rader = ['Hej!', '', 'Jag vill boka ett samtal.', '', 'Namn: ' + ren(namn), 'Organisation: ' + ren(org)];
+  const rader = ['Hej!', '', 'Vi vill boka ett samtal.', '', 'Namn: ' + ren(namn), 'Organisation: ' + ren(org)];
   return 'mailto:info@portalcs.se?subject=' + encodeURIComponent('Boka ett samtal – ' + ren(org))
     + '&body=' + encodeURIComponent(rader.join('\r\n'));
 }
