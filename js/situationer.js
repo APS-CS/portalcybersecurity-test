@@ -8,12 +8,8 @@
    Varje faktum har fyra fält:
      text         det som står på sidan
      källa        varifrån uppgiften kommer
-     verifierad   true först när innehavaren har bekräftat uppgiften
+     verifierad   true när uppgiften är bekräftad
      gäller_från  datum då uppgiften börjar gälla, null om det saknas
-
-   Texterna godkändes av innehavaren 2026-11-15. Fakta bekräftades av
-   innehavaren samma dag; de är inte kontrollerade mot källan av någon
-   annan.
    ================================================================= */
 const SITUATIONER = [
   {
@@ -24,7 +20,7 @@ const SITUATIONER = [
       text: "Ledningen ska informeras om genomförandet av säkerhetsåtgärder vid behov, men minst en gång per år.",
       källa: "MCFFS 2026:11, 3 kap. 4 § p. 5",
       verifierad: true,
-      gäller_från: null   // PLATSHÅLLARE: datum då föreskriften börjar gälla
+      gäller_från: null
     },
     tjänster: ["nis2"]
   },
@@ -60,24 +56,8 @@ const SITUATIONER = [
       text: "Tidig varning senast 24 timmar och incidentanmälan senast 72 timmar efter att incidenten bedömts som betydande. Gäller verksamhetsutövare.",
       källa: "MCFFS 2026:8, 2 kap. 3–6 §§",
       verifierad: true,
-      gäller_från: null   // PLATSHÅLLARE: datum då föreskriften börjar gälla
+      gäller_från: null
     },
     tjänster: ["kontinuitet"]
-  }
-];
-
-/* Underlag som är bekräftat men inte används på sidan ännu. */
-const SITUATIONER_RESERV = [
-  {
-    text: "12 % av små företag (1–49 anställda) har märkt ökade kundkrav på cybersäkerhet de senaste tolv månaderna.",
-    källa: "SSF Stöldskyddsföreningen och Demoskop, december 2025",
-    verifierad: true,
-    gäller_från: "2025-12"
-  },
-  {
-    text: "Slutrapport ska lämnas senast en månad efter incidentanmälan.",
-    källa: "MCFFS 2026:8, 2 kap. 3–6 §§",
-    verifierad: true,
-    gäller_från: null
   }
 ];

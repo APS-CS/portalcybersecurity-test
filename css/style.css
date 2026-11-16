@@ -170,11 +170,6 @@ section { padding: var(--section) 0; }
   gap: 2.5rem clamp(2.5rem, 6vw, 5.5rem);
   align-items: start;
 }
-.split-head h2 { font-size: clamp(1.8rem, 1.2rem + 1.9vw, 2.5rem); }
-.split-head p:not(.eyebrow) { color: var(--ink-2); }
-@media (min-width: 901px) {
-  .split-head { position: sticky; top: calc(var(--header-h) + 2rem); }
-}
 @media (max-width: 900px) {
   .split { grid-template-columns: minmax(0, 1fr); }
 }
@@ -284,11 +279,9 @@ section { padding: var(--section) 0; }
 .tjanst p { grid-column: 2; color: var(--ink-2); margin: 0; max-width: 38em; }
 
 /* ===================== ARBETSSÄTT ===================== */
-.principer { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 2.5rem; }
 .princip { border-top: 2px solid var(--ink); padding-top: 1rem; }
 .princip h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; letter-spacing: 0; margin-bottom: .4rem; }
 .princip p { color: var(--ink-2); margin: 0; }
-@media (max-width: 640px) { .principer { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
 
 /* Prioriteringsskissen: "det viktigaste först" som något man kan pröva. */
 .skiss {
@@ -396,7 +389,6 @@ section { padding: var(--section) 0; }
 
 /* ===================== KONTAKT ===================== */
 .kontakt h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3rem); }
-.kontakt .split-head p:not(.eyebrow) { font-size: 1.1rem; max-width: 26em; }
 .fakta { margin: 2rem 0 0; display: grid; gap: 0; border-top: 1px solid var(--rule); }
 .fakta div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--rule); }
 .fakta dt { font-weight: 700; }
@@ -730,10 +722,9 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
     /* Det man ser genom portalen innan den öppnas: en lugn, ljus yta
        med två tunna ringar. Här kan en bild stå senare. */
     .scen-oga {
-      display: block; position: absolute; left: var(--px); top: var(--py);
+      display: grid; position: absolute; left: var(--px); top: var(--py);
       width: calc(var(--rx) * 2); height: calc(var(--ry) * 2); translate: -50% -50%;
-      border-radius: 50%; background: var(--bg-alt);
-      box-shadow: inset 0 0 0 1px var(--line), inset 0 0 0 26px var(--bg-alt), inset 0 0 0 27px var(--rule);
+      border-radius: 50%; margin: 0;
     }
     .scen-fraga { animation: in linear both; animation-timeline: --scen; animation-range: contain 35% contain 80%; }
     @keyframes in { from { opacity: 0; translate: -40px 0; } }
@@ -839,3 +830,69 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
     @keyframes upp { from { translate: 0 28px; } }
   }
 }
+
+/* =================================================================
+   LAYOUT: samma öppning på varje sektion
+   Etikett, stor rubrik över hela bredden, sedan innehållet. Rubrikerna
+   har samma grad, så att sidan läses som en följd av kapitel.
+   ================================================================= */
+.sektionshuvud { margin-bottom: clamp(2rem, 5vw, 4rem); }
+.sektionshuvud--rad { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem 3rem; }
+.sektionshuvud p:not(.eyebrow):not(.articles-more) { font-size: clamp(1.1rem, 1rem + .5vw, 1.3rem); color: var(--ink-2); margin: 1.1rem 0 0; max-width: 30em; }
+.sektionshuvud .articles-more { margin: 0; }
+h2.stor-rubrik, h2.jatte, .scen-fraga h2 {
+  font-size: clamp(2.3rem, 1rem + 5vw, 5rem); line-height: 1.02; letter-spacing: -.025em; max-width: 13em;
+}
+h2.stor-rubrik { margin-bottom: 0; }
+
+/* Tjänster i två spalter. */
+.tjanster--alla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2.5rem, 6vw, 5.5rem); }
+@media (max-width: 800px) { .tjanster--alla { grid-template-columns: minmax(0, 1fr); } }
+
+/* Artiklar till vänster, det som styrker arbetssättet till höger. */
+.artiklar-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem clamp(2.5rem, 6vw, 5.5rem); align-items: start; }
+.underlag--spalt { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+.underlag--spalt .underlag-del:first-child { grid-row: auto; }
+@media (max-width: 900px) { .artiklar-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Kontakt. */
+.kontakt .split > div > .fakta { margin-top: 0; }
+
+/* Rutan "Pågår det just nu?" över hela bredden, med stegen till höger.
+   Ordningen i koden är oförändrad: rubrik, inledning, steg, avslutning. */
+.pagar { max-width: none; }
+@media (min-width: 901px) {
+  .pagar { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(2.5rem, 6vw, 5.5rem); align-content: start; }
+  .pagar > * { grid-column: 1; }
+  .pagar ol { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+}
+
+/* ---------- Bildplatser ---------- */
+/* Förslag på var bilder kan stå. Inga bilder är framtagna. */
+.bildplats {
+  margin: 0; display: grid; place-items: center; text-align: center;
+  border: 2px dashed var(--line); border-radius: var(--radius);
+  background: repeating-linear-gradient(135deg, transparent 0 14px, var(--rule) 14px 15px), var(--bg-alt);
+  color: var(--ink-2); overflow: hidden;
+}
+.bildplats figcaption, .bildplats > span { display: grid; gap: .35rem; padding: 1rem 1.25rem; max-width: 30rem; font-size: .92rem; line-height: 1.45; }
+.bildplats strong { color: var(--accent); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.bildplats-format { font-size: .85rem; font-variant-numeric: tabular-nums; }
+.bildplats--bred { aspect-ratio: 21 / 9; margin-bottom: clamp(2.5rem, 6vw, 5rem); }
+.bildplats--portratt { aspect-ratio: 4 / 5; max-width: 300px; margin-top: 2rem; }
+.bildplats--portal { width: calc(var(--rx) * 2); height: calc(var(--ry) * 2); border-radius: 50%; margin: 2.5rem auto 0; }
+.bildplats--portal figcaption { padding: 0 2.2rem; font-size: .85rem; }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 620px) {
+    /* Bildplatserna täcks av från vänster när de kommer in i bild. */
+    .bildplats--bred, .bildplats--portratt { animation: tack-av linear both; animation-timeline: view(); animation-range: entry 5% cover 35%; }
+    @keyframes tack-av { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 620px) and (max-width: 900px) {
+    .scen-oga figcaption span:not(.bildplats-format) { display: none; }
+  }
+}
+
+/* Den breda bilden är ett lågt band, så att rubriken under den syns direkt. */
+@media (min-width: 641px) { .bildplats--bred { aspect-ratio: 3 / 1; } }

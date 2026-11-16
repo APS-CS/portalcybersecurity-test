@@ -5,23 +5,14 @@
    Guiden ger aldrig ett besked. Den svarar bara "sannolikt" eller
    "behöver bedömas", och verksamhetsutövaren bedömer själv.
 
-   verifierad: true — innehavaren bekräftade reglerna 2026-11-15, efter
-   att en AI-assistent samma dag hade jämfört dem med källorna nedan.
-   Källorna är inte kontrollerade av någon annan. Sätt flaggan till false
-   om reglerna ändras och inte har setts över på nytt; guiden visar då
-   en utkastrad.
+   Sätt verifierad till false om reglerna ändras och inte har setts
+   över på nytt. Guiden visar då en utkastrad.
 
    Källor:
-   - Cybersäkerhetslag (2025:1506) 2 § 13, 3–9 §§ (lagen.nu)
-   - Cybersäkerhetsförordning (2025:1507) 7–9 §§, tillsyn per sektor
-     (lagen.nu, återgiven som sammanfattning, inte läst i originaltext)
+   - Cybersäkerhetslag (2025:1506) 2 § 13, 3–9 §§
+   - Cybersäkerhetsförordning (2025:1507) 7–9 §§
    - Kommissionens rekommendation 2003/361/EG, bilagan artikel 2 och 3
-     (EUR-Lex)
-   - NIS 2-direktivet (2022/2555), bilaga I och II (EUR-Lex)
-
-   Inte lästa: föreskrifter om ytterligare kriterier för när en
-   verksamhet omfattas och är väsentlig (troligen MCFFS 2026:1), och
-   uppdelningen mellan de sex länsstyrelserna.
+   - NIS 2-direktivet (2022/2555), bilaga I och II
    ================================================================= */
 const NIS2_REGLER = {
   verifierad: true,

@@ -2,8 +2,8 @@
 <html lang="sv">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'; worker-src 'none'; media-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types portal-html">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'none'; media-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Portal Cybersecurity — Praktisk cybersäkerhet för organisationer</title>
 	<link rel="canonical" href="https://portalcs.se/">
@@ -75,7 +75,7 @@
               <p>Välj det som ligger närmast. Ni kan byta när som helst.</p>
             </div>
           </div>
-          <div class="scen-oga" aria-hidden="true"></div>
+          <figure class="bildplats bildplats--portal scen-oga"><figcaption><strong>Bildförslag</strong><span>Det man ser genom portalen: Stockholm i gryningsljus eller en lugn kontorsmiljö i motljus. Duoton i marinblått.</span><span class="bildplats-format">Stående, 600 × 704 px</span></figcaption></figure>
         </div>
       </div>
     </section>
@@ -168,12 +168,11 @@
         <p class="situation-alla"><a class="link-arrow" href="#tjanster">Inget av detta? Se alla tjänster. <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
 
         <aside class="pagar" id="pagar" aria-labelledby="pagar-rubrik">
-          <!-- TODO partner: "Akut hjälp dygnet runt via vår partner [PARTNER], [KONTAKTVÄG]." Aktiveras först när avtal finns. Hänvisningarna till CERT-SE och IMY ska stå kvar under den. -->
           <h2 id="pagar-rubrik">Pågår det just nu?</h2>
           <p>Vi erbjuder inte akut hjälp i dag. Gör så här:</p>
           <ol>
             <li>Kontakta den som driver era system, till exempel er it-leverantör.</li>
-            <li>Kontakta <a href="https://www.cert.se/rapportera" rel="noopener noreferrer">CERT-SE</a>. Omfattas ni av cybersäkerhetslagen är det dit rapporten ska.</li>
+            <li>Kontakta <a href="https://www.cert.se/rapportera" rel="noopener noreferrer">CERT-SE</a> för råd och stöd. Omfattas ni av cybersäkerhetslagen ska betydande incidenter rapporteras till Myndigheten för civilt försvar via <a href="https://cyberportal.mcf.se/" rel="noopener noreferrer">Cyberportalen</a>.</li>
             <li>Har personuppgifter röjts? Anmäl till <a href="https://www.imy.se/verksamhet/utfora-arenden/anmala-personuppgiftsincident/" rel="noopener noreferrer">Integritetsskyddsmyndigheten</a>, om möjligt inom 72 timmar.</li>
             <li>Misstänker ni brott? <a href="https://polisen.se/utsatt-for-brott/polisanmalan/" rel="noopener noreferrer">Polisanmäl</a>, och ring 112 om brottet pågår. Spara loggar och underlag.</li>
           </ol>
@@ -185,13 +184,13 @@
 
     <!-- TJÄNSTER -->
     <section id="tjanster" aria-labelledby="tjanster-rubrik">
-      <div class="container split">
-        <div class="split-head">
+      <div class="container">
+        <figure class="bildplats bildplats--bred"><figcaption><strong>Bildförslag</strong><span>Närbild på händer, anteckningar och dokument vid ett arbetsbord. Ingen skärm med kod, inga hänglås. Svartvit med marinblå ton.</span><span class="bildplats-format">Liggande, 3:1, 1600 × 533 px</span></figcaption></figure>
+        <div class="sektionshuvud">
           <p class="eyebrow">Tjänster</p>
-          <h2 id="tjanster-rubrik">Säkerhet som är enkel att förstå</h2>
+          <h2 class="stor-rubrik" id="tjanster-rubrik">Säkerhet som är enkel att förstå</h2>
         </div>
-        <div>
-          <ol class="tjanster tjanster--alla" id="lista-alla">
+        <ol class="tjanster tjanster--alla" id="lista-alla">
             <li class="tjanst" id="tjanst-genomgang" data-t="genomgang">
               <h3>Säkerhetsgenomgång</h3>
               <p>Vi går igenom konton, information, leverantörer och beredskap och ger er en prioriterad lista på vad som bör åtgärdas först.</p>
@@ -217,7 +216,6 @@
               <p>Vi hjälper er ställa rätt krav på leverantörer och system, och att följa upp att kraven faktiskt uppfylls.</p>
             </li>
           </ol>
-        </div>
       </div>
     </section>
 
@@ -313,15 +311,17 @@
 
     <!-- ARTIKLAR OCH UNDERLAG: det som styrker arbetssättet -->
     <section id="artiklar" aria-labelledby="artiklar-rubrik">
-      <div class="container split">
-        <div class="split-head">
-          <p class="eyebrow">Artiklar</p>
-          <h2 id="artiklar-rubrik">Kunskap att ta med sig</h2>
+      <div class="container">
+        <div class="sektionshuvud sektionshuvud--rad">
+          <div>
+            <p class="eyebrow">Artiklar</p>
+            <h2 class="stor-rubrik" id="artiklar-rubrik">Kunskap att ta med sig</h2>
+          </div>
           <p class="articles-more"><a class="link-arrow" href="artiklar.html">Alla artiklar
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a></p>
         </div>
-        <div>
+        <div class="artiklar-grid">
           <div class="article-list">
             <a class="article-row" href="artiklar/fable-5-2-sakerhetsgranskning.html" data-kategori="Projekt">
               <div class="row-meta">
@@ -354,8 +354,7 @@
               <p>Civilt försvar handlar sällan om hjälteinsatser. Det handlar om en vardag som fungerar även när något stör och om vad vi faktiskt kan göra.</p>
             </a>
           </div>
-
-          <div class="underlag">
+          <div class="underlag underlag--spalt">
             <div class="underlag-del">
               <h3>Ramverk</h3>
               <blockquote>
@@ -383,26 +382,30 @@
 
     <!-- KONTAKT: nästa steg och vad det kostar -->
     <section id="kontakt" class="kontakt pa-marin" aria-labelledby="kontakt-rubrik">
-      <div class="container split">
-        <div class="split-head">
+      <div class="container">
+        <div class="sektionshuvud">
           <p class="eyebrow">Kontakt</p>
-          <h2 id="kontakt-rubrik">Vill du komma igång?</h2>
+          <h2 class="stor-rubrik" id="kontakt-rubrik">Vill du komma igång?</h2>
           <p>Boka ett samtal så går vi igenom dina behov tillsammans.</p>
-          <dl class="fakta">
+        </div>
+        <div class="split">
+          <div>
+            <dl class="fakta">
             <div><dt>Kostnad</dt><dd>Samtalet är kostnadsfritt.</dd></div>
             <div><dt>Uppgifter</dt><dd>Namn, organisation och ärende. Telefonnummer om du vill.</dd></div>
             <div><dt>E-post</dt><dd><a href="mailto:info@portalcs.se">info@portalcs.se</a></dd></div>
           </dl>
-        </div>
-        <div>
-          <div class="falt-grupp kraver-js" role="group" aria-label="Uppgifter till mejlet">
+            <figure class="bildplats bildplats--portratt"><figcaption><strong>Bildförslag</strong><span>Porträtt av innehavaren i naturligt ljus mot neutral bakgrund. Ger samtalet ett ansikte.</span><span class="bildplats-format">Stående, 4:5, 640 × 800 px</span></figcaption></figure>
+          </div>
+          <div>
+            <div class="falt-grupp kraver-js" role="group" aria-label="Uppgifter till mejlet">
             <div class="falt">
               <label for="k-namn">Namn</label>
-              <input id="k-namn" type="text" autocomplete="name" maxlength="120">
+              <input id="k-namn" spellcheck="false" type="text" autocomplete="name" maxlength="120">
             </div>
             <div class="falt">
               <label for="k-org">Organisation</label>
-              <input id="k-org" type="text" autocomplete="organization" maxlength="120">
+              <input id="k-org" spellcheck="false" type="text" autocomplete="organization" maxlength="120">
             </div>
             <div class="falt">
               <label for="k-arende">Ärende</label>
@@ -417,7 +420,7 @@
             </div>
             <div class="falt">
               <label for="k-tel">Telefon <span class="valfritt">(valfritt)</span></label>
-              <input id="k-tel" type="tel" autocomplete="tel" maxlength="40">
+              <input id="k-tel" spellcheck="false" type="tel" autocomplete="tel" maxlength="40">
             </div>
           </div>
           <div class="kontakt-skicka">
@@ -431,6 +434,7 @@
             <li><span class="platshallare"><strong>Platshållare</strong> Vad som händer när mejlet har kommit fram och hur snabbt ni svarar.</span></li>
             <li><span><strong>Samtalet är kostnadsfritt.</strong> Vi går igenom dina behov tillsammans.</span></li>
           </ol>
+          </div>
         </div>
       </div>
     </section>

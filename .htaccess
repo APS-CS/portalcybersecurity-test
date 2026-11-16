@@ -43,12 +43,12 @@ AddType application/manifest+json .webmanifest
 <IfModule mod_headers.c>
   # Full CSP. Skillnaden mot meta-taggen är frame-ancestors, som
   # bara kan sättas via HTTP-header.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'; worker-src 'none'; media-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types portal-html"
+  Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'none'; media-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'"
 
   Header always set X-Frame-Options "DENY"
 
   Header always set X-Content-Type-Options "nosniff"
-  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Referrer-Policy "no-referrer"
   Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), interest-cohort=(), browsing-topics=(), attribution-reporting=(), join-ad-interest-group=(), run-ad-auction=(), private-state-token-issuance=(), private-state-token-redemption=(), bluetooth=(), serial=(), hid=(), idle-detection=(), local-fonts=(), display-capture=(), screen-wake-lock=(), window-management=(), compute-pressure=(), xr-spatial-tracking=()"
   Header always set Cross-Origin-Opener-Policy "same-origin"
   Header always set Cross-Origin-Resource-Policy "same-origin"
@@ -58,7 +58,7 @@ AddType application/manifest+json .webmanifest
   # HSTS. Se intern README-LOOPIA.md innan det höjs.
   # includeSubDomains och preload är MEDVETET utelämnade eftersom
   # subdomäner planeras. Läs varningen innan de läggs till.
-  Header always set Strict-Transport-Security "max-age=86400"
+  Header always set Strict-Transport-Security "max-age=2592000"
 
   # Ta bort headers som avslöjar plattformsdetaljer.
   Header always unset X-Powered-By
@@ -87,6 +87,12 @@ AddType application/manifest+json .webmanifest
 # ---------- 7. Uppladdning och nekande ----------
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # Sajten är statisk och behöver bara GET och HEAD. Allt annat (POST,
+  # PUT, DELETE, TRACE, OPTIONS ...) får 405. Måste ligga först, före
+  # omdirigeringarna, så att en otillåten metod aldrig skickas vidare.
+  RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$
+  RewriteRule ^ - [R=405,L]
 
   # Tvinga HTTPS. Båda villkoren måste vara uppfyllda för omdirigering:
   # ligger TLS-avslutningen i en proxy framför Apache är HTTPS "off" men
