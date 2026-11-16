@@ -1,0 +1,5 @@
+# Samma byte i alla arbetskopior. Annars ändras kontrollsummorna i
+# verktyg/kontrollera_publicering.py när en fil checkas ut på Windows.
+* text=auto eol=lf
+*.png binary
+*.ico binary

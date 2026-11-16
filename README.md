@@ -21,9 +21,9 @@ Typografin använder besökarens egna systemtypsnitt — inga typsnittsfiler lad
 ner över huvud taget, varken från oss eller någon tredje part. Detaljerna finns i
 [integritetspolicyn](integritetspolicy.html).
 
-**3. Enkelt att underhålla.** Gemensamma delar (sidhuvud, sidfot, CTA-band)
-definieras på ett enda ställe i `js/partials.js`. En ny artikel är en kopierad
-mall plus en rad data. Färger och typografi styrs av variabler överst i
+**3. Enkelt att granska.** Sidhuvud, sidfot och artikellistor står direkt i
+HTML på varje sida. Skripten bygger ingen markup, så det som syns i källkoden
+är det som visas. Färger och typografi styrs av variabler överst i
 `css/style.css`.
 
 Designen är medvetet avskalad — mycket luft, få färger, tydlig typografi — för
@@ -42,7 +42,8 @@ MITRE ATT&CK som utgångspunkt:
 | Ingen HTML-tolkning av data (`js/main.js`) | Sidhuvud, sidfot och artikellistor står direkt i HTML. Skripten ändrar bara med `textContent`, `setAttribute` och flytt av befintliga element. Fälten i mejlförberedaren rensas från styrtecken och kodas med `encodeURIComponent` innan de hamnar i `mailto:`-länken |
 | Automatiska kontroller (`test/site_test.py`) | Verifierar före uppladdning att CSP är identisk på alla sidor och i `.htaccess`, att ingen inbäddad kod eller tredjepartsresurs smugit in, att länkar, sitemap och artikelregister stämmer och att `security.txt` inte håller på att löpa ut |
 | Systemtypsnitt — inga typsnittsfiler | Besökaren laddar ingenting; CSP:n sätter `font-src 'none'` |
-| Referrer-Policy + clickjacking-spärr | Begränsar informationsläckage och inramning av sajten |
+| `Referrer-Policy: no-referrer` + clickjacking-spärr | Externa webbplatser får ingen hänvisningsadress; sajten kan inte ramas in |
+| Publiceringskontroll (`verktyg/kontrollera_publicering.py`) | Jämför servern med git, fil för fil med SHA-256, och visar filer som finns på servern men inte i förrådet |
 | `.htaccess` | HTTP-säkerhetsheaders (HSTS, `frame-ancestors`, `nosniff` m.m.), endast GET och HEAD, blockering av interna filer, säkerhetskopior och nyckelmaterial samt avstängd kataloglistning — aktiv i produktion på Loopia (Apache 2.4) |
 | `.well-known/security.txt` + `SECURITY.md` | Tydlig kanal för att rapportera sårbarheter (RFC 9116) |
 
@@ -56,22 +57,25 @@ Hittar du ett säkerhetsproblem? Se [SECURITY.md](SECURITY.md).
 ├── integritetspolicy.html         ← Så här behandlar vi dina uppgifter
 ├── leverantorsinfo.html           ← Information till potentiella kunder/partners
 ├── sarbarhetsrapportering.html    ← Villkor för att rapportera sårbarheter i webbplatsen
+├── poc.html                       ← Prov på ny startsida (noindex, inte i sitemap)
 ├── css/
-│   └── style.css                  ← All design. Varumärkesfärger + typsnitt överst.
+│   ├── style.css                  ← All design. Varumärkesfärger + typsnitt överst.
+│   └── poc.css                    ← Tillägg för poc.html
 ├── js/
-│   ├── partials.js                ← Sidhuvud, sidfot och CTA — definieras EN gång här
-│   ├── articles.js                ← Artikeldata. Nya artiklar registreras här.
-│   └── main.js                    ← Meny, artikelrendering, filter, animationer
+│   ├── main.js                    ← Situationsväljare, mejlförberedare, artikelfilter
+│   └── poc.js                     ← Rullberättelsen på poc.html
 ├── artiklar/
 │   └── *.html                     ← Publicerade artiklar
 ├── bilder/                        ← ALLA bilder: logotyper, favicon, ikoner, delningsbild
 ├── site.webmanifest               ← PWA-manifest (ikonsökvägar pekar in i bilder/)
 ├── .well-known/security.txt       ← Säkerhetskontakt (RFC 9116)
+├── pgp-key.txt                    ← Publik PGP-nyckel för krypterade rapporter
 ├── .htaccess                      ← Apache-konfiguration: headers, blockeringar, cache
 ├── 404.html                       ← Egen felsida (rotabsoluta länkar, fungerar på alla djup)
 ├── robots.txt                     ← Indexeringsregler + pekare till sitemap
 ├── sitemap.xml                    ← De sidor som ska indexeras — inget annat
-└── SECURITY.md                    ← Hur sårbarheter rapporteras (endast repo, laddas ej upp)
+├── SECURITY.md                    ← Hur sårbarheter rapporteras (endast repo, laddas ej upp)
+└── verktyg/                       ← Publiceringskontroll (endast repo, laddas ej upp)
 ```
 
 ## Drift
@@ -99,40 +103,43 @@ inga paket. Lägg till `--external` för att även kontrollera externa länkar.
 
 Ladda sedan upp ändrade filer till `public_html/` via Loopias
 filhanterare eller SFTP. Följande ska **inte**
-laddas upp: `README.md`, `SECURITY.md`, `artiklar/_mall.html` och mapparna
-`test/` och `docs/` (`.htaccess` blockerar dem som skyddsnät om de ändå råkar följa med).
+laddas upp: `README.md`, `SECURITY.md`, `.gitignore`, `.gitattributes` och
+mapparna `test/`, `docs/` och `verktyg/` (`.htaccess` blockerar dem som
+skyddsnät om de ändå råkar följa med).
+
+Kontrollera efter uppladdningen att servern innehåller det som ligger i git:
+
+```
+python3 verktyg/kontrollera_publicering.py --katalog SÖKVÄG-TILL-NEDLADDAD-KOPIA
+python3 verktyg/kontrollera_publicering.py --url https://portalcs.se
+```
+
+Det första kommandot jämför en kopia av `public_html` som hämtats via SFTP och
+är det som upptäcker en fil som inte ska finnas där. Det andra hämtar varje
+publik fil över HTTPS och kontrollerar även att säkerhetsheadrarna stämmer med
+`.htaccess`. Gör den första kontrollen även mellan uppdateringarna, till
+exempel en gång i månaden.
 
 ## Lägga till en artikel
 
-1. **Kopiera mallen.** Duplicera `artiklar/_mall.html`, döp om den
-   (t.ex. `artiklar/min-nya-artikel.html`) och fyll i innehållet. CTA-bandets
-   text sätts per artikel via `data-titel` och `data-text` på
-   `<div data-include="cta">`.
+1. **Kopiera en befintlig artikel** i `artiklar/`, döp om filen och byt
+   innehåll, titel, beskrivning och `canonical`. Rör inte CSP-raden i
+   `<head>`; den ska vara identisk på alla sidor.
 
-2. **Registrera artikeln.** Lägg till ett objekt högst upp i `js/articles.js`
-   (nyast först):
+2. **Lägg till en rad i listorna.** Kopiera ett `<a class="article-row">`-block
+   överst i listan i `artiklar.html` och i `index.html` och fyll i länk,
+   kategori (`data-kategori`), datum, lästid, rubrik och utdrag. En ny
+   kategori behöver också en egen `filter-btn`-knapp i `artiklar.html`.
 
-   ```js
-   {
-     titel:    "Min nya artikel",
-     utdrag:   "En mening om vad artikeln handlar om.",
-     kategori: "Cyberhygien",          // blir automatiskt en filterknapp
-     datum:    "2026-07-12",           // ÅÅÅÅ-MM-DD
-     lasetid:  "4 min",
-     url:      "artiklar/min-nya-artikel.html"
-   },
-   ```
+3. **Lägg till adressen i `sitemap.xml`.**
 
-3. **Klart.** Artikeln visas automatiskt på startsidan och i artikelöversikten.
+## Ändra meny eller sidfot
 
-## Ändra meny, sidfot eller CTA
-
-Allt gemensamt ligger i `js/partials.js`. Menyn definieras i `NAV`-listan och
-används av både sidhuvud och sidfot — en ändring där slår igenom på alla sidor.
-Skriv aldrig HTML till DOM från andra filer än `partials.js` (testerna
-stoppar `innerHTML` med flera) och lägg aldrig
-`style="..."`-attribut i markup (CSP:n blockerar dem) — använd klasser i
-`css/style.css`.
+Sidhuvud och sidfot står i HTML på varje sida. En ändring görs därför på alla
+sidor, även `404.html` (som har rotabsoluta sökvägar). Skriv aldrig HTML till
+DOM från skript: CSP:n anger `trusted-types 'none'`, så webbläsare med stöd
+vägrar. Lägg aldrig `style="..."`-attribut eller inbäddade skript i markup
+(CSP:n blockerar dem). Använd klasser i `css/style.css`.
 
 ## Mobil och mörkt läge
 
@@ -145,8 +152,8 @@ Mörkt läge följer enhetens inställning (`prefers-color-scheme`). Det finns
 ingen knapp, eftersom ett sparat val skulle kräva lagring i webbläsaren, och
 integritetspolicyn säger att ingenting lagras. Färgerna för mörkt läge ligger
 direkt efter de ljusa överst i `css/style.css`. Logotypen finns i två
-varianter, `bilder/logo.svg` och `bilder/logo-dark.svg`, som väljs i
-`js/partials.js`. Ändras den ena ska den andra följa med.
+varianter, `bilder/logo.svg` och `bilder/logo-dark.svg`, som väljs med
+`<picture>` i HTML. Ändras den ena ska den andra följa med.
 
 ## Varumärke
 

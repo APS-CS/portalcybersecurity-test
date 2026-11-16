@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'none'; media-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>POC — Portal Cybersecurity — Praktisk cybersäkerhet för organisationer</title>
 	<link rel="canonical" href="https://portalcs.se/poc.html">
@@ -320,11 +320,11 @@
           <div class="falt-grupp kraver-js" role="group" aria-label="Uppgifter till mejlet">
             <div class="falt">
               <label for="k-namn">Namn</label>
-              <input id="k-namn" type="text" autocomplete="name" maxlength="120">
+              <input id="k-namn" type="text" autocomplete="name" maxlength="120" spellcheck="false">
             </div>
             <div class="falt">
               <label for="k-org">Organisation</label>
-              <input id="k-org" type="text" autocomplete="organization" maxlength="120">
+              <input id="k-org" type="text" autocomplete="organization" maxlength="120" spellcheck="false">
             </div>
             <div class="falt">
               <label for="k-arende">Ärende</label>
@@ -339,7 +339,7 @@
             </div>
             <div class="falt">
               <label for="k-tel">Telefon <span class="valfritt">(valfritt)</span></label>
-              <input id="k-tel" type="tel" autocomplete="tel" maxlength="40">
+              <input id="k-tel" type="tel" autocomplete="tel" maxlength="40" spellcheck="false">
             </div>
           </div>
           <div class="kontakt-skicka">

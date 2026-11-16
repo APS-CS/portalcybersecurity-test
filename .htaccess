@@ -11,6 +11,12 @@
 # Loopia listar annars innehållet i /js/, /css/ och /bilder/.
 Options -Indexes
 
+# Endast index.html får vara katalogens startsida. En kvarglömd eller
+# inplanterad index.php eller index.cgi kan då inte ta över roten.
+<IfModule mod_dir.c>
+  DirectoryIndex index.html
+</IfModule>
+
 # ---------- 2. Egen felsida ----------
 ErrorDocument 400 /404.html
 ErrorDocument 403 /404.html
@@ -46,7 +52,7 @@ ErrorDocument 503 /404.html
   # Reservskydd om mod_rewrite saknas (samma mönster som avsnitt 7).
   # När mod_rewrite finns hinner dess regler före och de här nås aldrig.
   RedirectMatch 404 "(^|/)\.(?!well-known(/|$))"
-  RedirectMatch 404 "(?i)(^|/)(_mall\.html|README\.md|SECURITY\.md|test|docs|node_modules|__pycache__)(/|$)"
+  RedirectMatch 404 "(?i)(^|/)(_mall\.html|README\.md|SECURITY\.md|test|docs|verktyg|node_modules|__pycache__)(/|$)"
 </IfModule>
 
 # ---------- 4. Teckenkodning ----------
@@ -69,14 +75,19 @@ AddDefaultCharset UTF-8
   Header always set X-Frame-Options "DENY"
 
   Header always set X-Content-Type-Options "nosniff"
-  Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), interest-cohort=(), browsing-topics=(), attribution-reporting=(), join-ad-interest-group=(), run-ad-auction=(), private-state-token-issuance=(), private-state-token-redemption=(), bluetooth=(), serial=(), hid=(), idle-detection=(), local-fonts=(), display-capture=(), screen-wake-lock=(), window-management=(), compute-pressure=(), xr-spatial-tracking=()"
+  # Ingen hänvisningsadress alls till externa webbplatser. Sajten har
+  # ingen besöksstatistik och behöver den inte själv.
+  Header always set Referrer-Policy "no-referrer"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), interest-cohort=(), browsing-topics=(), attribution-reporting=(), join-ad-interest-group=(), run-ad-auction=(), private-state-token-issuance=(), private-state-token-redemption=(), bluetooth=(), serial=(), hid=(), idle-detection=(), local-fonts=(), display-capture=(), screen-wake-lock=(), window-management=(), compute-pressure=(), xr-spatial-tracking=(), autoplay=(), fullscreen=(), picture-in-picture=(), encrypted-media=(), clipboard-read=(), clipboard-write=(), publickey-credentials-get=(), publickey-credentials-create=(), otp-credentials=(), identity-credentials-get=(), storage-access=(), web-share=(), sync-xhr=(), gamepad=(), keyboard-map=()"
   Header always set Cross-Origin-Opener-Policy "same-origin"
   Header always set Cross-Origin-Resource-Policy "same-origin"
   Header always set Cross-Origin-Embedder-Policy "require-corp"
   Header always set X-Permitted-Cross-Domain-Policies "none"
   # Ingen DNS-uppslagning av externa länkar innan besökaren klickar.
   Header always set X-DNS-Prefetch-Control "off"
+  # Egen processgräns per ursprung. Kommande subdomäner kan då inte
+  # dela minne med huvudsajten via document.domain.
+  Header always set Origin-Agent-Cluster "?1"
   
   # HSTS. Se intern README-LOOPIA.md innan det höjs.
   # includeSubDomains och preload är MEDVETET utelämnade eftersom
@@ -137,7 +148,7 @@ AddDefaultCharset UTF-8
 
   # Utvecklingsfiler utan inledande punkt.
   RewriteRule (^|/)(_mall\.html|README\.md|SECURITY\.md|_config\.yml|_headers)$ - [NC,R=404,L]
-  RewriteRule (^|/)(test|docs|__pycache__|node_modules)(/|$) - [NC,R=404,L]
+  RewriteRule (^|/)(test|docs|verktyg|__pycache__|node_modules)(/|$) - [NC,R=404,L]
   # Säkerhetskopior, arkiv, konfiguration, nyckelmaterial och PHP.
   # Ingen publik fil har någon av ändelserna.
   RewriteRule (\.(md|py|pyc|mjs|sh|bak|orig|old|save|tmp|temp|swp|swo|zip|tar|gz|tgz|bz2|xz|7z|rar|bundle|log|sql|sqlite|db|env|ini|conf|cfg|yml|yaml|toml|lock|pem|key|asc|gpg|kdbx|map|php|phps|phtml|phar)|~)$ - [NC,R=404,L]
@@ -164,4 +175,12 @@ AddDefaultCharset UTF-8
   ExpiresByType text/javascript "access plus 0 seconds"
   ExpiresByType image/svg+xml "access plus 30 days"
   ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/x-icon "access plus 30 days"
+  ExpiresByType image/vnd.microsoft.icon "access plus 30 days"
+  # security.txt, PGP-nyckeln, robots.txt, sitemap och manifest ska
+  # aldrig visas i en gammal version ur webbläsarens cache.
+  ExpiresByType text/plain "access plus 0 seconds"
+  ExpiresByType application/xml "access plus 0 seconds"
+  ExpiresByType text/xml "access plus 0 seconds"
+  ExpiresByType application/manifest+json "access plus 0 seconds"
 </IfModule>
