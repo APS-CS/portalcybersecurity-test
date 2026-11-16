@@ -92,7 +92,7 @@ AddDefaultCharset UTF-8
   # HSTS. Se intern README-LOOPIA.md innan det höjs.
   # includeSubDomains och preload är MEDVETET utelämnade eftersom
   # subdomäner planeras. Läs varningen innan de läggs till.
-  Header always set Strict-Transport-Security "max-age=86400"
+  Header always set Strict-Transport-Security "max-age=2592000"
 
   # Ta bort headers som avslöjar plattformsdetaljer.
   Header always unset X-Powered-By

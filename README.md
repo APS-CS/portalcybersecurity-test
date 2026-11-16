@@ -57,13 +57,12 @@ Hittar du ett säkerhetsproblem? Se [SECURITY.md](SECURITY.md).
 ├── integritetspolicy.html         ← Så här behandlar vi dina uppgifter
 ├── leverantorsinfo.html           ← Information till potentiella kunder/partners
 ├── sarbarhetsrapportering.html    ← Villkor för att rapportera sårbarheter i webbplatsen
-├── poc.html                       ← Prov på ny startsida (noindex, inte i sitemap)
 ├── css/
-│   ├── style.css                  ← All design. Varumärkesfärger + typsnitt överst.
-│   └── poc.css                    ← Tillägg för poc.html
+│   └── style.css                  ← All design. Varumärkesfärger + typsnitt överst.
 ├── js/
-│   ├── main.js                    ← Situationsväljare, mejlförberedare, artikelfilter
-│   └── poc.js                     ← Rullberättelsen på poc.html
+│   ├── situationer.js             ← Text och fakta till situationspanelerna
+│   ├── nis2-regler.js             ← Regler till NIS2-guiden
+│   └── main.js                    ← Paneler, NIS2-guide, mejlförberedare, artikelfilter
 ├── artiklar/
 │   └── *.html                     ← Publicerade artiklar
 ├── bilder/                        ← ALLA bilder: logotyper, favicon, ikoner, delningsbild
@@ -170,3 +169,34 @@ Läggs det till en bild: refereras relativt (`bilder/...` från roten,
 `../bilder/...` från en artikel) eller rotabsolut (`/bilder/...`) på felsidan.
 Sökvägarna i `site.webmanifest` tolkas relativt manifestets plats i roten,
 alltså `bilder/ikon.png` utan inledande snedstreck.
+
+## Underlag till situationspanelerna och NIS2-guiden
+
+Det här avsnittet laddas inte upp (`.htaccess` blockerar `.md`). Här står det
+som inte ska synas i de filer besökaren kan läsa.
+
+**Panelernas text och fakta (`js/situationer.js`).** Texterna godkändes av
+innehavaren 2026-11-15, och fakta bekräftades av innehavaren samma dag. De är
+inte kontrollerade mot källan av någon annan. `gäller_från` saknas för
+MCFFS 2026:11 (3 kap. 4 §) och MCFFS 2026:8.
+
+Bekräftat underlag som inte används på sidan ännu:
+
+- 12 % av små företag (1–49 anställda) har märkt ökade kundkrav på
+  cybersäkerhet de senaste tolv månaderna (SSF Stöldskyddsföreningen och
+  Demoskop, december 2025).
+- Slutrapport ska lämnas senast en månad efter incidentanmälan
+  (MCFFS 2026:8, 2 kap. 3–6 §§).
+
+**Guidens regler (`js/nis2-regler.js`).** Reglerna jämfördes med källorna av en
+AI-assistent 2026-11-15 och bekräftades av innehavaren samma dag. Lagen och
+rekommendationen lästes på lagen.nu och EUR-Lex. Tillsynen per sektor
+(förordningen 7–9 §§) är återgiven efter en sammanfattning och inte läst i
+originaltext. Inte lästa: föreskrifter om ytterligare kriterier för när en
+verksamhet omfattas och är väsentlig (troligen MCFFS 2026:1), och uppdelningen
+mellan de sex länsstyrelserna.
+
+**Rutan "Pågår det just nu?" (`index.html`).** När det finns ett avtal med en
+partner för akut hjälp ska en rad läggas överst i rutan: "Akut hjälp dygnet
+runt via vår partner [PARTNER], [KONTAKTVÄG]." Hänvisningarna till CERT-SE och
+IMY ska stå kvar under den.
