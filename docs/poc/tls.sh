@@ -1,0 +1,50 @@
+#!/bin/sh
+# Lokal Apache med TLS för portalcs.se på 127.0.0.1:80 och :443, med förrådet
+# som DocumentRoot. Krävs av klient.mjs och av url_lokalt.py.
+#   sudo docs/poc/tls.sh start RIGGKATALOG
+#   sudo docs/poc/tls.sh stop  RIGGKATALOG
+#
+# Webbläsaren behöver riktig https: CSP:ns upgrade-insecure-requests skriver
+# annars om alla underresurser till https och de går inte att ladda.
+# Certifikatet är självsignerat och skapas i RIGGKATALOG. Ta bort katalogen
+# efter provningen. Portarna under 1024 kräver sudo.
+set -e
+ROT="$(cd "$(dirname "$0")/../.." && pwd)"
+LAGE="$1"; RIGG="$(mkdir -p "$2" && cd "$2" && pwd)"; M=/usr/lib/apache2/modules
+CONF="$RIGG/tls.conf"
+if [ "$LAGE" = stop ]; then
+  [ -f "$CONF" ] && /usr/sbin/apache2 -f "$CONF" -k stop || true
+  exit 0
+fi
+[ -f "$RIGG/cert.pem" ] || openssl req -x509 -newkey rsa:2048 -nodes -days 2 \
+  -keyout "$RIGG/nyckel.pem" -out "$RIGG/cert.pem" -subj /CN=portalcs.se \
+  -addext subjectAltName=DNS:portalcs.se >/dev/null 2>&1
+ANV="${SUDO_USER:-$(id -un)}"
+{
+  echo "ServerRoot \"$RIGG\""
+  echo "PidFile \"$RIGG/tls.pid\""
+  echo "ErrorLog \"$RIGG/tls.log\""
+  echo "Listen 127.0.0.1:80"
+  echo "Listen 127.0.0.1:443"
+  echo "ServerName portalcs.se"
+  echo "User $ANV"
+  echo "Group $(id -gn "$ANV")"
+  for mod in mpm_event authz_core mime dir alias rewrite headers expires autoindex ssl socache_shmcb; do
+    echo "LoadModule ${mod}_module $M/mod_$mod.so"
+  done
+  echo "TypesConfig /etc/mime.types"
+  echo "DocumentRoot \"$ROT\""
+  echo "<Directory \"$ROT\">"
+  echo "  AllowOverride All"
+  echo "  Options Indexes FollowSymLinks"
+  echo "  Require all granted"
+  echo "</Directory>"
+  echo "<VirtualHost 127.0.0.1:443>"
+  echo "  ServerName portalcs.se"
+  echo "  SSLEngine on"
+  echo "  SSLCertificateFile \"$RIGG/cert.pem\""
+  echo "  SSLCertificateKeyFile \"$RIGG/nyckel.pem\""
+  echo "</VirtualHost>"
+} > "$CONF"
+/usr/sbin/apache2 -f "$CONF" -k start
+echo "igång: https://portalcs.se -> 127.0.0.1 (certifikat: $RIGG/cert.pem)"

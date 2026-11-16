@@ -89,8 +89,10 @@ Testerna ligger i `test/`, ett eget lokalt git-förråd utan fjärrförråd. Map
 ingår inte i det här kodförrådet (`.gitignore`) och pushas aldrig till GitHub.
 
 `docs/` ingår i förrådet. Där ligger säkerhetsrapporten
-(`docs/sakerhetsrapport.md`) och PoC-skripten som rapportens utfall kommer
-från (`docs/poc/`). Mappen laddas aldrig upp till webbservern.
+(`docs/sakerhetsrapport.md`), PoC-skripten som rapportens utfall kommer
+från (`docs/poc/`) och `docs/infor-nasta-granskning.md`: vad som redan är
+provat, vilka metoder som inte ska användas igen och en logg att fylla i vid
+nästa granskning. Mappen laddas aldrig upp till webbservern.
 
 Vid uppdatering: kör först testerna (kräver bara Python 3, inga paket):
 

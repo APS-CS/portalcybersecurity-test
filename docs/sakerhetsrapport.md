@@ -1020,13 +1020,12 @@ Följder:
 
 Förutsättningar: `apache2` (Ubuntu-paketet), Python 3, Node 22 eller senare, `playwright-core` med `chromium-headless-shell`, och ett självsignerat certifikat för `portalcs.se`.
 
+Fallgropar och vad som inte behöver göras om står i [Inför nästa granskning](infor-nasta-granskning.md).
+
 ```sh
-RIGG=/tmp/rigg
+RIGG=/tmp/rigg          # utanför förrådet
 # 1. Dokumentrötter före/efter med planterade filer (se 2.1)
-mkdir -p $RIGG/fore $RIGG/nu
-git archive 814de48 | tar -x -C $RIGG/fore
-git archive HEAD    | tar -x -C $RIGG/nu
-# … plantera filerna i 2.1 i båda, och skapa fore-idx/nu-idx utan index.html med index.php
+sh docs/poc/forbered.sh $RIGG
 
 # 2. Serverprov
 sh docs/poc/rigg.sh start $RIGG
@@ -1034,8 +1033,11 @@ sh docs/poc/server.sh http://127.0.0.1:8790 http://127.0.0.1:8792 http://127.0.0
 sh docs/poc/server.sh http://127.0.0.1:8791 http://127.0.0.1:8793 http://127.0.0.1:8891   # efter
 sh docs/poc/rigg.sh stop $RIGG
 
-# 3. Klientprov (kräver Apache med TLS för portalcs.se på 127.0.0.1:443, DocumentRoot = förrådet)
+# 3. Klientprov och --url lokalt (Apache med TLS för portalcs.se på 127.0.0.1:443)
+sudo sh docs/poc/tls.sh start $RIGG
 PLAYWRIGHT_CORE=…/playwright-core/index.mjs node --import ./docs/poc/natvakt.mjs docs/poc/klient.mjs
+SSL_CERT_FILE=$RIGG/cert.pem python3 docs/poc/url_lokalt.py verktyg/kontrollera_publicering.py --url https://portalcs.se
+sudo sh docs/poc/tls.sh stop $RIGG
 
 # 4. Enhetsprov, innehåll och verktyg
 node --import ./docs/poc/natvakt.mjs docs/poc/enhet.mjs
@@ -1045,13 +1047,16 @@ sh docs/poc/verktyg.sh /tmp/verktygsprov
 
 | Fil | Fynd |
 |---|---|
+| `docs/poc/forbered.sh` | Bygger dokumentrötterna i 2.1 med planterade filer |
 | `docs/poc/rigg.sh` | Startar och stoppar de åtta Apache-instanserna |
+| `docs/poc/tls.sh` | Apache med TLS för portalcs.se på 127.0.0.1:443 |
 | `docs/poc/server.sh` | F01–F16 |
 | `docs/poc/klient.mjs` | K01, K02, K05–K09, F10, F15, KTRL |
 | `docs/poc/enhet.mjs` | K03, K04 |
 | `docs/poc/innehall.sh` | K11, K12, R02–R04 |
 | `docs/poc/verktyg.sh` | R05 |
 | `docs/poc/natvakt.mjs` | Stoppar Node-anslutningar till annat än 127.0.0.1 |
+| `docs/poc/url_lokalt.py` | Kör `--url` mot den lokala servern; stoppar andra värdnamn |
 
 ## Bilaga B: Ändrade filer
 

@@ -1,0 +1,134 @@
+# Inför nästa säkerhetsgranskning
+
+Läs det här före nästa granskning. [Rapporten](sakerhetsrapport.md) beskriver fynden. Det här dokumentet beskriver hur arbetet gjordes: vilka prov som inte behöver göras om, vilka verktyg och metoder som ska och inte ska användas, vad som togs bort efteråt och var nästa granskning dokumenteras.
+
+Där rapporten redan beskriver något hänvisas dit i stället för att det upprepas.
+
+---
+
+## 1. Redan gjort: kör om bara om filen har ändrats
+
+| Område | Fynd | Avgörs av | Prov | Kör om när |
+|---|---|---|---|---|
+| Spärrar, metoder, felsidor, headrar | F01–F16 | `.htaccess` | `server.sh` | `.htaccess` ändras |
+| CSP och referrer i alla sidor | F07, F10, K01 | `.htaccess` + meta i varje sida | `verktyg/kontrollera_publicering.py --lokalt` | Före varje uppladdning (tar en sekund) |
+| Ramskydd, fältrensning, felisolering | K02–K08 | `js/main.js` | `klient.mjs`, `enhet.mjs` | `main.js` ändras |
+| Regeldata och lagtext | K07, K09 | `js/nis2-regler.js`, `js/situationer.js` | `klient.mjs` | Datafilerna ändras |
+| Påståenden i text | R03, R04 | `integritetspolicy.html`, `README.md` | `innehall.sh` och läsning | Texterna ändras eller en funktion läggs till |
+| Kommentarer, externa länkar | K11, K12 | Alla sidor | `innehall.sh`, `--lokalt` | Ny sida eller artikel |
+| SVG, CSS, dolda tecken, sitemap, `security.txt` | Rapport 5.1 | `bilder/`, `css/`, alla spårade filer | `--lokalt` | Automatiskt vid varje körning |
+| PNG-metadata | Rapport 5.1 | `bilder/*.png`, `favicon.ico` | Ingen färdig; se rapport 5.1 för vad som kontrollerades | Ny bild |
+| Hemligheter i git-historiken | Rapport 5.1 | Historiken | `git log -p --all` och sök | Före ändrad synlighet på GitHub |
+| Publicerat mot git | R05 | Servern | `--katalog`, `--url` | Efter varje uppladdning; `--katalog` även månadsvis |
+
+Det som `--lokalt` kontrollerar behöver aldrig göras för hand. Slå på kroken så att det sker vid varje incheckning:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+---
+
+## 2. Verktyg och metoder
+
+### 2.1 Använd
+
+| Skript | Gör |
+|---|---|
+| `docs/poc/forbered.sh RIGG [FÖRE] [EFTER]` | Bygger före/efter-rötter med planterade provfiler utanför förrådet |
+| `docs/poc/rigg.sh start\|stop RIGG` | Åtta Apache-instanser på 127.0.0.1, med och utan mod_rewrite |
+| `sudo docs/poc/tls.sh start\|stop RIGG` | Apache med TLS för portalcs.se på 127.0.0.1:443, DocumentRoot = förrådet |
+| `docs/poc/server.sh` | Serverproven F01–F16 |
+| `docs/poc/klient.mjs` | Webbläsarproven, före och efter |
+| `docs/poc/enhet.mjs` | `ren()` och uppslagsobjekt utan webbläsare |
+| `docs/poc/innehall.sh` | Markup, text och förråd |
+| `docs/poc/verktyg.sh` | Visar att publiceringskontrollen larmar |
+| `docs/poc/natvakt.mjs` | Laddas med `node --import`; stoppar Node-anslutningar till annat än 127.0.0.1 |
+| `docs/poc/url_lokalt.py` | Kör `--url` mot den lokala TLS-servern; stoppar alla andra värdnamn |
+
+Ordningen för en fullständig körning står i rapportens [Bilaga A](sakerhetsrapport.md#bilaga-a-reproducera).
+
+Nya prov läggs i `docs/poc/`. Node-skript körs alltid med `natvakt.mjs`; Python-skript som gör nätverksanrop byggs som `url_lokalt.py`.
+
+### 2.2 Använd inte
+
+| # | Gör inte | Varför | Gör i stället | I rapporten |
+|---|---|---|---|---|
+| 1 | Playwrights `route.fetch()`, `context.request` eller `page.request` | Hämtar från Node och följer inte webbläsarens `--host-resolver-rules`. Når den riktiga portalcs.se. | `route.continue()`, eller funktionen `lokal()` i `klient.mjs` | Avsnitt 6 |
+| 2 | Prov mot den riktiga portalcs.se utan att ägaren har beslutat det | Delat webbhotell; avtalet med värden gäller | Lokal rigg. `--url` mot produktion bara efter beslut. | 2.3 (produktion ingår inte) |
+| 3 | Prova `eval` med `page.evaluate` | Playwright kör det utanför sidans CSP; provet blir falskt TILLÅTET | Kör provet i `setTimeout` inne i sidan | 5.2 |
+| 4 | Lita på returvärdet från `navigator.sendBeacon` | Returnerar `true` även när CSP blockerar | Lyssna på `securitypolicyviolation` och nätverket | 5.2 |
+| 5 | Plantera provfiler i förrådets arbetskopia | De kan följa med vid incheckning eller uppladdning. Tidiga prov lade tillfälligt `index.php` och `.well-known/acme-challenge/` där. | `forbered.sh`, som vägrar skriva i förrådet | – |
+| 6 | Skriva osynliga tecken direkt i filer | Skrivverktyget gjorde om `\u202e` och liknande till riktiga tecken i rapportens kodexempel och i `verktyg.sh`. Kroken stoppade incheckningen. | Skriv `\uXXXX` i kod och kör `--lokalt` före incheckning | – |
+| 7 | En egen attrappserver (t.ex. Pythons `http.server`) som efterliknar `.htaccess` | Provar bara att verktyget larmar, inte att reglerna fungerar i Apache | `rigg.sh` och `tls.sh` | – |
+| 8 | `git worktree` för före-versioner | Skriver metadata i `.git` | `git archive`, som i `forbered.sh` | – |
+| 9 | `curl` utan `Host: portalcs.se` och `X-Forwarded-Proto: https` | Reglerna omdirigerar då allt med 301, så varje prov ser likadant ut | `server.sh`, som sätter båda | – |
+| 10 | Webbläsarprov över http | `upgrade-insecure-requests` skriver om underresurser till https och de laddas inte | `tls.sh` | – |
+| 11 | Filtrera bort alla konsolvarningar | Döljer verkliga fel | Filtrera bara Permissions-Policy-varningarna för de sju kända namnen | F11 |
+| 12 | Tolka visad PHP-källkod som läckage i produktion | Provmiljön har inte PHP; i produktion körs filen | Bedöm som kodkörning | 2.3 |
+| 13 | Återanvända fynd-ID | Nummer i tidigare utkast och borttagna ID:n förväxlas | Nästa lediga: **F17, K13, R06, Ö4**. K10 och R01 är uttagna (ingår i F15 och F10). | 1 |
+
+---
+
+## 3. Borttaget efter granskningen 2026-11-16
+
+| Vad | Var | Varför |
+|---|---|---|
+| 8 provskript (`prov.mjs`–`prov4.mjs`, `tt.mjs`–`tt3.mjs`, `felsok.mjs`) | Tillfällig arbetsmapp | Ersatta av `docs/poc/`. Flera hämtade via `route.fetch()` utan nätvakt (2.2 punkt 1). |
+| `attrapp.py` | Tillfällig arbetsmapp | Attrappserver (2.2 punkt 7) |
+| `lokal.py` | Tillfällig arbetsmapp | Ersatt av `docs/poc/url_lokalt.py`, som även stoppar andra värdnamn |
+| Riggkopior och kopior med planterade fel (`rig/`, `k4/`, `kopia/`) | Tillfällig arbetsmapp | Återskapas av `forbered.sh` och `verktyg.sh` |
+| Självsignerat certifikat och nyckel för portalcs.se (`ap/`) | Tillfällig arbetsmapp | Återskapas av `tls.sh` |
+| `docs/sakerhetsrapport-2026-11-16.md` | `docs/` | Tidigare utkast med annan fyndnumrering (bl.a. F17 och Ö09, som inte gäller) |
+| `docs/poc/ren.mjs` | `docs/poc/` | Föregångare till `enhet.mjs` |
+| `verktyg/__pycache__/` | Förrådet | Skapas av Python; ignoreras av git |
+
+Kvar med avsikt:
+
+- **Paketet `apache2` i Codespace-miljön.** Det krävs av `rigg.sh` och `tls.sh` och körs inte. Standardplatsen `000-default` är aktiverad men nås bara om tjänsten startas. Ta bort med `sudo apt-get remove --purge apache2`; proven kräver då ny installation.
+- **`playwright-core` och Chromium i den tillfälliga arbetsmappen.** Försvinner med sessionen. Installera på nytt:
+
+  ```sh
+  npm i playwright-core
+  PLAYWRIGHT_BROWSERS_PATH=./pw npx playwright-core install chromium-headless-shell
+  ```
+
+---
+
+## 4. Öppet att följa upp
+
+| Punkt | Var |
+|---|---|
+| F03 (TRACE), Ö1 (signering av `security.txt`), Ö2 (PGP-nyckelns utgångsdatum), Ö3 (HSTS ett år) | Rapport avsnitt 4 |
+| Testsviten i `test/` (`site_test.py`, `browser_check.mjs`) finns inte i den här miljön och är inte uppdaterad. Den behöver troligen hantera två CSP-rader i `.htaccess` (låst CSP för filer, F15), `no-referrer`, de nya spärrade ändelserna och att `docs/` nu spåras. | `test/` hos ägaren |
+| Pre-commit-kroken är inte påslagen | Avsnitt 1 |
+| Webbläsarproven är bara körda i Chromium | Rapport 2.3 |
+
+---
+
+## 5. Logg över granskningar
+
+| Datum | Version (före → efter) | Omfattning | Miljö och verktyg | Fynd | Avvikelser |
+|---|---|---|---|---|---|
+| 2026-11-16 | `814de48` → `b851352` | `.htaccess`, all HTML, CSS och JavaScript, innehållspåståenden, förråd | `docs/poc/`; lokal Apache 2.4.58, headless Chromium, Node 24, Python 3 | F01–F16, K01–K12, R02–R05, Ö1–Ö3 | Oavsiktliga GET-anrop mot produktion (rapport avsnitt 6) |
+| | | | | | |
+| | | | | | |
+
+### Mall
+
+Kopiera blocket, fyll i och lägg det under loggen. Lägg nya fallgropar i avsnitt 2.2 och nya borttagningar i avsnitt 3.
+
+```markdown
+## Granskning ÅÅÅÅ-MM-DD
+
+- Version: <före-ref> → <efter-ref>
+- Utförd av:
+- Omfattning, och varför just den:
+- Prov ur avsnitt 1 som kördes om:
+- Prov som inte kördes om, och varför:
+- Nya skript (läggs i docs/poc/):
+- Nya fynd (från nästa lediga ID i 2.2 punkt 13):
+- Avvikelser (anrop mot produktion, ändringar utöver uppdraget):
+- Nya fallgropar för avsnitt 2.2:
+- Borttaget efteråt, för avsnitt 3:
+```
