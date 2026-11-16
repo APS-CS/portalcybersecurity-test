@@ -49,7 +49,7 @@ ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Spåras i git men ska inte finnas på servern.
 EJ_PUBLICERAT = ('README.md', 'SECURITY.md', '.gitignore', '.gitattributes')
-EJ_PUBLICERADE_MAPPAR = ('verktyg/', 'test/', 'docs/')
+EJ_PUBLICERADE_MAPPAR = ('verktyg/', 'test/', 'docs/', '.githooks/')
 
 # Headrar som ska finnas i varje svar. Värdet jämförs mot .htaccess.
 HEADRAR = (
@@ -207,6 +207,13 @@ def prova_sparrar(bas):
     # Endast GET och HEAD.
     vanta('POST', '/', 405)
     vanta('HEAD', '/', 200)
+    # TRACE besvaras av Apaches kärna innan .htaccess läses och går inte
+    # att stänga där. Ger provet 200 är det webbhotellet som måste sätta
+    # TraceEnable Off.
+    status, _ = prov(oppnare, bas, 'TRACE', '/')
+    if status == 200:
+        fel.append('PROV      TRACE / gav 200: TraceEnable är på hos webbhotellet '
+                   '(går inte att stänga i .htaccess)')
     # Frågesträngar tas bort, gamla sökvägen för security.txt pekas om.
     vanta('GET', '/?fbclid=prov', 301, bas + '/')
     vanta('GET', '/security.txt', 301, bas + '/.well-known/security.txt')

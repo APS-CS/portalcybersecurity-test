@@ -136,7 +136,8 @@ AddDefaultCharset UTF-8
 
   # Endast GET och HEAD behövs på en statisk sajt (ASVS 14.5.1).
   # Det andra villkoret hindrar att regeln slår till på den interna
-  # omdirigeringen till felsidan.
+  # omdirigeringen till felsidan. TRACE når aldrig hit: den besvaras
+  # av Apaches kärna och stängs bara med TraceEnable Off hos webbhotellet.
   RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$
   RewriteCond %{ENV:REDIRECT_STATUS} ^$
   RewriteRule ^ - [R=405,L]
