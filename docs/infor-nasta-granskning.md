@@ -15,8 +15,9 @@ Där rapporten redan beskriver något hänvisas dit i stället för att det uppr
 | Ramskydd, fältrensning, felisolering | K02–K08, K13 | `js/main.js` | `klient.mjs`, `enhet.mjs`, `fuzz_ren.mjs` | `main.js` ändras |
 | NIS2-guidens svar | K14 (kontroll) | `js/nis2-regler.js`, `js/main.js` | `klient2.mjs` | Reglerna eller guiden ändras |
 | Utseende efter ändring av CSS eller markup | K15, K16, K17 | `css/style.css`, alla HTML-filer | `stilavtryck.mjs`: grundavtryck före, jämförelse efter. Kör också med en negativ kontroll (en färg ändrad en enhet) så att "0 skillnader" betyder något. | Före varje omstrukturering |
-| Det som står på flera ställen | R07–R10 | Spärrlistorna, paletten, panelernas text, sidhuvud och sidfot, metadata | `--lokalt` (fem kontroller) | Automatiskt vid varje körning |
-| Regeldata och lagtext | K07, K09 | `js/nis2-regler.js`, `js/situationer.js` | `klient.mjs` | Datafilerna ändras |
+| Det som står på flera ställen | R07–R10 | Spärrlistorna, paletten, panelernas text, prioriteringsexemplen, sidhuvud och sidfot, metadata | `--lokalt` (sex kontroller) | Automatiskt vid varje körning |
+| Prioriteringsskissen: val av exempel, låsning, tysta byten, trasig datafil | – | `js/prioriteringar.js`, skissen i `js/main.js` | `prioriteringar.mjs` | Exemplen eller skissen ändras |
+| Regeldata och lagtext | K07, K09 | `js/nis2-regler.js`, `js/situationer.js`, `js/prioriteringar.js` | `klient.mjs` | Datafilerna ändras |
 | Påståenden i text | R03, R04 | `integritetspolicy.html`, `README.md` | `innehall.sh` och läsning | Texterna ändras eller en funktion läggs till |
 | Kommentarer, externa länkar | K11, K12 | Alla sidor | `innehall.sh`, `--lokalt` | Ny sida eller artikel |
 | SVG, CSS, dolda tecken, sitemap, `security.txt` | Rapport 5.1 | `bilder/`, `css/`, alla spårade filer | `--lokalt` | Automatiskt vid varje körning |

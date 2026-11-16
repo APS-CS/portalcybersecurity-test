@@ -359,6 +359,12 @@ section { padding: var(--section) 0; }
 }
 .skiss-rubrik { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; letter-spacing: 0; margin: 0 0 .25rem; }
 .skiss-not { color: var(--ink-2); font-size: .95rem; margin: 0 0 1.25rem; max-width: 40em; }
+.skiss-val-rad { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .25rem 2.5rem; margin: 0 0 1.25rem; }
+.skiss-val-rad .skiss-val { margin: 0; }
+.skiss-profil { min-width: min(100%, 22rem); }
+.skiss-anpassat { margin: 0 0 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.75rem; }
+.skiss-anpassat p { margin: 0; flex-basis: 100%; color: var(--ink-2); }
+.skiss-anpassat .skiss-exempelnot { color: var(--ink); font-weight: 600; }
 .skiss-val { border: 0; margin: 0 0 1.25rem; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; }
 .skiss-val legend { padding: 0; font-weight: 700; margin-bottom: .25rem; }
 .skiss-val .val { border: 0; }
@@ -370,7 +376,7 @@ section { padding: var(--section) 0; }
 .prio tbody tr { counter-increment: prio; }
 .prio .ordning { width: 2.5rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 .prio .ordning::before { content: counter(prio); }
-.prio tbody th { font-weight: 600; white-space: nowrap; }
+.prio tbody th { font-weight: 600; }
 .prio .borja {
   display: none; margin-left: .6rem; padding: .1rem .5rem;
   border: 1px solid var(--accent); border-radius: 999px;
@@ -619,7 +625,7 @@ main > article { padding-bottom: var(--section); }
 .karta-ring { fill: none; stroke: var(--mark); stroke-width: 2; opacity: 0; transition: opacity .3s ease; }
 .karta-vag { fill: none; stroke: var(--mark); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; display: none; }
 [data-sort="effekt"] .vag-effekt, [data-sort="kostnad"] .vag-kostnad { display: block; }
-[data-sort="effekt"] .pkt-a .karta-ring, [data-sort="kostnad"] .pkt-c .karta-ring { opacity: 1; }
+.karta-pkt.forst .karta-ring { opacity: 1; }
 
 /* ---------- Lägesmarkering ---------- */
 .nav-links a[aria-current="location"] { color: var(--ink); border-bottom-color: var(--mark); }
@@ -818,7 +824,7 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
 .guide-svar p { margin: 0 0 .5rem; }
 .guide .guide-status { font-family: var(--font-display); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); line-height: 1.15; color: var(--ink); }
 .guide .guide-utkast { font-size: .875rem; font-weight: 600; color: var(--accent); }
-.guide-vidare {
+.guide-vidare, .skiss-byt {
   font: inherit; font-weight: 600; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer;
   min-height: var(--tap); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
 }

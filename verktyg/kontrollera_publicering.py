@@ -541,6 +541,79 @@ def situationer_lika(lok):
     return fel
 
 
+def prioriteringar_lika(lok):
+    """Exemplen till prioriteringsskissen står i js/prioriteringar.js, och
+    standardexemplet också i index.html (så att skissen går att läsa utan
+    skript). Kontrollerar att varje exempel har rätt form och att HTML visar
+    standardexemplet: namn, värden, ord, kartans punkter och linjer och
+    statusraden."""
+    fel = []
+    js, html = las('js/prioriteringar.js'), las('index.html')
+    ord_ = ['', 'Mycket låg', 'Låg', 'Medel', 'Hög', 'Mycket hög']
+    adj = ['', 'mycket låg', 'låg', 'medelhög', 'hög', 'mycket hög']
+    exempel = {}
+    for m in re.finditer(r'id: "([\w-]+)",\s*etikett: "[^"]+",.*?åtgärder: \[(.*?)\]\s*\}', js, re.S):
+        rader = [(n, int(e), int(k)) for n, e, k in re.findall(
+            r'\{ namn: "([^"]+)", effekt: (\d+), kostnad: (\d+), källa: "[^"]*", verifierad: (?:true|false) \}',
+            m.group(2))]
+        exempel[m.group(1)] = rader
+        if len(rader) != 5 or m.group(2).count('namn:') != 5:
+            fel.append('DUBBLETT  prioriteringar.js: exemplet %s har inte fem läsbara åtgärder' % m.group(1))
+        elif any(not 1 <= v <= 5 for _, e, k in rader for v in (e, k)):
+            fel.append('DUBBLETT  prioriteringar.js: exemplet %s har värden utanför 1–5' % m.group(1))
+        elif len({(e, k) for _, e, k in rader}) != 5:
+            fel.append('DUBBLETT  prioriteringar.js: två åtgärder i %s hamnar på samma punkt i kartan' % m.group(1))
+        elif [e for _, e, _k in rader] != sorted((e for _, e, _k in rader), reverse=True):
+            fel.append('DUBBLETT  prioriteringar.js: åtgärderna i %s står inte i ordning efter effekt' % m.group(1))
+    if not exempel:
+        return ['DUBBLETT  inga exempel hittades i js/prioriteringar.js']
+    for vad, monster in (('från_val', r'"val-\d+": "([\w-]+)"'), ('alternativ', r'alternativ: "([\w-]+)"')):
+        for mal in re.findall(monster, js):
+            if mal not in exempel:
+                fel.append('DUBBLETT  prioriteringar.js: %s pekar på %s, som saknas' % (vad, mal))
+    m = re.search(r'standard: "([\w-]+)"', js)
+    if not m or m.group(1) not in exempel:
+        return fel + ['DUBBLETT  prioriteringar.js: standardexemplet saknas']
+    rader = exempel[m.group(1)]
+    if len(rader) != 5:
+        return fel
+
+    start = html.find('<figure class="skiss"')
+    fig = html[start:html.find('</figure>', start)] if start >= 0 else ''
+    bokstav = 'abcde'
+    for i, (namn, e, k) in enumerate(rader):
+        b = bokstav[i]
+        tr = re.search(r'<tr data-a="%s" data-effekt="(\d)" data-kostnad="(\d)">\s*<td class="ordning"></td>\s*'
+                       r'<th scope="row">([^<]*)<span class="borja">.*?</th>\s*'
+                       r'<td><span class="matare" data-v="(\d)"[^>]*></span>([^<]*)</td>\s*'
+                       r'<td><span class="matare matare--kostnad" data-v="(\d)"[^>]*></span>([^<]*)</td>' % b, fig, re.S)
+        vantat = (str(e), str(k), '%s. %s ' % (b.upper(), namn), str(e), ord_[e], str(k), ord_[k])
+        if not tr or tr.groups() != vantat:
+            fel.append('DUBBLETT  skissens rad %s skiljer mellan prioriteringar.js och index.html' % b.upper())
+        # Bokstavens plats räknas fram av main.js och jämförs inte här.
+        x, y = 8 + 46 * k, 26 + 36 * (5 - e)
+        g = re.search(r'<g class="karta-pkt pkt-%s%s"><circle class="karta-ring" cx="%d" cy="%d" r="10"/>'
+                      r'<circle class="karta-prick" cx="%d" cy="%d" r="4.5"/><text [^>]*>%s</text></g>'
+                      % (b, ' forst' if i == 0 else '', x, y, x, y, b.upper()), fig)
+        if not g:
+            fel.append('DUBBLETT  kartans punkt %s stämmer inte med prioriteringar.js' % b.upper())
+
+    def linje(nyckel):
+        ordnad = sorted(range(5), key=lambda i: (-rader[i][nyckel], i))
+        return ' '.join('%d,%d' % (8 + 46 * rader[i][2], 26 + 36 * (5 - rader[i][1])) for i in ordnad)
+    for klass, nyckel in (('vag-effekt', 1), ('vag-kostnad', 2)):
+        if 'class="karta-vag %s" pathLength="1" points="%s"' % (klass, linje(nyckel)) not in fig:
+            fel.append('DUBBLETT  kartans linje %s stämmer inte med prioriteringar.js' % klass)
+    namn, e, k = rader[0]
+    status = ('Störst effekt först: A. %s görs först. Den ger %s effekt till %s kostnad.' % (namn, adj[e], adj[k]))
+    if '<p class="skiss-status" id="skiss-status" role="status">%s</p>' % status not in fig:
+        fel.append('DUBBLETT  skissens statusrad stämmer inte med prioriteringar.js')
+    if (html.count('<script src="js/prioriteringar.js">') != 1
+            or '<script src="js/prioriteringar.js"></script>\n  <script src="js/main.js">' not in html):
+        fel.append('DUBBLETT  index.html laddar inte js/prioriteringar.js en gång, direkt före main.js')
+    return fel
+
+
 def gemensamma_delar(lok):
     """Sidhuvud och sidfot står på varje sida. Utöver relativa sökvägar,
     aktuell sida och startsidans egna ankarlänkar ska de vara identiska."""
@@ -592,7 +665,8 @@ def metadata(lok):
 LOKALA_KONTROLLER = (
     csp_och_referrer, farlig_kod, dolda_tecken, sitemap, security_txt,
     sparrade_andelser, kataloglasning,
-    lager_lika, tema_lika, situationer_lika, gemensamma_delar, metadata,
+    lager_lika, tema_lika, situationer_lika, prioriteringar_lika, gemensamma_delar,
+    metadata,
 )
 
 

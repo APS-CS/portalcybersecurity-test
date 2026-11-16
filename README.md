@@ -64,7 +64,8 @@ Hittar du ett säkerhetsproblem? Se [SECURITY.md](SECURITY.md).
 ├── js/
 │   ├── situationer.js             ← Text och fakta till situationspanelerna
 │   ├── nis2-regler.js             ← Regler till NIS2-guiden
-│   └── main.js                    ← Paneler, NIS2-guide, mejlförberedare, artikelfilter
+│   ├── prioriteringar.js          ← Exemplen i "Det viktigaste först"
+│   └── main.js                    ← Paneler, NIS2-guide, skiss, mejlförberedare, artikelfilter
 ├── artiklar/
 │   └── *.html                     ← Publicerade artiklar
 ├── bilder/                        ← ALLA bilder: logotyper, favicon, ikoner, delningsbild
@@ -135,6 +136,7 @@ Det kontrollerar också det som står på flera ställen och måste hållas lika
 | Spärrlistorna i `.htaccess`, i mod_rewrite och som reserv i mod_alias | Listorna är identiska |
 | Färgerna i `css/style.css` | Varje färg står bara i paletten; varje tema sätter samma variabler |
 | Panelernas text i `js/situationer.js` och `index.html`, valet även i ärendelistan | Val, faktum, källa och beskrivning stämmer |
+| Standardexemplet i `js/prioriteringar.js` och skissen i `index.html` | Namn, värden, ord, kartans punkter och linjer och statusraden stämmer; varje exempel har fem åtgärder med värden 1–5 i ordning efter effekt och utan två på samma punkt |
 | Sidhuvud och sidfot på alla 14 sidor | Identiska, bortsett från sökvägar och startsidans ankarlänkar |
 | Delningsmetadata | Varje indexerbar sida har `og:title`, `og:description`, `og:type`, `og:image`, beskrivning och rätt canonical | Med `git config core.hooksPath .githooks` körs det
 automatiskt före varje incheckning.
@@ -231,6 +233,23 @@ rekommendationen lästes på lagen.nu och EUR-Lex. Tillsynen per sektor
 originaltext. Inte lästa: föreskrifter om ytterligare kriterier för när en
 verksamhet omfattas och är väsentlig (troligen MCFFS 2026:1), och uppdelningen
 mellan de sex länsstyrelserna.
+
+**Exemplen i "Det viktigaste först" (`js/prioriteringar.js`).** Fem exempel
+togs fram av en AI-assistent 2026-11-16 och är inte godkända av innehavaren.
+Effekt och kostnad är bedömningar, inte mätvärden. Raderna som återger krav
+i lag eller föreskrift lästes i originaltext samma dag: cybersäkerhetslagen
+2 kap. 2 och 4–6 §§ (riksdagen.se) samt MCFFS 2026:11, 3 kap. 5 § och
+4 kap. 1 § (mcf.se). Lagen kräver ingen certifiering. Övriga rader bygger på
+NCSC:s Rekommenderade säkerhetsåtgärder (2022) och brittiska NCSC:s Cyber
+Essentials Supply Chain Playbook, båda lästa i original. Exercise in a Box
+och LSB:s och polisens råd om företagsbedrägerier är bara sedda i sökresultat
+och utdrag. Ingen källa graderar effekt mot kostnad för just de här
+åtgärderna. Alla rader har `verifierad: false` tills innehavaren har gått
+igenom dem.
+
+Vilket exempel som visas följer besökarens val på sidan: panel eller ärende
+(`från_val`), svaret i NIS2-guiden (händelsen `kundsignal`) eller listan
+"Exempel för", som låser valet. Ingenting sparas eller skickas.
 
 **Rutan "Pågår det just nu?" (`index.html`).** När det finns ett avtal med en
 partner för akut hjälp ska en rad läggas överst i rutan: "Akut hjälp dygnet

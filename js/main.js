@@ -6,7 +6,9 @@
      Ramskydd                 sidan visas aldrig inramad
      Situationer              förifyllda mejl, öppna panel från #val-n
      NIS2-guiden              tre frågor, svar ur js/nis2-regler.js
-     Prioriteringsskissen     sortera åtgärderna efter effekt eller kostnad
+     Prioriteringsskissen     sortera åtgärderna efter effekt eller kostnad,
+                              exempel ur js/prioriteringar.js efter det
+                              besökaren gjort på sidan
      Mejlförberedaren         fälten fyller i en mailto-länk
      Artikelfilter            visa en kategori i artikelöversikten
      Aktuell sektion          menyn markerar var på sidan man är
@@ -173,40 +175,280 @@ if (window.top !== window.self) {
         delar.push(vidare);
       }
       svar.replaceChildren.apply(svar, delar);
+      /* Skissen under Arbetssätt följer svaret: "inte direkt omfattad" ger
+         exemplet för leverantörer som får krav, allt annat exemplet för lagen. */
+      document.dispatchEvent(new CustomEvent('kundsignal', { detail: { val: u.vidare || 'val-1', skal: 'Visas eftersom NIS2-guiden svarade ”' + u.status + '”.' } }));
     }
     [sektor.val, storlek.val, koncern.val].forEach(function (s) { s.addEventListener('change', visa); });
     plats.append(fragor, svar);
   });
 
-  /* ---------- Prioriteringsskissen (startsidan) ---------- */
+  /* ---------- Prioriteringsskissen (startsidan) ----------
+     Exemplen står i js/prioriteringar.js; standardexemplet står också i
+     HTML, så att skissen går att läsa utan skript. Vilket exempel som
+     visas följer det besökaren själv gjort på sidan:
+       1. eget val i "Exempel för" låser exemplet,
+       2. annars svaret i NIS2-guiden (händelsen "kundsignal"),
+       3. annars ärendet i kontaktdelen, som följer den öppnade panelen.
+     Det senaste av 2 och 3 gäller. Ett byte medan skissen inte syns sker
+     tyst: utan uppläsning och utan rörelse. Ingenting sparas eller skickas.
+     Har datafilen fel form står HTML kvar som den är. */
   modul(function () {
+    var skiss = document.querySelector('.skiss');
     var kropp = document.getElementById('prio-rader');
     var status = document.getElementById('skiss-status');
     var radios = document.querySelectorAll('input[name="sortering"]');
-    if (!kropp || !radios.length) { return; }
+    if (!skiss || !kropp || !radios.length) { return; }
 
-    var TEXT = {
-      effekt:  'Störst effekt först: åtgärd A görs först. Den ger mycket hög effekt till låg kostnad.',
-      kostnad: 'Dyrast först: åtgärd C görs först. Den kostar mest men ger bara medelhög effekt.'
-    };
+    var BOKSTAV = ['a', 'b', 'c', 'd', 'e'];
+    var ORD = ['', 'Mycket låg', 'Låg', 'Medel', 'Hög', 'Mycket hög'];
+    var ADJ = ['', 'mycket låg', 'låg', 'medelhög', 'hög', 'mycket hög'];
+    function har(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+    function heltal(v) { return typeof v === 'number' && v % 1 === 0 && v >= 1 && v <= 5; }
 
-    function sortera(nyckel) {
+    /* Exemplen används bara om de har väntad form. Hellre det fasta
+       exemplet i HTML än ett som är halvt utbytt. */
+    var P = (typeof PRIORITERINGAR !== 'undefined' && PRIORITERINGAR) ? PRIORITERINGAR : null;
+    var EX = Object.create(null), ordning = [];
+    var giltig = !!(P && Array.isArray(P.exempel) && P.exempel.length && P.från_val && typeof P.från_val === 'object');
+    if (giltig) {
+      P.exempel.forEach(function (e) {
+        var ok = e && typeof e.id === 'string' && typeof e.etikett === 'string' && e.etikett
+          && Array.isArray(e.åtgärder) && e.åtgärder.length === BOKSTAV.length
+          && e.åtgärder.every(function (x) { return x && typeof x.namn === 'string' && x.namn && heltal(x.effekt) && heltal(x.kostnad); });
+        if (!ok) { giltig = false; return; }
+        EX[e.id] = e; ordning.push(e.id);
+      });
+      giltig = giltig && har(EX, P.standard);
+    }
+    var nu = giltig ? P.standard : '';
+    var sortering = 'effekt';
+    var last = false;
+
+    /* Synlighet styr om ett byte får synas och höras. Utan stöd för
+       IntersectionObserver räknas skissen som osynlig tills besökaren
+       rör vid den. */
+    var synlig = false;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (p) {
+        synlig = p[0].isIntersecting;
+        if (synlig) { horbar(); }
+      }).observe(skiss);
+    }
+    function horbar() { if (status) { status.removeAttribute('aria-live'); } }
+    function tyst() { if (status) { status.setAttribute('aria-live', 'off'); } }
+    skiss.addEventListener('focusin', function () { synlig = true; horbar(); });
+
+    function sorterad(lista, nyckel) {
+      return lista.map(function (x, i) { return { x: x, i: i }; })
+        .sort(function (p, q) { return (q.x[nyckel] - p.x[nyckel]) || (p.i - q.i); })
+        .map(function (p) { return p.x; });
+    }
+    function xy(x) { return [8 + 46 * x.kostnad, 26 + 36 * (5 - x.effekt)]; }
+    /* Byter bara den första textnoden, så att märkningen i cellen bevaras. */
+    function sattText(nod, text) {
+      for (var n = nod.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3) { n.nodeValue = text; return; }
+      }
+      nod.insertBefore(document.createTextNode(text), nod.firstChild);
+    }
+    /* Texten byggs ur tabellen, så att den stämmer även när datafilen
+       inte gick att använda. */
+    function statustext() {
+      var rader = Array.prototype.slice.call(kropp.children).map(function (r) {
+        var th = r.querySelector('th');
+        var namn = (th && th.firstChild && th.firstChild.nodeType === 3) ? th.firstChild.nodeValue.trim() : '';
+        return { namn: namn, effekt: Number(r.dataset.effekt), kostnad: Number(r.dataset.kostnad), a: r.dataset.a };
+      }).sort(function (p, q) { return BOKSTAV.indexOf(p.a) - BOKSTAV.indexOf(q.a); });
+      var f = sorterad(rader, sortering)[0];
+      if (!f || !heltal(f.effekt) || !heltal(f.kostnad)) { return ''; }
+      return sortering === 'kostnad'
+        ? 'Dyrast först: ' + f.namn + ' görs först. Den kostar mest men ger bara ' + ADJ[f.effekt] + ' effekt.'
+        : 'Störst effekt först: ' + f.namn + ' görs först. Den ger ' + ADJ[f.effekt] + ' effekt till ' + ADJ[f.kostnad] + ' kostnad.';
+    }
+
+    function sortera() {
       var rader = Array.prototype.slice.call(kropp.children);
-      rader.sort(function (a, b) { return Number(b.dataset[nyckel]) - Number(a.dataset[nyckel]); });
+      rader.sort(function (a, b) {
+        return (Number(b.dataset[sortering]) - Number(a.dataset[sortering]))
+          || BOKSTAV.indexOf(a.dataset.a) - BOKSTAV.indexOf(b.dataset.a);
+      });
       rader.forEach(function (r) { kropp.appendChild(r); });
-      if (status) { status.textContent = TEXT[nyckel] || ''; }
-      var skiss = kropp.closest('.skiss');
-      if (skiss) { skiss.dataset.sort = nyckel; }
+      /* Ringen i kartan går till den åtgärd som tas först. */
+      var forst = rader[0] ? rader[0].dataset.a : '';
+      skiss.querySelectorAll('.karta-pkt').forEach(function (g) {
+        g.classList.toggle('forst', g.classList.contains('pkt-' + forst));
+      });
+      if (status) { status.textContent = statustext(); }
+      skiss.dataset.sort = sortering;
+    }
+
+    /* Skriver in ett exempel i tabellen och kartan. Raderna behåller sina
+       platser (data-a), så att rörelsen mellan platserna fungerar. */
+    function skrivIn() {
+      var punkter = [];
+      EX[nu].åtgärder.forEach(function (x, i) {
+        var b = BOKSTAV[i];
+        var rad = kropp.querySelector('[data-a="' + b + '"]');
+        var punkt = skiss.querySelector('.karta .pkt-' + b);
+        if (!rad || !punkt) { return; }
+        rad.dataset.effekt = String(x.effekt);
+        rad.dataset.kostnad = String(x.kostnad);
+        sattText(rad.querySelector('th'), b.toUpperCase() + '. ' + x.namn + ' ');
+        var celler = rad.querySelectorAll('td');
+        [[celler[1], x.effekt], [celler[2], x.kostnad]].forEach(function (c) {
+          if (!c[0]) { return; }
+          var m = c[0].querySelector('.matare');
+          if (m) { m.dataset.v = String(c[1]); }
+          var n = c[0].lastChild;
+          if (n && n.nodeType === 3) { n.nodeValue = ORD[c[1]]; }
+        });
+        var p = xy(x);
+        punkt.querySelectorAll('circle').forEach(function (c) { c.setAttribute('cx', String(p[0])); c.setAttribute('cy', String(p[1])); });
+        punkter.push({ effekt: x.effekt, kostnad: x.kostnad, p: p, text: punkt.querySelector('text') });
+      });
+      var linjer = [];
+      [['.vag-effekt', 'effekt'], ['.vag-kostnad', 'kostnad']].forEach(function (v) {
+        var s = sorterad(punkter, v[1]);
+        for (var i = 1; i < s.length; i++) { linjer.push([s[i - 1].p, s[i].p]); }
+        var linje = skiss.querySelector('.karta ' + v[0]);
+        if (linje) { linje.setAttribute('points', s.map(function (q) { return q.p.join(','); }).join(' ')); }
+      });
+      placeraBokstaver(punkter, linjer);
+    }
+
+    /* Bokstaven vid varje punkt får den första av sex platser där den
+       inte korsar en linje (någon av de två), en annan punkt, en tidigare
+       placerad bokstav eller kanten. Båda linjerna räknas, så att
+       bokstäverna står still när sorteringen byts. */
+    var PLATSER = [[10, -8, 'start'], [10, 4.5, 'start'], [-10, -8, 'end'],
+                   [-10, 4.5, 'end'], [10, 17, 'start'], [-10, 17, 'end']];
+    function placeraBokstaver(punkter, linjer) {
+      var upptagna = [];
+      function fri(r) {
+        if (r[0] < 37 || r[2] > 262 || r[1] < -6 || r[3] > 188) { return false; }
+        var traff = function (x, y) { return x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]; };
+        for (var i = 0; i < linjer.length; i++) {
+          var a = linjer[i][0], b = linjer[i][1];
+          for (var t = 0; t <= 1; t += 0.02) {
+            if (traff(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)) { return false; }
+          }
+        }
+        for (var j = 0; j < punkter.length; j++) {
+          var q = punkter[j].p;
+          if (q[0] + 5 >= r[0] && q[0] - 5 <= r[2] && q[1] + 5 >= r[1] && q[1] - 5 <= r[3]) { return false; }
+        }
+        return upptagna.every(function (u) { return u[2] < r[0] || u[0] > r[2] || u[3] < r[1] || u[1] > r[3]; });
+      }
+      punkter.forEach(function (q) {
+        if (!q.text) { return; }
+        var val = PLATSER[0], ruta = null;
+        for (var i = 0; i < PLATSER.length; i++) {
+          var x = q.p[0] + PLATSER[i][0], y = q.p[1] + PLATSER[i][1];
+          var r = PLATSER[i][2] === 'start' ? [x - 1, y - 11, x + 10, y + 1] : [x - 10, y - 11, x + 1, y + 1];
+          if (fri(r)) { val = PLATSER[i]; ruta = r; break; }
+        }
+        if (ruta) { upptagna.push(ruta); }
+        q.text.setAttribute('x', String(q.p[0] + val[0]));
+        q.text.setAttribute('y', String(q.p[1] + val[1]));
+        q.text.setAttribute('text-anchor', val[2]);
+      });
+    }
+
+    /* Raden under bildtexten: varför exemplet visas, exemplets egen not
+       och vägar till ett annat exempel. Byggs med textContent. */
+    var anpassat = document.getElementById('skiss-anpassat');
+    var profilfalt = skiss.querySelector('.skiss-profil');
+    var profilval = document.getElementById('skiss-profil');
+    function forstLiten(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+    function knapp(text, mal) {
+      var k = document.createElement('button');
+      k.type = 'button'; k.className = 'skiss-byt'; k.textContent = text;
+      k.addEventListener('click', function () { last = true; byt(mal, '', true); });
+      return k;
+    }
+    function visaSkal(skal) {
+      if (!anpassat) { return; }
+      var delar = [];
+      if (skal) {
+        var p = document.createElement('p');
+        p.textContent = skal;
+        delar.push(p);
+      }
+      if (EX[nu].not) {
+        var n = document.createElement('p');
+        n.className = 'skiss-exempelnot';
+        n.textContent = EX[nu].not;
+        delar.push(n);
+      }
+      var alt = EX[nu].alternativ;
+      if (alt && EX[alt]) { delar.push(knapp('Visa i stället: ' + forstLiten(EX[alt].etikett), alt)); }
+      if (nu !== P.standard) { delar.push(knapp('Visa det allmänna exemplet', P.standard)); }
+      anpassat.replaceChildren.apply(anpassat, delar);
+      anpassat.hidden = !delar.length;
+    }
+
+    function byt(id, skal, avBesokaren) {
+      if (!giltig || !EX[id]) { return; }
+      var andring = function () {
+        nu = id;
+        skrivIn();
+        sortera();
+        if (profilval && profilval.value !== id) { profilval.value = id; }
+        visaSkal(skal);
+      };
+      if (avBesokaren || synlig) { horbar(); flytta(andring); }
+      else { tyst(); andring(); }
     }
 
     radios.forEach(function (r) {
       r.addEventListener('change', function () {
-        if (!r.checked || !Object.prototype.hasOwnProperty.call(TEXT, r.value)) { return; }
-        flytta(function () { sortera(r.value); });
+        if (!r.checked || (r.value !== 'effekt' && r.value !== 'kostnad')) { return; }
+        sortering = r.value;
+        horbar();
+        flytta(sortera);
       });
     });
     var vald = document.querySelector('input[name="sortering"]:checked');
-    if (vald && vald.value !== 'effekt' && Object.prototype.hasOwnProperty.call(TEXT, vald.value)) { sortera(vald.value); }
+    if (vald && vald.value === 'kostnad') { sortering = 'kostnad'; sortera(); }
+
+    if (!giltig) { return; }
+    skrivIn();   // bokstävernas plats räknas fram även för standardexemplet
+    sortera();
+
+    if (profilval && profilfalt) {
+      ordning.forEach(function (id) {
+        var o = document.createElement('option');
+        o.value = id; o.textContent = EX[id].etikett;
+        profilval.appendChild(o);
+      });
+      profilval.value = nu;
+      profilfalt.hidden = false;
+      profilval.addEventListener('change', function () {
+        if (!EX[profilval.value]) { return; }
+        last = true;
+        byt(profilval.value, '', true);
+      });
+    }
+
+    /* Signaler från resten av sidan. Ett okänt värde ändrar ingenting,
+       och efter ett eget val i skissen ändrar de ingenting alls. */
+    function signal(val, skal) {
+      if (last || typeof val !== 'string' || !har(P.från_val, val)) { return; }
+      var id = P.från_val[val];
+      if (id !== nu || skal) { byt(id, skal, false); }
+    }
+    document.addEventListener('kundsignal', function (h) {
+      var d = h.detail || {};
+      signal(String(d.val), typeof d.skal === 'string' ? d.skal : '');
+    });
+    var arende = document.getElementById('k-arende');
+    if (arende) {
+      arende.addEventListener('change', function () {
+        var o = arende.options[arende.selectedIndex];
+        signal(arende.value, o ? 'Visas eftersom ni valde ”' + o.textContent.trim() + '”.' : '');
+      });
+    }
   });
 
   /* ---------- Mejlförberedaren (startsidan) ----------
