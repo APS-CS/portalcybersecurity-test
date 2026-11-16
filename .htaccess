@@ -103,6 +103,18 @@ AddDefaultCharset UTF-8
 
 </IfModule>
 
+# ---------- 5b. Låst CSP för allt som inte är en sida ----------
+# En bild, textfil eller ett skript som öppnas direkt i adressfältet
+# är också ett dokument. Här får det ingenting göra: inga skript,
+# inga hämtningar och sandlåda. En SVG som någon lyckats byta ut kan
+# då inte köra kod i sajtens namn. Påverkar inte filer som laddas
+# som bild, stilmall eller skript från en sida.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(svg|png|ico|txt|xml|webmanifest|css|js)$">
+    Header always set Content-Security-Policy "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox"
+  </FilesMatch>
+</IfModule>
+
 # ---------- 6. Indexering: bara sidorna i sitemap.xml ----------
 <IfModule mod_headers.c>
   <FilesMatch "\.(js|css|svg|webmanifest|json|txt|png|ico)$">
@@ -141,6 +153,14 @@ AddDefaultCharset UTF-8
   # Kanoniskt värdnamn (www och alias pekas om till portalcs.se).
   RewriteCond %{HTTP_HOST} !^portalcs\.se$ [NC]
   RewriteRule ^ https://portalcs.se%{REQUEST_URI} [R=301,L]
+
+  # Sajten läser aldrig frågesträngar. De tas bort, så att spårnings-
+  # parametrar (fbclid, utm_...) inte blir kvar i adressfält, historik
+  # och bokmärken, och så att samma sida inte går att begära under
+  # obegränsat många adresser.
+  RewriteCond %{QUERY_STRING} .
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://portalcs.se%{REQUEST_URI} [QSD,R=301,L]
 
   # Dolda filer och mappar (.git, .vscode, .htaccess ...) utom .well-known.
   RewriteCond %{REQUEST_URI} (^|/)\.(?!well-known(/|$))
