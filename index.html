@@ -42,108 +42,177 @@
           <li><a href="#kontakt">Kontakt</a></li>
         </ul>
       </nav>
+      <a class="header-akut" href="#pagar">Pågår det just nu?</a>
       <a class="btn btn-primary header-cta" href="#kontakt">Boka ett samtal</a>
     </div>
     <div class="framsteg" aria-hidden="true"></div>
   </header>
 
   <main id="innehall" tabindex="-1">
-    <!-- HERO OCH INGÅNG: besökaren väljer sin situation -->
-    <section class="hero pa-marin" aria-labelledby="hero-rubrik">
-      <div class="container">
-        <div class="hero-grid">
-          <div>
-            <p class="eyebrow">Cybersäkerhet för organisationer</p>
-            <h1 id="hero-rubrik">Trygg digital vardag.</h1>
-            <p class="lead">Portal Cybersecurity hjälper dig att skydda din verksamhet med tydliga råd och konkreta steg, anpassade efter din vardag.</p>
-            <div class="hero-cta">
-              <a class="btn btn-primary" href="#kontakt">Boka ett samtal</a>
-              <a class="link-arrow" href="#tjanster">Se vad vi erbjuder
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-              </a>
+    <!-- SCEN: hero på utsidan, frågan på insidan av portalen -->
+    <section class="scen" aria-labelledby="hero-rubrik">
+      <div class="scen-fast">
+        <div class="scen-ute pa-marin">
+          <div class="container scen-inre">
+            <div class="scen-text">
+              <p class="eyebrow">Cybersäkerhet för organisationer</p>
+              <h1 id="hero-rubrik" class="rad-in"><span><span>Trygg</span></span> <span><span>digital</span></span> <span><span>vardag.</span></span></h1>
+              <p class="lead">Portal Cybersecurity hjälper dig att skydda din verksamhet med tydliga råd och konkreta steg, anpassade efter din vardag.</p>
+              <div class="hero-cta">
+                <a class="btn btn-primary" href="#kontakt">Boka ett samtal</a>
+                <a class="link-arrow" href="#tjanster">Se vad vi erbjuder
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+              </div>
             </div>
           </div>
-          <!-- Portalen visar de sex tjänsterna. Segmenten tänds när en situation
-               pekas ut eller väljs. Samma innehåll står som text under Tjänster. -->
-          <svg class="portal" viewBox="0 0 440 440" width="440" height="440" aria-hidden="true" focusable="false">
-            <ellipse class="portal-yttre" cx="220" cy="220" rx="204" ry="216"/>
-            <ellipse class="portal-seg p-genomgang seg-1" cx="220" cy="220" rx="150" ry="176" pathLength="600" stroke-dasharray="92 508" stroke-dashoffset="-454"/>
-            <text class="portal-nr p-genomgang" x="308.5" y="49.2" text-anchor="middle">01</text>
-            <ellipse class="portal-seg p-nis2 seg-2" cx="220" cy="220" rx="150" ry="176" pathLength="600" stroke-dasharray="92 508" stroke-dashoffset="-554"/>
-            <text class="portal-nr p-nis2" x="397.0" y="225.0" text-anchor="middle">02</text>
-            <ellipse class="portal-seg p-klassning seg-3" cx="220" cy="220" rx="150" ry="176" pathLength="600" stroke-dasharray="92 508" stroke-dashoffset="-54"/>
-            <text class="portal-nr p-klassning" x="308.5" y="400.8" text-anchor="middle">03</text>
-            <ellipse class="portal-seg p-kontinuitet seg-4" cx="220" cy="220" rx="150" ry="176" pathLength="600" stroke-dasharray="92 508" stroke-dashoffset="-154"/>
-            <text class="portal-nr p-kontinuitet" x="131.5" y="400.8" text-anchor="middle">04</text>
-            <ellipse class="portal-seg p-policyer seg-5" cx="220" cy="220" rx="150" ry="176" pathLength="600" stroke-dasharray="92 508" stroke-dashoffset="-254"/>
-            <text class="portal-nr p-policyer" x="43.0" y="225.0" text-anchor="middle">05</text>
-            <ellipse class="portal-seg p-inkop seg-6" cx="220" cy="220" rx="150" ry="176" pathLength="600" stroke-dasharray="92 508" stroke-dashoffset="-354"/>
-            <text class="portal-nr p-inkop" x="131.5" y="49.2" text-anchor="middle">06</text>
-            <text class="portal-rad p-genomgang" x="112" y="164"><tspan class="portal-radnr">01</tspan><tspan dx="10">Säkerhetsgenomgång</tspan></text>
-            <text class="portal-rad p-nis2" x="112" y="188"><tspan class="portal-radnr">02</tspan><tspan dx="10">NIS2 och cybersäkerhetslagen</tspan></text>
-            <text class="portal-rad p-klassning" x="112" y="212"><tspan class="portal-radnr">03</tspan><tspan dx="10">Informationsklassning</tspan></text>
-            <text class="portal-rad p-kontinuitet" x="112" y="236"><tspan class="portal-radnr">04</tspan><tspan dx="10">Kontinuitet och incidenthantering</tspan></text>
-            <text class="portal-rad p-policyer" x="112" y="260"><tspan class="portal-radnr">05</tspan><tspan dx="10">Policyer och rutiner</tspan></text>
-            <text class="portal-rad p-inkop" x="112" y="284"><tspan class="portal-radnr">06</tspan><tspan dx="10">Säkerhetskrav vid inköp</tspan></text>
-          </svg>
+          <div class="scen-ring" aria-hidden="true"></div>
         </div>
-        <nav class="ingang" aria-labelledby="ingang-rubrik">
-          <h2 class="ingang-rubrik" id="ingang-rubrik">Vad stämmer bäst på er?</h2>
-          <ul class="ingang-lista">
-            <li><a href="#tjanster" data-situation="nis2"><span>Jag omfattas av NIS2</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-            <li><a href="#tjanster" data-situation="krav"><span>Jag ska upphandla eller svara på säkerhetskrav</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-            <li><a href="#tjanster" data-situation="ordning"><span>Jag vill få ordning på policyer och rutiner</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-            <li><a href="#tjanster" data-situation="incident"><span>Jag har haft en incident</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-          </ul>
-        </nav>
+        <div class="scen-inne pa-papper">
+          <div class="container scen-inre">
+            <div class="scen-fraga">
+              <h2 id="situation-rubrik">Vad stämmer bäst in på er?</h2>
+              <p>Välj det som ligger närmast. Ni kan byta när som helst.</p>
+            </div>
+          </div>
+          <div class="scen-oga" aria-hidden="true"></div>
+        </div>
       </div>
     </section>
 
-    <!-- TJÄNSTER: ordnas efter vald situation -->
+    <!-- SITUATIONER: fyra val, en panel per val. Texten kommer ur js/situationer.js -->
+    <section id="situation" class="situation pa-papper" aria-labelledby="situation-rubrik">
+      <div class="container">
+        <div class="paneler" role="group" aria-labelledby="situation-rubrik">
+          <details class="panel" name="situation" id="val-1">
+            <summary><span class="panel-nr" aria-hidden="true">1</span><span class="panel-val">Vi kan beröras av NIS2</span><svg class="panel-vinkel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <div class="panel-kropp">
+              <div class="panel-del">
+                <h3>Det här brukar det handla om</h3>
+                <p>Många vet inte om de omfattas, eller om kraven når dem genom en kund.</p>
+              </div>
+              <div class="panel-del">
+                <h3>Bra att veta</h3>
+                <p data-faktum>Ledningen ska informeras om genomförandet av säkerhetsåtgärder vid behov, men minst en gång per år.</p>
+                <p class="kalla">Källa: MCFFS 2026:11, 3 kap. 4 § p. 5</p>
+              </div>
+              <div class="panel-del">
+                <h3>Här börjar vi</h3>
+                <p><a href="#tjanst-nis2">NIS2 och cybersäkerhetslagen</a></p>
+                <a class="btn btn-primary" href="mailto:info@portalcs.se" data-boka="val-1">Boka ett samtal</a>
+              </div>
+              <div class="guide" id="nis2-guide">
+                <h3>Omfattas ni?</h3>
+                <p>Tre saker avgör oftast: vilken sektor ni verkar i, hur stora ni är och om ni ingår i en koncern. Verksamhetsutövaren bedömer själv om lagen gäller.</p>
+              </div>
+            </div>
+          </details>
+          <details class="panel" name="situation" id="val-2">
+            <summary><span class="panel-nr" aria-hidden="true">2</span><span class="panel-val">Vi ställer eller får säkerhetskrav</span><svg class="panel-vinkel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <div class="panel-kropp">
+              <div class="panel-del">
+                <h3>Det här brukar det handla om</h3>
+                <p>Säkerhetskrav kommer allt oftare i avtal och upphandlingar, både till er och från er.</p>
+              </div>
+              <div class="panel-del">
+                <h3>Bra att veta</h3>
+                <p data-faktum>Avtal som ingåtts före 1 oktober 2026 ska om möjligt kompletteras med cybersäkerhetskrav. Gäller verksamhetsutövare.</p>
+                <p class="kalla">Källa: MCFFS 2026:11, 4 kap. 1 § andra stycket</p>
+              </div>
+              <div class="panel-del">
+                <h3>Här börjar vi</h3>
+                <p>Ställer ni krav: <a href="#tjanst-inkop">Säkerhetskrav vid inköp</a>. Får ni krav: <a href="#tjanst-genomgang">Säkerhetsgenomgång</a>.</p>
+                <a class="btn btn-primary" href="mailto:info@portalcs.se" data-boka="val-2">Boka ett samtal</a>
+              </div>
+            </div>
+          </details>
+          <details class="panel" name="situation" id="val-3">
+            <summary><span class="panel-nr" aria-hidden="true">3</span><span class="panel-val">Vi vill få ordning på säkerheten</span><svg class="panel-vinkel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <div class="panel-kropp">
+              <div class="panel-del">
+                <h3>Det här brukar det handla om</h3>
+                <p>De flesta har gjort en del, men saknar en samlad bild av vad som är viktigast.</p>
+              </div>
+              <div class="panel-del">
+                <h3>Bra att veta</h3>
+                <p data-faktum>Över hälften av små företag saknar åtgärdsplan för incidenter, och bara vart femte utbildar personalen.</p>
+                <p class="kalla">Källa: SSF Stöldskyddsföreningen och Demoskop, december 2025</p>
+              </div>
+              <div class="panel-del">
+                <h3>Här börjar vi</h3>
+                <p><a href="#tjanst-genomgang">Säkerhetsgenomgång</a>, därefter <a href="#tjanst-klassning">Informationsklassning</a> eller <a href="#tjanst-policyer">Policyer och rutiner</a>.</p>
+                <a class="btn btn-primary" href="mailto:info@portalcs.se" data-boka="val-3">Boka ett samtal</a>
+              </div>
+            </div>
+          </details>
+          <details class="panel" name="situation" id="val-4">
+            <summary><span class="panel-nr" aria-hidden="true">4</span><span class="panel-val">Vi har haft en incident eller vill vara redo</span><svg class="panel-vinkel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+            <div class="panel-kropp">
+              <div class="panel-del">
+                <h3>Det här brukar det handla om</h3>
+                <p>Har ni haft en incident eller ett tillbud? Då är det det bästa underlaget för nästa steg. Inte ännu? Då börjar vi med planen.</p>
+              </div>
+              <div class="panel-del">
+                <h3>Bra att veta</h3>
+                <p data-faktum>Tidig varning senast 24 timmar och incidentanmälan senast 72 timmar efter att incidenten bedömts som betydande. Gäller verksamhetsutövare.</p>
+                <p class="kalla">Källa: MCFFS 2026:8, 2 kap. 3–6 §§</p>
+              </div>
+              <div class="panel-del">
+                <h3>Här börjar vi</h3>
+                <p><a href="#tjanst-kontinuitet">Kontinuitet och incidenthantering</a></p>
+                <a class="btn btn-primary" href="mailto:info@portalcs.se" data-boka="val-4">Boka ett samtal</a>
+              </div>
+            </div>
+          </details>
+        </div>
+        <p class="situation-alla"><a class="link-arrow" href="#tjanster">Inget av detta? Se alla tjänster. <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+
+        <aside class="pagar" id="pagar" aria-labelledby="pagar-rubrik">
+          <!-- TODO partner: "Akut hjälp dygnet runt via vår partner [PARTNER], [KONTAKTVÄG]." Aktiveras först när avtal finns. Hänvisningarna till CERT-SE och IMY ska stå kvar under den. -->
+          <h2 id="pagar-rubrik">Pågår det just nu?</h2>
+          <p>Vi erbjuder inte akut hjälp i dag. Gör så här:</p>
+          <ol>
+            <li>Kontakta den som driver era system, till exempel er it-leverantör.</li>
+            <li>Kontakta <a href="https://www.cert.se/rapportera" rel="noopener noreferrer">CERT-SE</a>. Omfattas ni av cybersäkerhetslagen är det dit rapporten ska.</li>
+            <li>Har personuppgifter röjts? Anmäl till <a href="https://www.imy.se/verksamhet/utfora-arenden/anmala-personuppgiftsincident/" rel="noopener noreferrer">Integritetsskyddsmyndigheten</a>, om möjligt inom 72 timmar.</li>
+            <li>Misstänker ni brott? <a href="https://polisen.se/utsatt-for-brott/polisanmalan/" rel="noopener noreferrer">Polisanmäl</a>, och ring 112 om brottet pågår. Spara loggar och underlag.</li>
+          </ol>
+          <p>När det värsta är över hjälper vi er med efterarbetet.</p>
+          <!-- TODO incidentsida: <p><a href="incident.html">Mer om vad ni gör vid en incident</a></p> -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- TJÄNSTER -->
     <section id="tjanster" aria-labelledby="tjanster-rubrik">
       <div class="container split">
         <div class="split-head">
           <p class="eyebrow">Tjänster</p>
           <h2 id="tjanster-rubrik">Säkerhet som är enkel att förstå</h2>
-          <fieldset class="valjare kraver-js">
-            <legend>Visa tjänster för</legend>
-            <label class="val"><input type="radio" name="situation" value="nis2"><span>Jag omfattas av NIS2</span></label>
-            <label class="val"><input type="radio" name="situation" value="krav"><span>Jag ska upphandla eller svara på säkerhetskrav</span></label>
-            <label class="val"><input type="radio" name="situation" value="ordning"><span>Jag vill få ordning på policyer och rutiner</span></label>
-            <label class="val"><input type="radio" name="situation" value="incident"><span>Jag har haft en incident</span></label>
-            <label class="val"><input type="radio" name="situation" value="alla" checked><span>Alla tjänster</span></label>
-          </fieldset>
         </div>
         <div>
-          <p class="visually-hidden" role="status" id="tjanst-status"></p>
-          <div class="rek" id="rek" hidden>
-            <p class="list-label">Börja här</p>
-            <ol class="tjanster" id="lista-rek"></ol>
-            <p class="rek-nasta"><a class="link-arrow" href="#kontakt">Boka ett samtal <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
-          </div>
-          <p class="list-label" id="ovriga-rubrik" hidden>Övriga tjänster</p>
           <ol class="tjanster tjanster--alla" id="lista-alla">
-            <li class="tjanst" data-t="genomgang">
+            <li class="tjanst" id="tjanst-genomgang" data-t="genomgang">
               <h3>Säkerhetsgenomgång</h3>
               <p>Vi går igenom konton, information, leverantörer och beredskap och ger er en prioriterad lista på vad som bör åtgärdas först.</p>
             </li>
-            <li class="tjanst" data-t="nis2">
+            <li class="tjanst" id="tjanst-nis2" data-t="nis2">
               <h3>NIS2 och cybersäkerhetslagen</h3>
               <p>Omfattas ni av lagen? Vi reder ut det, jämför mot kraven och tar fram en plan för det som saknas.</p>
             </li>
-            <li class="tjanst" data-t="klassning">
+            <li class="tjanst" id="tjanst-klassning" data-t="klassning">
               <h3>Informationsklassning</h3>
               <p>Vilken information är känslig, och vem ska komma åt den? Vi sätter en modell som går att använda i vardagen.</p>
             </li>
-            <li class="tjanst" data-t="kontinuitet">
+            <li class="tjanst" id="tjanst-kontinuitet" data-t="kontinuitet">
               <h3>Kontinuitet och incidenthantering</h3>
               <p>Frågan är inte om något går sönder, utan hur snabbt ni är igång igen. Vi tar fram planerna och testar dem innan de behövs.</p>
             </li>
-            <li class="tjanst" data-t="policyer">
+            <li class="tjanst" id="tjanst-policyer" data-t="policyer">
               <h3>Policyer och rutiner</h3>
               <p>Styrande dokument som beskriver hur ni faktiskt arbetar, inte hyllvärmare. Konkreta och möjliga att följa.</p>
             </li>
-            <li class="tjanst" data-t="inkop">
+            <li class="tjanst" id="tjanst-inkop" data-t="inkop">
               <h3>Säkerhetskrav vid inköp</h3>
               <p>Vi hjälper er ställa rätt krav på leverantörer och system, och att följa upp att kraven faktiskt uppfylls.</p>
             </li>
@@ -152,30 +221,33 @@
       </div>
     </section>
 
-    <!-- ARBETSSÄTT: principerna och en skiss att pröva -->
+    <!-- ARBETSSÄTT: rullberättelse. Ritytan går från oreda till ordning -->
     <section id="arbetssatt" class="alt-bg" aria-labelledby="arbetssatt-rubrik">
-      <div class="container split">
-        <div class="split-head">
-          <p class="eyebrow">Arbetssätt</p>
-          <h2 id="arbetssatt-rubrik">Tydligt, prioriterat och utan genvägar</h2>
-        </div>
-        <div>
-          <ul class="principer">
-            <li class="princip">
+      <div class="container">
+        <p class="eyebrow">Arbetssätt</p>
+        <h2 class="jatte" id="arbetssatt-rubrik"><span>Tydligt,</span> <span>prioriterat</span> <span>och utan</span> <span>genvägar</span></h2>
+
+        <div class="rull">
+          <div class="rull-bild kraver-js">
+            <canvas class="rull-yta" id="rull-yta" width="560" height="560" role="img" aria-label="Illustration: utspridda punkter ordnas i rader, sorteras med de viktigaste överst och får till sist stöd av raka linjer."></canvas>
+          </div>
+          <ol class="rull-steg">
+            <li class="princip" data-steg="1">
               <h3>Tydlighet</h3>
               <p>Råd utan teknisk jargong. Du ska förstå vad vi gör och varför.</p>
             </li>
-            <li class="princip">
+            <li class="princip" data-steg="2">
               <h3>Det viktigaste först</h3>
               <p>Vi börjar med åtgärderna som ger störst effekt — inte de dyraste.</p>
             </li>
-            <li class="princip">
+            <li class="princip" data-steg="3">
               <h3>Grundat i riktlinjer</h3>
               <p>Lösningar som vilar på etablerade riktlinjer och sunt förnuft.</p>
             </li>
-          </ul>
+          </ol>
+        </div>
 
-          <figure class="skiss" data-sort="effekt" aria-labelledby="skiss-rubrik">
+        <figure class="skiss" data-sort="effekt" aria-labelledby="skiss-rubrik">
             <h3 class="skiss-rubrik" id="skiss-rubrik">Det viktigaste först, i ett exempel</h3>
             <figcaption class="skiss-not">Principskiss med fem påhittade åtgärder. Den visar hur ordningen ändras med vad man sorterar efter, inte verkliga uppgifter.</figcaption>
             <fieldset class="skiss-val kraver-js">
@@ -236,7 +308,6 @@
             </div>
             <p class="skiss-status" id="skiss-status" role="status">Störst effekt först: åtgärd A görs först. Den ger mycket hög effekt till låg kostnad.</p>
           </figure>
-        </div>
       </div>
     </section>
 
@@ -337,10 +408,10 @@
               <label for="k-arende">Ärende</label>
               <select id="k-arende">
                 <option value="">Välj ärende</option>
-                <option value="nis2">Jag omfattas av NIS2</option>
-                <option value="krav">Jag ska upphandla eller svara på säkerhetskrav</option>
-                <option value="ordning">Jag vill få ordning på policyer och rutiner</option>
-                <option value="incident">Jag har haft en incident</option>
+                <option value="val-1">Vi kan beröras av NIS2</option>
+                <option value="val-2">Vi ställer eller får säkerhetskrav</option>
+                <option value="val-3">Vi vill få ordning på säkerheten</option>
+                <option value="val-4">Vi har haft en incident eller vill vara redo</option>
                 <option value="annat">Något annat</option>
               </select>
             </div>
@@ -396,6 +467,8 @@
     </div>
   </footer>
 
+  <script src="js/situationer.js"></script>
+  <script src="js/nis2-regler.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

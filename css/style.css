@@ -251,42 +251,11 @@ section { padding: var(--section) 0; }
 
 /* ===================== HERO ===================== */
 .hero { padding: clamp(48px, 7vw, 96px) 0 clamp(48px, 7vw, 88px); }
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 3rem clamp(2.5rem, 6vw, 5.5rem);
-  align-items: end;
-}
 .hero h1 { font-size: clamp(2.5rem, 1.5rem + 4.4vw, 4.75rem); margin-bottom: .35em; }
 .hero .lead { font-size: clamp(1.15rem, 1rem + .6vw, 1.35rem); color: var(--ink-2); max-width: 34em; margin: 0 0 2rem; }
 .hero-cta { display: flex; gap: .75rem 1.75rem; align-items: center; flex-wrap: wrap; }
-.hero--ensam .hero-grid { grid-template-columns: minmax(0, 1fr); }
-@media (max-width: 900px) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* Ingången: besökaren väljer sin situation. Vanliga länkar till
-   tjänsterna, så de fungerar även utan JavaScript. */
-.ingang-rubrik {
-  font-family: var(--font-body); font-size: 1rem; font-weight: 700; letter-spacing: 0;
-  color: var(--ink); margin: 0 0 .5rem;
-}
-.ingang-lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-.ingang-lista a {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  min-height: 60px; padding: .7rem .25rem;
-  border-bottom: 1px solid var(--rule);
-  color: var(--ink); font-size: 1.08rem; line-height: 1.35;
-}
-.ingang-lista svg { width: 20px; height: 20px; flex: none; color: var(--mark); transition: transform .15s ease; }
-@media (hover: hover) {
-  .ingang-lista a:hover { color: var(--link); text-decoration: underline; text-underline-offset: 4px; }
-  .ingang-lista a:hover svg { transform: translateX(4px); }
-}
 
 /* ===================== TJÄNSTER ===================== */
-.valjare { border: 0; margin: 1.75rem 0 0; padding: 0; min-width: 0; }
-.valjare legend { padding: 0; font-weight: 700; margin-bottom: .4rem; }
 .val {
   display: flex; align-items: center; gap: .75rem;
   min-height: 48px; padding: .35rem 0;
@@ -295,18 +264,6 @@ section { padding: var(--section) 0; }
 }
 .val input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--link); }
 .val:has(input:checked) { font-weight: 700; }
-
-.list-label {
-  font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--ink-2); margin: 0 0 .25rem;
-}
-.rek {
-  border-left: 4px solid var(--mark);
-  padding: .25rem 0 .25rem clamp(1rem, 3vw, 1.75rem);
-  margin-bottom: 2.5rem;
-}
-.rek .list-label { color: var(--accent); }
-.rek-nasta { margin: 1.25rem 0 0; }
 
 .tjanster { list-style: none; margin: 0; padding: 0; counter-reset: tjanst; }
 .tjanst {
@@ -325,8 +282,6 @@ section { padding: var(--section) 0; }
 }
 .tjanst h3 { grid-column: 2; font-size: clamp(1.3rem, 1.1rem + .6vw, 1.55rem); margin-bottom: .35rem; }
 .tjanst p { grid-column: 2; color: var(--ink-2); margin: 0; max-width: 38em; }
-/* När en situation är vald är de övriga tjänsterna inte i någon ordning. */
-.ovriga-utan-nummer .tjanst::before { content: "–"; }
 
 /* ===================== ARBETSSÄTT ===================== */
 .principer { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 2.5rem; }
@@ -587,68 +542,12 @@ main > article { padding-bottom: var(--section); }
    ================================================================= */
 ::selection { background: var(--mark); color: #FFFFFF; }
 
-/* ---------- Hero: rubrik, portal och situationsval ---------- */
-.hero-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
-.hero h1 { font-size: clamp(2.6rem, 1.4rem + 5.2vw, 5.5rem); letter-spacing: -.02em; line-height: 1.02; }
-.portal { width: 100%; max-width: 440px; height: auto; justify-self: end; overflow: visible; }
-@media (max-width: 900px) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr); }
-  .portal { display: none; }
-}
-
-.portal-yttre { fill: none; stroke: var(--rule); stroke-width: 1; }
-.portal-seg {
-  fill: none; stroke-linecap: round;
-  stroke: color-mix(in srgb, var(--mark) calc(var(--tand, 0) * 100%), var(--line));
-  stroke-width: calc(3px + var(--tand, 0) * 7px);
-  transition: stroke .25s ease, stroke-width .25s ease;
-}
-.portal-nr, .portal-rad {
-  font-family: var(--font-body);
-  fill: color-mix(in srgb, var(--accent) calc(var(--tand, 0) * 100%), var(--ink-2));
-  transition: fill .25s ease;
-}
-.portal-nr { font-size: 12px; font-weight: 700; letter-spacing: .08em; }
-.portal-rad { font-size: 13px; font-weight: calc(400 + var(--tand, 0) * 300); }
-.portal-radnr { font-weight: 700; font-size: 11px; letter-spacing: .08em; }
-
-/* Vilka tjänster som hör till vilken situation. Samma tabell finns i
-   js/main.js (SITUATIONER). Ändras den ena ska den andra följa med.
-   En situation som pekas ut går före den som är vald. */
-.hero:has([data-situation="nis2"]:is(:hover, :focus-visible)) :is(.p-nis2, .p-genomgang, .p-policyer),
-.hero:has([data-situation="krav"]:is(:hover, :focus-visible)) :is(.p-inkop, .p-genomgang, .p-policyer),
-.hero:has([data-situation="ordning"]:is(:hover, :focus-visible)) :is(.p-policyer, .p-klassning, .p-genomgang),
-.hero:has([data-situation="incident"]:is(:hover, :focus-visible)) :is(.p-kontinuitet, .p-genomgang),
-main:has(input[name="situation"][value="nis2"]:checked) .hero:not(:has([data-situation]:is(:hover, :focus-visible))) :is(.p-nis2, .p-genomgang, .p-policyer),
-main:has(input[name="situation"][value="krav"]:checked) .hero:not(:has([data-situation]:is(:hover, :focus-visible))) :is(.p-inkop, .p-genomgang, .p-policyer),
-main:has(input[name="situation"][value="ordning"]:checked) .hero:not(:has([data-situation]:is(:hover, :focus-visible))) :is(.p-policyer, .p-klassning, .p-genomgang),
-main:has(input[name="situation"][value="incident"]:checked) .hero:not(:has([data-situation]:is(:hover, :focus-visible))) :is(.p-kontinuitet, .p-genomgang) {
-  --tand: 1;
-}
-
-/* Situationsvalen som en rad kort under rubriken. */
-.ingang { margin-top: clamp(2.5rem, 5vw, 4rem); }
-.ingang-rubrik { margin-bottom: .9rem; }
-@media (min-width: 901px) {
-  .ingang-lista { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; border-top: 0; }
-  .ingang-lista a {
-    flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 1.5rem;
-    height: 100%; min-height: 132px; padding: 1.1rem 0 .9rem;
-    border-top: 2px solid var(--line); border-bottom: 0;
-    font-family: var(--font-display); font-size: 1.3rem; line-height: 1.25;
-    transition: border-color .2s ease;
-  }
-  .ingang-lista a:is(:hover, :focus-visible) { border-top-color: var(--mark); color: var(--ink); text-decoration: none; }
-  .ingang-lista svg { width: 24px; height: 24px; }
-}
-
 /* ---------- Tjänster: stora serifsiffror ---------- */
 .tjanst { grid-template-columns: 4.25rem minmax(0, 1fr); padding: 1.75rem 0; }
 .tjanst::before {
   font-family: var(--font-display); font-size: 2rem; font-weight: 400; letter-spacing: 0; line-height: 1.1;
   font-variant-numeric: lining-nums tabular-nums;
 }
-.rek .tjanst:first-child h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem); }
 
 /* ---------- Prioriteringskartan ---------- */
 .skiss-kropp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 264px); gap: 1.5rem 2.5rem; align-items: center; }
@@ -685,15 +584,6 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
   .article-hero h1 { view-transition-name: artikel-titel; }
   .site-header { view-transition-name: sidhuvud; }
 
-  /* Portalen ritas upp segment för segment när sidan öppnas. */
-  @keyframes rita-seg { from { stroke-dasharray: 0 600; } }
-  .portal-seg { animation: rita-seg .7s cubic-bezier(.3, .7, .2, 1) backwards; }
-  .seg-2 { animation-delay: .08s; }
-  .seg-3 { animation-delay: .16s; }
-  .seg-4 { animation-delay: .24s; }
-  .seg-5 { animation-delay: .32s; }
-  .seg-6 { animation-delay: .4s; }
-
   /* Linjen i kartan ritas i den ordning åtgärderna tas. */
   @keyframes rita-vag { from { stroke-dashoffset: 1; } }
   .karta-vag { animation: rita-vag .9s ease-out; }
@@ -702,5 +592,250 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
   @supports (animation-timeline: scroll()) {
     @keyframes framsteg { to { transform: scaleX(1); } }
     .framsteg { animation: framsteg linear both; animation-timeline: scroll(root); }
+  }
+}
+
+/* =================================================================
+   SITUATIONER — "Vad stämmer bäst in på er?"
+   Scenen (hero → portal → fråga), de fyra panelerna och rutan
+   "Pågår det just nu?". Panelerna är <details> och fungerar utan
+   JavaScript. Scenen ligger bakom @supports och visas annars i
+   vanlig följd.
+   ================================================================= */
+
+/* Insidan av portalen: ljus i ljust läge, en ton ljusare marin i mörkt. */
+.pa-papper {
+  --bg: #FBFBF8; --bg-alt: #F1F0EA; --surface: #FFFFFF;
+  --ink: #0b1524; --ink-2: #38424f; --link: #0d2d5e; --accent: #8a2c0d; --mark: #b8431c;
+  --line: #6b7480; --rule: rgba(11, 21, 36, .16);
+  background: var(--bg); color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  .pa-papper {
+    --bg: #101d30; --bg-alt: #15243a; --surface: #1b2d47;
+    --ink: #e8edf4; --ink-2: #c5ced9; --link: #a9d0f2; --accent: #f5b79e; --mark: #e88a66;
+    --line: #8793a3; --rule: rgba(232, 237, 244, .2);
+  }
+}
+
+/* ---------- Scenen ---------- */
+.scen { padding: 0; --px: 74%; --py: 50%; --rx: 150px; --ry: 176px; }
+.scen-ute { padding: clamp(48px, 7vw, 96px) 0; position: relative; }
+.scen-inne { padding: clamp(48px, 7vw, 88px) 0 0; position: relative; }
+.scen-text { max-width: 40rem; }
+.scen h1 { font-size: clamp(2.6rem, 1.4rem + 5.2vw, 5.5rem); letter-spacing: -.02em; line-height: 1.02; margin-bottom: .35em; }
+.scen .lead { font-size: clamp(1.15rem, 1rem + .6vw, 1.35rem); color: var(--ink-2); max-width: 30em; margin: 0 0 2rem; }
+.scen-ring, .scen-oga { display: none; }
+.scen-fraga { max-width: 36rem; }
+.scen-fraga h2 { font-size: clamp(2.1rem, 1.2rem + 3.6vw, 4.25rem); letter-spacing: -.02em; line-height: 1.05; }
+.scen-fraga p { font-size: clamp(1.1rem, 1rem + .5vw, 1.3rem); color: var(--ink-2); margin: 0; }
+
+/* ---------- Panelerna ---------- */
+.situation { padding-top: clamp(32px, 5vw, 64px); }
+.paneler { border-bottom: 1px solid var(--line); }
+.panel { border-top: 1px solid var(--line); }
+.panel summary {
+  list-style: none; cursor: pointer;
+  display: grid; grid-template-columns: 3.25rem minmax(0, 1fr) auto; align-items: center; gap: .5rem;
+  min-height: 76px; padding: .9rem .25rem;
+}
+.panel summary::-webkit-details-marker { display: none; }
+.panel-nr { font-family: var(--font-display); font-size: 1.9rem; line-height: 1; color: var(--accent); font-variant-numeric: lining-nums; }
+.panel-val { font-family: var(--font-display); font-size: clamp(1.3rem, 1.05rem + 1.1vw, 2rem); line-height: 1.2; }
+.panel-vinkel { width: 26px; height: 26px; color: var(--mark); transition: transform .25s ease; }
+.panel[open] > summary .panel-vinkel { transform: rotate(180deg); }
+.panel[open] { border-top: 3px solid var(--mark); }
+@media (hover: hover) { .panel summary:hover .panel-val { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; } }
+
+.panel-kropp {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem 2.5rem;
+  padding: .5rem .25rem 2.25rem 3.75rem;
+}
+.panel-del h3, .guide h3 {
+  font-family: var(--font-body); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent); margin: 0 0 .5rem;
+}
+.panel-del p { color: var(--ink-2); margin: 0 0 .9rem; max-width: 26em; }
+.panel-del p a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.panel-del .kalla { font-size: .875rem; margin-top: -.5rem; }
+.guide { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding-top: 1.25rem; }
+.guide p { color: var(--ink-2); margin: 0; max-width: 44em; }
+@media (max-width: 900px) {
+  .panel-kropp { grid-template-columns: minmax(0, 1fr); padding-left: .25rem; }
+  .panel summary { grid-template-columns: 2.5rem minmax(0, 1fr) auto; }
+}
+.situation-alla { margin: 1.25rem 0 0; }
+
+/* ---------- Pågår det just nu? ---------- */
+/* Egen ram, ingen alarmfärg. Ska kunna återanvändas på incidentsidan. */
+.pagar {
+  margin-top: clamp(2.5rem, 5vw, 4rem); max-width: 46rem;
+  border: 1px solid var(--line); border-left: 4px solid var(--ink); border-radius: var(--radius);
+  padding: clamp(1.25rem, 3vw, 1.75rem) clamp(1.25rem, 3vw, 2rem);
+  background: var(--surface);
+}
+.pagar h2 { font-family: var(--font-body); font-size: 1.2rem; font-weight: 700; letter-spacing: 0; margin-bottom: .4rem; }
+.pagar p { margin: 0 0 .75rem; }
+.pagar p:last-of-type { margin-bottom: 0; }
+.pagar ol { margin: 0 0 1rem; padding-left: 1.4rem; color: var(--ink-2); }
+.pagar li { margin-bottom: .45rem; padding-left: .25rem; }
+.pagar a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+/* En tjänst som pekas ut av en panel markeras när man kommer dit. */
+.tjanst:target { background: var(--bg-alt); box-shadow: -1rem 0 0 var(--bg-alt), 1rem 0 0 var(--bg-alt); border-top-color: var(--mark); }
+
+/* ---------- Rörelse ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Rubriken glider in ord för ord när sidan öppnas. */
+  .rad-in > span { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .12em; margin-bottom: -.12em; }
+  .rad-in > span > span { display: inline-block; animation: rad-in .7s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .rad-in > span:nth-child(2) > span { animation-delay: .09s; }
+  .rad-in > span:nth-child(3) > span { animation-delay: .18s; }
+  @keyframes rad-in { from { transform: translateY(105%); } }
+
+  /* Panelen fälls ut mjukt där webbläsaren kan. */
+  @supports (interpolate-size: allow-keywords) {
+    .panel { interpolate-size: allow-keywords; }
+    .panel::details-content { block-size: 0; overflow: clip; transition: block-size .35s ease, content-visibility .35s allow-discrete; }
+    .panel[open]::details-content { block-size: auto; }
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 620px) {
+    /* Scenen står still medan man rullar. Portalen öppnar sig och
+       frågan på insidan tar över. Sedan rullar sidan som vanligt. */
+    .scen { height: 190vh; view-timeline-name: --scen; --topp: var(--header-h); }
+    .scen-fast { position: sticky; top: var(--topp); height: calc(100vh - var(--topp)); height: calc(100svh - var(--topp)); overflow: hidden; }
+    .scen-ute, .scen-inne { position: absolute; inset: 0; padding: 0; display: grid; align-items: center; }
+    .scen-inne { animation: oppna cubic-bezier(.6, 0, .9, .5) both; animation-timeline: --scen; animation-range: contain 0% contain 85%; }
+    @keyframes oppna {
+      from { clip-path: ellipse(var(--rx) var(--ry) at var(--px) var(--py)); }
+      to   { clip-path: ellipse(160vmax 160vmax at var(--px) var(--py)); }
+    }
+    /* Tangentbordet får aldrig hamna på något som är dolt. */
+    .scen-ute:focus-within ~ .scen-inne { animation: none; clip-path: ellipse(var(--rx) var(--ry) at var(--px) var(--py)); }
+
+    .scen-ring {
+      display: block; position: absolute; left: var(--px); top: var(--py);
+      width: calc(var(--rx) * 2); height: calc(var(--ry) * 2); translate: -50% -50%;
+      border-radius: 50%; border: 4px solid var(--mark);
+      outline: 1px solid var(--line); outline-offset: 30px;
+      animation: ring linear both; animation-timeline: --scen; animation-range: contain 0% contain 45%;
+    }
+    @keyframes ring { to { scale: 3.2; opacity: 0; } }
+    .scen-text { animation: ut linear both; animation-timeline: --scen; animation-range: contain 8% contain 50%; }
+    @keyframes ut { to { opacity: 0; translate: 0 -40px; } }
+
+    /* Det man ser genom portalen innan den öppnas: en lugn, ljus yta
+       med två tunna ringar. Här kan en bild stå senare. */
+    .scen-oga {
+      display: block; position: absolute; left: var(--px); top: var(--py);
+      width: calc(var(--rx) * 2); height: calc(var(--ry) * 2); translate: -50% -50%;
+      border-radius: 50%; background: var(--bg-alt);
+      box-shadow: inset 0 0 0 1px var(--line), inset 0 0 0 26px var(--bg-alt), inset 0 0 0 27px var(--rule);
+    }
+    .scen-fraga { animation: in linear both; animation-timeline: --scen; animation-range: contain 35% contain 80%; }
+    @keyframes in { from { opacity: 0; translate: -40px 0; } }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 620px) and (max-width: 900px) {
+    .scen { --px: 50%; --py: 76%; --rx: 92px; --ry: 108px; --topp: 0px; }
+    .scen-ute, .scen-inne { align-items: start; padding-top: clamp(24px, 5vh, 56px); }
+  }
+}
+
+/* Frågan står längst ned i scenen, så att valen följer direkt under den. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 620px) and (min-width: 901px) {
+    .scen-inne { align-items: end; padding-bottom: clamp(32px, 7vh, 72px); }
+  }
+}
+
+/* ---------- Länken "Pågår det just nu?" i sidhuvudet ---------- */
+.header-akut {
+  display: inline-flex; align-items: center; min-height: var(--tap);
+  color: var(--ink); font-weight: 600; font-size: .95rem; white-space: nowrap;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+}
+@media (hover: hover) { .header-akut:hover { text-decoration-thickness: 2px; } }
+/* Under 1080 px ryms den inte på menyraden. Då står den på en egen
+   rad överst i sidhuvudet. */
+@media (max-width: 1080px) {
+  .header-inner { flex-wrap: wrap; row-gap: 0; }
+  .header-akut { order: -1; flex: 0 0 100%; justify-content: flex-end; border-bottom: 1px solid var(--rule); }
+}
+@media (max-width: 1080px) and (min-width: 721px) {
+  :root { --header-h: 113px; }
+}
+@media (max-width: 720px) {
+  .header-inner { padding-top: 0; }
+  .header-akut { margin-bottom: .5rem; }
+}
+
+/* ---------- NIS2-guiden ---------- */
+.guide-fragor { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem 1.5rem; margin-top: 1.25rem; }
+@media (max-width: 900px) { .guide-fragor { grid-template-columns: minmax(0, 1fr); } }
+.guide-svar { margin-top: 1.5rem; border-left: 4px solid var(--mark); padding: .25rem 0 .25rem 1.25rem; min-height: 5.5rem; }
+.guide-svar p { margin: 0 0 .5rem; }
+.guide .guide-status { font-family: var(--font-display); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); line-height: 1.15; color: var(--ink); }
+.guide .guide-utkast { font-size: .875rem; font-weight: 600; color: var(--accent); }
+.guide-vidare {
+  font: inherit; font-weight: 600; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer;
+  min-height: var(--tap); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+}
+
+/* =================================================================
+   ARBETSSÄTT: jätterubrik och rullberättelse
+   "Tydligt, prioriterat och utan genvägar" som något man ser: punkter
+   går från oreda till rader, sorteras och får stöd av raka linjer.
+   Ritytan styrs av js/main.js. Utan skript och utan rörelse står
+   texten kvar i vanlig följd.
+   ================================================================= */
+.jatte { font-size: clamp(2.4rem, 1rem + 6.5vw, 6.5rem); line-height: 1; letter-spacing: -.025em; max-width: 12em; margin-bottom: clamp(2.5rem, 6vw, 5rem); }
+.jatte span {
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 100% / 100% .06em;
+  padding-bottom: .04em;
+}
+
+/* ===================== RULLBERÄTTELSE ===================== */
+.rull { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem clamp(2.5rem, 6vw, 6rem); align-items: start; }
+.rull-bild { position: sticky; top: calc(var(--header-h) + 2rem); }
+.rull-yta { display: block; width: 100%; max-width: 560px; height: auto; aspect-ratio: 1; }
+.rull-steg { list-style: none; margin: 0; padding: 0; }
+.rull-steg .princip {
+  min-height: 62vh; display: flex; flex-direction: column; justify-content: center;
+  border-top: 0; border-left: 4px solid var(--rule); padding: 0 0 0 clamp(1.25rem, 3vw, 2.5rem);
+  transition: border-color .3s ease;
+}
+.rull-steg .princip.aktiv { border-left-color: var(--mark); }
+.rull-steg .princip h3 { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.7rem, 1.2rem + 2vw, 2.8rem); letter-spacing: -.01em; }
+.rull-steg .princip p { font-size: clamp(1.1rem, 1rem + .5vw, 1.35rem); max-width: 24em; }
+@media (max-width: 900px) {
+  .rull { grid-template-columns: minmax(0, 1fr); }
+  .rull-bild { top: 0; z-index: 2; background: var(--bg-alt); padding: .5rem 0; }
+  .rull-yta { max-width: none; width: auto; height: 38vh; margin-inline: auto; }
+  .rull-steg .princip { min-height: 52vh; }
+}
+@media (scripting: none) {
+  .rull { grid-template-columns: minmax(0, 1fr); }
+  .rull-steg .princip { min-height: 0; padding-block: 1.25rem; }
+}
+
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 620px) {
+    /* Orden i rubriken stryks under i tur och ordning. */
+    .jatte { view-timeline-name: --jatte; }
+    .jatte span { animation: stryk linear both; animation-timeline: --jatte; }
+    .jatte span:nth-child(1) { animation-range: entry 80% cover 38%; }
+    .jatte span:nth-child(2) { animation-range: cover 30% cover 44%; }
+    .jatte span:nth-child(3) { animation-range: cover 38% cover 52%; }
+    .jatte span:nth-child(4) { animation-range: cover 46% cover 60%; }
+    @keyframes stryk { from { background-size: 0 .06em; } }
+
+    /* Rader i listorna skjuts upp på plats när de kommer i bild. Bara
+       läget ändras, aldrig synligheten. */
+    .tjanst { animation: upp linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    @keyframes upp { from { translate: 0 28px; } }
   }
 }

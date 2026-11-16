@@ -27,69 +27,120 @@ if (window.top !== window.self) {
     }
   }
 
-  /* ---------- Situationsväljaren (startsidan) ---------- */
+  /* ---------- Situationer (startsidan) ----------
+     Panelerna är <details> och fungerar utan skript. Här läggs bara
+     till: mejlet får besökarens val förifyllt, valet följer med till
+     kontaktdelen och en länk till #val-n öppnar rätt panel. */
   (function () {
-    var rek = document.getElementById('rek');
-    var listaRek = document.getElementById('lista-rek');
-    var listaAlla = document.getElementById('lista-alla');
-    var status = document.getElementById('tjanst-status');
-    var radios = document.querySelectorAll('input[name="situation"]');
-    if (!rek || !listaRek || !listaAlla || !radios.length) { return; }
-
-    /* Vilka tjänster som passar varje situation, i den ordning de bör tas. */
-    var SITUATIONER = {
-      nis2:     ['nis2', 'genomgang', 'policyer'],
-      krav:     ['inkop', 'genomgang', 'policyer'],
-      ordning:  ['policyer', 'klassning', 'genomgang'],
-      incident: ['kontinuitet', 'genomgang']
-    };
-    var GRUNDORDNING = ['genomgang', 'nis2', 'klassning', 'kontinuitet', 'policyer', 'inkop'];
-    var tjanst = {};
-    document.querySelectorAll('[data-t]').forEach(function (li) { tjanst[li.dataset.t] = li; });
-    var ovrigtRubrik = document.getElementById('ovriga-rubrik');
+    var paneler = Array.prototype.slice.call(document.querySelectorAll('details.panel'));
+    if (!paneler.length) { return; }
+    var data = (typeof SITUATIONER !== 'undefined' && Array.isArray(SITUATIONER)) ? SITUATIONER : [];
     var arende = document.getElementById('k-arende');
 
-    function etikett(varde) {
-      var r = document.querySelector('input[name="situation"][value="' + varde + '"]');
-      var l = r && r.closest('label');
-      return l ? l.textContent.trim() : '';
+    function valText(id) {
+      for (var i = 0; i < data.length; i++) { if (data[i].id === id) { return String(data[i].val); } }
+      var s = document.querySelector('#' + id + ' .panel-val');
+      return s ? s.textContent.trim() : '';
     }
 
-    function visa(varde) {
-      var valda = Object.prototype.hasOwnProperty.call(SITUATIONER, varde) ? SITUATIONER[varde] : [];
-      valda.forEach(function (id) { if (tjanst[id]) { listaRek.appendChild(tjanst[id]); } });
-      GRUNDORDNING.forEach(function (id) {
-        if (valda.indexOf(id) === -1 && tjanst[id]) { listaAlla.appendChild(tjanst[id]); }
+    /* "Boka ett samtal" i en panel: ett vanligt mejl med valet ifyllt.
+       Besökaren ser allt och kan ändra innan hen skickar. */
+    document.querySelectorAll('a[data-boka]').forEach(function (a) {
+      var val = valText(a.dataset.boka);
+      if (!val) { return; }
+      var rader = ['Hej!', '', 'Vi vill boka ett samtal.', '', 'Vår situation: ' + val, ''];
+      a.setAttribute('href', 'mailto:info@portalcs.se'
+        + '?subject=' + encodeURIComponent('Boka ett samtal: ' + val)
+        + '&body=' + encodeURIComponent(rader.join('\r\n')));
+    });
+
+    paneler.forEach(function (d) {
+      d.addEventListener('toggle', function () {
+        if (d.open && arende) { arende.value = d.id; arende.dispatchEvent(new Event('change')); }
       });
-      rek.hidden = valda.length === 0;
-      if (ovrigtRubrik) { ovrigtRubrik.hidden = valda.length === 0; }
-      listaAlla.classList.toggle('ovriga-utan-nummer', valda.length > 0);
-      if (status) {
-        status.textContent = valda.length
-          ? valda.length + ' tjänster visas först för: ' + etikett(varde)
-          : 'Alla sex tjänster visas.';
+    });
+
+    if (/^#val-[1-4]$/.test(window.location.hash)) {
+      var mal = document.getElementById(window.location.hash.slice(1));
+      if (mal) { mal.open = true; }
+    }
+  })();
+
+  /* ---------- NIS2-guiden (panel 1) ----------
+     Tre frågor ger en fingervisning ur js/nis2-regler.js. Guiden ger
+     aldrig ett besked: svaret är alltid "sannolikt" eller "behöver
+     bedömas". Ingenting skickas eller sparas. */
+  (function () {
+    var plats = document.getElementById('nis2-guide');
+    if (!plats || typeof NIS2_REGLER === 'undefined' || !NIS2_REGLER) { return; }
+    var R = NIS2_REGLER;
+
+    function el(tagg, klass, text) {
+      var n = document.createElement(tagg);
+      if (klass) { n.className = klass; }
+      if (text !== undefined) { n.textContent = String(text); }
+      return n;
+    }
+    function falt(id, etikett, alternativ) {
+      var ruta = el('div', 'falt');
+      var l = el('label', '', etikett); l.setAttribute('for', id);
+      var s = el('select'); s.id = id;
+      var tom = el('option', '', 'Välj'); tom.value = ''; s.appendChild(tom);
+      alternativ.forEach(function (a) { var o = el('option', '', a.etikett); o.value = a.id; s.appendChild(o); });
+      ruta.append(l, s);
+      return { ruta: ruta, val: s };
+    }
+
+    var sektor = falt('g-sektor', 'Vilken sektor verkar ni i?', R.sektorer);
+    var storlek = falt('g-storlek', 'Hur stora är ni?', R.storlek);
+    var koncern = falt('g-koncern', 'Ingår ni i en koncern?', [
+      { id: 'nej', etikett: 'Nej' }, { id: 'ja', etikett: 'Ja' }, { id: 'osaker', etikett: 'Vet inte' }
+    ]);
+    var fragor = el('div', 'guide-fragor');
+    fragor.setAttribute('role', 'group');
+    fragor.setAttribute('aria-label', 'Tre frågor om er verksamhet');
+    fragor.append(sektor.ruta, storlek.ruta, koncern.ruta);
+
+    var svar = el('div', 'guide-svar');
+    svar.setAttribute('aria-live', 'polite');
+    svar.appendChild(el('p', 'guide-vantar', 'Svara på de tre frågorna, så visas en fingervisning här.'));
+
+    function utfall(s) {
+      for (var i = 0; i < R.utfall.length; i++) {
+        var om = R.utfall[i].om, ok = true;
+        for (var k in om) {
+          if (Object.prototype.hasOwnProperty.call(om, k) && om[k] !== s[k]) { ok = false; }
+        }
+        if (ok) { return R.utfall[i]; }
       }
+      return { status: 'Behöver bedömas' };
     }
 
-    function valj(varde, medRorelse) {
-      radios.forEach(function (r) { r.checked = (r.value === varde); });
-      if (medRorelse) { flytta(function () { visa(varde); }); } else { visa(varde); }
-      if (arende && varde !== 'alla') { arende.value = varde; arende.dispatchEvent(new Event('change')); }
+    function visa() {
+      if (!sektor.val.value || !storlek.val.value || !koncern.val.value) { return; }
+      var sek = null;
+      R.sektorer.forEach(function (x) { if (x.id === sektor.val.value) { sek = x; } });
+      var u = utfall({ sektor: sektor.val.value, storlek: storlek.val.value, koncern: koncern.val.value, bilaga: sek ? sek.bilaga : null });
+      var delar = [el('p', 'guide-status', u.status)];
+      if (sek && sek.tillsyn && !u.vidare) { delar.push(el('p', '', 'Tillsynsmyndighet: ' + sek.tillsyn)); }
+      delar.push(el('p', 'guide-forbehall', R.förbehåll));
+      if (R.verifierad !== true) { delar.push(el('p', 'guide-utkast', 'Utkast: reglerna i guiden är inte slutkontrollerade.')); }
+      if (u.vidare) {
+        var vidare = el('button', 'guide-vidare', R.vidare_text);
+        vidare.type = 'button';
+        vidare.addEventListener('click', function () {
+          var d = document.getElementById(u.vidare);
+          if (!d) { return; }
+          d.open = true;
+          var s = d.querySelector('summary');
+          if (s) { s.focus(); }
+        });
+        delar.push(vidare);
+      }
+      svar.replaceChildren.apply(svar, delar);
     }
-
-    radios.forEach(function (r) {
-      r.addEventListener('change', function () { if (r.checked) { valj(r.value, true); } });
-    });
-
-    /* Länkarna i hero väljer situation och hoppar sedan till tjänsterna
-       som en vanlig ankarlänk. */
-    document.querySelectorAll('a[data-situation]').forEach(function (a) {
-      a.addEventListener('click', function () { valj(a.dataset.situation, false); });
-    });
-
-    /* Webbläsaren kan ha kommit ihåg ett val vid omladdning. */
-    var forvald = document.querySelector('input[name="situation"]:checked');
-    if (forvald && forvald.value !== 'alla') { visa(forvald.value); }
+    [sektor.val, storlek.val, koncern.val].forEach(function (s) { s.addEventListener('change', visa); });
+    plats.append(fragor, svar);
   })();
 
   /* ---------- Prioriteringsskissen (startsidan) ---------- */
@@ -220,6 +271,121 @@ if (window.top !== window.self) {
       if (rubrik && !mindreRorelse.matches) { rubrik.style.viewTransitionName = 'artikel-titel'; }
     });
   });
+
+  /* ---------- Rullberättelsen under Arbetssätt (startsidan) ----------
+     Se kommentaren i början av blocket nedan. */
+  (function () {
+    'use strict';
+
+    var yta = document.getElementById('rull-yta');
+    var steg = Array.prototype.slice.call(document.querySelectorAll('.rull-steg [data-steg]'));
+    if (!yta || !yta.getContext || !steg.length) { return; }
+    var ctx = yta.getContext('2d');
+    var mindreRorelse = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    var ANTAL = 60, KOL = 10, RADER = 6;
+
+    /* Samma "slump" varje gång, så bilden är densamma vid varje besök. */
+    var fro = 7;
+    function slump() { fro = (fro * 16807) % 2147483647; return fro / 2147483647; }
+
+    var punkter = [];
+    for (var i = 0; i < ANTAL; i++) {
+      punkter.push({ vikt: 0.25 + slump() * 0.75, kx: 0.06 + slump() * 0.88, ky: 0.06 + slump() * 0.88, nr: i });
+    }
+    function plats(index) {
+      return { x: 0.1 + (index % KOL) * (0.8 / (KOL - 1)), y: 0.2 + Math.floor(index / KOL) * (0.6 / (RADER - 1)) };
+    }
+    var sorterad = punkter.slice().sort(function (a, b) { return b.vikt - a.vikt; });
+    punkter.forEach(function (p) {
+      var rad = plats(p.nr), ord = plats(sorterad.indexOf(p));
+      p.lagen = [{ x: p.kx, y: p.ky }, rad, ord, ord];
+      p.topp = sorterad.indexOf(p) < KOL;   // översta raden efter sortering
+    });
+
+    function mjuk(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function kläm(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+
+    var farg = {};
+    function lasFarger() {
+      var cs = window.getComputedStyle(yta);
+      farg.ink = cs.getPropertyValue('--ink').trim() || '#0b1524';
+      farg.mark = cs.getPropertyValue('--mark').trim() || '#b8431c';
+      farg.line = cs.getPropertyValue('--line').trim() || '#6b7480';
+    }
+
+    function rita(t) {
+      var w = yta.width, h = yta.height;
+      ctx.clearRect(0, 0, w, h);
+      var s = Math.min(Math.floor(t), 2), f = mjuk(kläm(t - s));
+      var sorterat = kläm(t - 1), linjer = kläm(t - 2);
+
+      /* Riktlinjerna: en ram och en linje under varje rad. */
+      if (linjer > 0) {
+        ctx.globalAlpha = linjer;
+        ctx.strokeStyle = farg.line;
+        ctx.lineWidth = w / 400;
+        for (var r = 0; r < RADER; r++) {
+          var y = (0.2 + r * (0.6 / (RADER - 1)) + 0.05) * h;
+          ctx.beginPath(); ctx.moveTo(0.06 * w, y); ctx.lineTo((0.06 + 0.88 * linjer) * w, y); ctx.stroke();
+        }
+        ctx.strokeRect(0.03 * w, 0.1 * h, 0.94 * w, 0.82 * h);
+        ctx.globalAlpha = 1;
+      }
+
+      punkter.forEach(function (p) {
+        var a = p.lagen[s], b = p.lagen[s + 1];
+        var x = (a.x + (b.x - a.x) * f) * w, y = (a.y + (b.y - a.y) * f) * h;
+        var radie = (0.008 + p.vikt * 0.02) * w;
+        ctx.beginPath();
+        ctx.arc(x, y, radie, 0, Math.PI * 2);
+        ctx.fillStyle = farg.ink;
+        ctx.fill();
+        /* De viktigaste får en ring. Skillnaden bärs av formen, inte bara av färgen. */
+        if (p.topp && sorterat > 0) {
+          ctx.globalAlpha = sorterat;
+          ctx.fillStyle = farg.mark;
+          ctx.fill();
+          ctx.lineWidth = w / 220;
+          ctx.strokeStyle = farg.mark;
+          ctx.beginPath(); ctx.arc(x, y, radie + w / 110, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      });
+    }
+
+    /* Hur långt rullningen har kommit: 0–3, ett heltal per avklarat steg. */
+    function lage() {
+      var vh = window.innerHeight, t = 0;
+      steg.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        t += kläm((vh * 0.9 - r.top) / r.height);
+      });
+      return t;
+    }
+
+    var senast = -1, vantar = false;
+    function uppdatera() {
+      vantar = false;
+      var t = lage();
+      if (mindreRorelse.matches) { t = Math.round(t); }   // inga mellanlägen
+      if (Math.abs(t - senast) < 0.002) { return; }
+      senast = t;
+      rita(t);
+      var aktivt = Math.min(Math.max(Math.ceil(t - 0.15) - 1, 0), steg.length - 1);
+      steg.forEach(function (el, n) { el.classList.toggle('aktiv', t > 0.05 && n === aktivt); });
+    }
+    function begar() { if (!vantar) { vantar = true; window.requestAnimationFrame(uppdatera); } }
+
+    lasFarger();
+    uppdatera();
+    window.addEventListener('scroll', begar, { passive: true });
+    window.addEventListener('resize', begar);
+    var morkt = window.matchMedia('(prefers-color-scheme: dark)');
+    if (morkt.addEventListener) {
+      morkt.addEventListener('change', function () { lasFarger(); senast = -1; begar(); });
+    }
+  })();
 
   /* ---------- Årtal i sidfoten ---------- */
   document.querySelectorAll('[data-year]').forEach(function (n) {
