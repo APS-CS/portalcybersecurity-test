@@ -5,7 +5,13 @@
 import { execFileSync } from 'node:child_process';
 const ROT = new URL('../..', import.meta.url).pathname;
 const git = (ref, fil) => execFileSync('git', ['-C', ROT, 'show', `${ref}:${fil}`]).toString();
-const hamtaRen = ref => (0, eval)('(' + git(ref, 'js/main.js').match(/function ren\(v\) \{[\s\S]*?\n    \}/)[0] + ')');
+// Från och med K13 använder ren() två uttryck som definieras före funktionen.
+// De tas med när de finns, annars blir provet av den nya versionen fel.
+const hamtaRen = ref => {
+  const kalla = git(ref, 'js/main.js');
+  const forspel = (kalla.match(/    var RADBRYT, OSYNLIGT;[\s\S]*?\n    \}\n(?=    function ren)/) || [''])[0];
+  return (0, eval)(`(function () { ${forspel} return ${kalla.match(/function ren\(v\) \{[\s\S]*?\n    \}/)[0]}; })()`);
+};
 const rad = (id, variant, prov, utfall) => console.log(`${id.padEnd(4)} ${variant.padEnd(5)} ${prov.padEnd(46)} ${utfall}`);
 const synlig = s => JSON.stringify(s).replace(/[\u0080-\uFFFF]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 
