@@ -50,6 +50,7 @@ git config core.hooksPath .githooks
 | `docs/poc/fuzz_ren.mjs [REF] [ANTAL] [FRÖ]` | Egenskapsprov av `ren()`; `RESERV=1` provar reservgrenen |
 | `docs/poc/mutation.py RIGG` | Tar bort varje direktiv i `.htaccess` och ser om proven märker det |
 | `docs/poc/klient2.mjs` | Webbläsarprov för andra omgången, bland annat guidens alla kombinationer |
+| `docs/poc/stilavtryck.mjs spara\|jämför FIL` | Beräknad stil för varje element på alla sidor, ljust och mörkt, två bredder. Ta ett avtryck före en omstrukturering av CSS eller markup och jämför efteråt: 0 skillnader betyder att inget som ritas har ändrats. |
 
 Ordningen för en fullständig körning står i rapportens [Bilaga A](sakerhetsrapport.md#bilaga-a-reproducera).
 
@@ -78,6 +79,9 @@ Nya prov läggs i `docs/poc/`. Node-skript körs alltid med `natvakt.mjs`; Pytho
 | 17 | Slumptal med `fro * 1103515245` i JavaScript | Produkten överskrider 2^53 och urvalet blir snävt; första fuzzkörningen missade därför hela teckenområden | Generatorn i `fuzz_ren.mjs`, som räknar med `Math.imul` | – |
 | 18 | `response.headers()` i Playwright när en header förekommer flera gånger | Värdena slås ihop med radbrytning; skickas de vidare till `route.fulfill` hänger sidan | `response.headerValues(namn)` | – |
 | 19 | Räkna med att webbläsaren i den tillfälliga mappen finns kvar | Den försvann mellan två körningar samma dag | Installera om enligt avsnitt 3 | – |
+| 20 | Jämföra `getComputedStyle` som sträng utan att sortera | Chromium räknar upp CSS-variablerna i varierande ordning; två körningar av samma sida gav 5 885 skillnader | Sortera egenskaperna, som i `stilavtryck.mjs` | – |
+| 21 | Prova `--lokalt` i en klon av senaste incheckningen | Klonen har den gamla versionen av både filerna och verktyget, så en omstrukturering av verktyget provas inte alls | Kopiera arbetskopian över klonen, som i `verktyg.sh` | – |
+| 22 | Ändra en text som står på flera ställen på bara ett av dem | Panelernas text, spärrlistorna, färgerna och sidhuvud och sidfot finns i flera kopior | Ändra alla; `--lokalt` larmar om de skiljer (README, avsnittet om publiceringskontrollen) | – |
 
 ---
 
@@ -123,6 +127,7 @@ Kvar med avsikt:
 |---|---|---|---|---|---|
 | 2026-11-16 | `814de48` → `b851352` | `.htaccess`, all HTML, CSS och JavaScript, innehållspåståenden, förråd | `docs/poc/`; lokal Apache 2.4.58, headless Chromium, Node 24, Python 3 | F01–F16, K01–K12, R02–R05, Ö1–Ö3 | Oavsiktliga GET-anrop mot produktion (rapport avsnitt 6) |
 | 2026-11-16 | `214a46e` → arbetskopian efter andra omgången | `.htaccess`, `ren()` i `main.js`, publiceringskontrollen | Som ovan, plus `fuzz_sokvag.py`, `fuzz_ren.mjs`, `mutation.py`, `klient2.mjs`; rigg med tre lager | F17–F23, K13, R06 | Inga. 0 nätvaktsträffar. |
+| 2026-11-16 | `5b90882` → arbetskopian efter kodstädningen | Struktur och dubbletter i `main.js`, `style.css`, publiceringskontrollen, metadata, README | `stilavtryck.mjs` (0 skillnader i 9 644 element), alla tidigare prov | Inga säkerhetsfynd; sex artiklar saknade delningsmetadata | Inga. 0 nätvaktsträffar. |
 | | | | | | |
 | | | | | | |
 

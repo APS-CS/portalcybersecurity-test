@@ -11,26 +11,46 @@
 :root {
   color-scheme: light dark;
 
-  /* --- Ytor --- */
-  --bg:        #FBFBF8;   /* papper */
-  --bg-alt:    #F1F0EA;   /* avvikande sektion */
-  --surface:   #FFFFFF;   /* fält och kort */
+  /* --- Palett ---
+     Varje färg står bara här. Temana nedan väljer bland dem och ska
+     sätta samma tretton variabler (publiceringskontrollen kontrollerar
+     det). Kontrastvärdena gäller mot --bg / --bg-alt / --surface i
+     samma tema. */
 
-  /* --- Text --- */
-  --ink:       #0b1524;   /* varumärkesankaret. 17,7 / 16,0 / 18,3 */
-  --ink-2:     #38424f;   /* löptext, dämpad.    9,8 /  8,9 / 10,2 */
-  --link:      #0d2d5e;   /* länkar.            13,0 / 11,8 / 13,5 */
-  --accent:    #8a2c0d;   /* tegel, text.        8,3 /  7,5 /  8,6 */
-  --mark:      #b8431c;   /* tegel, markering utan text. 5,3 / 4,8 / 5,4 */
+  /* Ljust papper */
+  --ljus-bg:        #FBFBF8;   /* papper */
+  --ljus-bg-alt:    #F1F0EA;   /* avvikande sektion */
+  --ljus-surface:   #FFFFFF;   /* fält och kort */
+  --ljus-ink:       #0b1524;   /* varumärkesankaret. 17,7 / 16,0 / 18,3 */
+  --ljus-ink-2:     #38424f;   /* löptext, dämpad.    9,8 /  8,9 / 10,2 */
+  --ljus-link:      #0d2d5e;   /* länkar.            13,0 / 11,8 / 13,5 */
+  --ljus-accent:    #8a2c0d;   /* tegel, text.        8,3 /  7,5 /  8,6 */
+  --ljus-mark:      #b8431c;   /* tegel, markering utan text. 5,3 / 4,8 / 5,4 */
+  --ljus-line:      #6b7480;   /* kanter på fält och reglage. 4,6 / 4,2 / 4,7 */
+  --ljus-rule:      rgba(11, 21, 36, .16);   /* tunna avdelare, bara dekor */
+  --ljus-btn:       #0d2d5e;
+  --ljus-btn-hover: #0b1524;
+  --ljus-btn-ink:   #FFFFFF;   /* 13,5 mot --btn */
 
-  /* --- Linjer --- */
-  --line:      #6b7480;   /* kanter på fält och reglage. 4,6 / 4,2 / 4,7 */
-  --rule:      rgba(11, 21, 36, .16);   /* tunna avdelare, bara dekor */
+  /* Marinblå pärm */
+  --mork-bg:        #0b1524;
+  --mork-bg-alt:    #101d30;
+  --mork-surface:   #15243a;
+  --mork-ink:       #e8edf4;   /* 15,6 / 14,4 / 13,3 */
+  --mork-ink-2:     #c5ced9;   /* 11,5 / 10,6 /  9,8 */
+  --mork-link:      #a9d0f2;   /* 11,3 / 10,5 /  9,7 */
+  --mork-accent:    #f5b79e;   /* 10,6 /  9,8 /  9,0 */
+  --mork-mark:      #e88a66;   /*  7,2 /  6,7 /  6,1 */
+  --mork-line:      #8793a3;   /*  5,9 /  5,4 /  5,0 */
+  --mork-rule:      rgba(232, 237, 244, .2);
+  --mork-btn:       #a9d0f2;
+  --mork-btn-hover: #cfe5f9;
+  --mork-btn-ink:   #0b1524;   /* 11,3 mot --btn */
 
-  /* --- Knappar --- */
-  --btn:       #0d2d5e;
-  --btn-hover: #0b1524;
-  --btn-ink:   #FFFFFF;   /* 13,5 mot --btn */
+  /* Portalens insida i mörkt läge: en ton ljusare än pärmen. */
+  --mork-papper-bg:      #101d30;
+  --mork-papper-bg-alt:  #15243a;
+  --mork-papper-surface: #1b2d47;
 
   --focus:     var(--accent);
 
@@ -48,42 +68,90 @@
   --section:   clamp(56px, 9vw, 120px);
 }
 
-/* Marinblå pärm. Samma variabler, mörka värden. Används av sidhuvudet,
-   hero, kontakt och CTA-bandet i ljust läge, och av hela sidan i mörkt. */
+/* --- Teman ---
+   Ljust läge:  sidan och portalens insida (.pa-papper) är ljust papper;
+                sidhuvud, hero, kontakt och CTA-band (.pa-marin) är marinblå.
+   Mörkt läge:  allt är marinblått; portalens insida en ton ljusare. */
+:root {
+  --bg:        var(--ljus-bg);
+  --bg-alt:    var(--ljus-bg-alt);
+  --surface:   var(--ljus-surface);
+  --ink:       var(--ljus-ink);
+  --ink-2:     var(--ljus-ink-2);
+  --link:      var(--ljus-link);
+  --accent:    var(--ljus-accent);
+  --mark:      var(--ljus-mark);
+  --line:      var(--ljus-line);
+  --rule:      var(--ljus-rule);
+  --btn:       var(--ljus-btn);
+  --btn-hover: var(--ljus-btn-hover);
+  --btn-ink:   var(--ljus-btn-ink);
+}
+.pa-papper {
+  --bg:        var(--ljus-bg);
+  --bg-alt:    var(--ljus-bg-alt);
+  --surface:   var(--ljus-surface);
+  --ink:       var(--ljus-ink);
+  --ink-2:     var(--ljus-ink-2);
+  --link:      var(--ljus-link);
+  --accent:    var(--ljus-accent);
+  --mark:      var(--ljus-mark);
+  --line:      var(--ljus-line);
+  --rule:      var(--ljus-rule);
+  --btn:       var(--ljus-btn);
+  --btn-hover: var(--ljus-btn-hover);
+  --btn-ink:   var(--ljus-btn-ink);
+}
 .pa-marin {
-  --bg:        #0b1524;
-  --bg-alt:    #101d30;
-  --surface:   #15243a;
-  --ink:       #e8edf4;   /* 15,6 / 14,4 / 13,3 */
-  --ink-2:     #c5ced9;   /* 11,5 / 10,6 /  9,8 */
-  --link:      #a9d0f2;   /* 11,3 / 10,5 /  9,7 */
-  --accent:    #f5b79e;   /* 10,6 /  9,8 /  9,0 */
-  --mark:      #e88a66;   /*  7,2 /  6,7 /  6,1 */
-  --line:      #8793a3;   /*  5,9 /  5,4 /  5,0 */
-  --rule:      rgba(232, 237, 244, .2);
-  --btn:       #a9d0f2;
-  --btn-hover: #cfe5f9;
-  --btn-ink:   #0b1524;   /* 11,3 mot --btn */
+  --bg:        var(--mork-bg);
+  --bg-alt:    var(--mork-bg-alt);
+  --surface:   var(--mork-surface);
+  --ink:       var(--mork-ink);
+  --ink-2:     var(--mork-ink-2);
+  --link:      var(--mork-link);
+  --accent:    var(--mork-accent);
+  --mark:      var(--mork-mark);
+  --line:      var(--mork-line);
+  --rule:      var(--mork-rule);
+  --btn:       var(--mork-btn);
+  --btn-hover: var(--mork-btn-hover);
+  --btn-ink:   var(--mork-btn-ink);
   background: var(--bg);
   color: var(--ink);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg:        #0b1524;
-    --bg-alt:    #101d30;
-    --surface:   #15243a;
-    --ink:       #e8edf4;
-    --ink-2:     #c5ced9;
-    --link:      #a9d0f2;
-    --accent:    #f5b79e;
-    --mark:      #e88a66;
-    --line:      #8793a3;
-    --rule:      rgba(232, 237, 244, .2);
-    --btn:       #a9d0f2;
-    --btn-hover: #cfe5f9;
-    --btn-ink:   #0b1524;
+    --bg:        var(--mork-bg);
+    --bg-alt:    var(--mork-bg-alt);
+    --surface:   var(--mork-surface);
+    --ink:       var(--mork-ink);
+    --ink-2:     var(--mork-ink-2);
+    --link:      var(--mork-link);
+    --accent:    var(--mork-accent);
+    --mark:      var(--mork-mark);
+    --line:      var(--mork-line);
+    --rule:      var(--mork-rule);
+    --btn:       var(--mork-btn);
+    --btn-hover: var(--mork-btn-hover);
+    --btn-ink:   var(--mork-btn-ink);
+  }
+  .pa-papper {
+    --bg:        var(--mork-papper-bg);
+    --bg-alt:    var(--mork-papper-bg-alt);
+    --surface:   var(--mork-papper-surface);
+    --ink:       var(--mork-ink);
+    --ink-2:     var(--mork-ink-2);
+    --link:      var(--mork-link);
+    --accent:    var(--mork-accent);
+    --mark:      var(--mork-mark);
+    --line:      var(--mork-line);
+    --rule:      var(--mork-rule);
+    --btn:       var(--mork-btn);
+    --btn-hover: var(--mork-btn-hover);
+    --btn-ink:   var(--mork-btn-ink);
   }
 }
+.pa-papper { background: var(--bg); color: var(--ink); }
 
 /* ===================== GRUND ===================== */
 *, *::before, *::after { box-sizing: border-box; }
@@ -202,7 +270,8 @@ section { padding: var(--section) 0; }
   position: fixed; top: 8px; left: 8px; z-index: 100;
   display: inline-flex; align-items: center; min-height: var(--tap);
   padding: 0 1.1em; border-radius: var(--radius);
-  background: #FFFFFF; color: #0b1524; font-weight: 600; border: 2px solid #0b1524;
+  /* Fasta ljusa färger i båda lägena: länken ska synas mot vad som helst. */
+  background: var(--ljus-surface); color: var(--ljus-ink); font-weight: 600; border: 2px solid var(--ljus-ink);
   transform: translateY(-200%);
 }
 .skip-link:focus { transform: none; }
@@ -494,18 +563,12 @@ main > article { padding-bottom: var(--section); }
 .cta-box p { color: var(--ink-2); max-width: 34em; margin: 0 0 1.6rem; font-size: 1.1rem; }
 
 /* ===================== RÖRELSE ===================== */
-/* Rörelsen förklarar: tjänster och åtgärder glider till sin nya plats
-   när ordningen ändras. Allt innehåll finns även utan rörelse. */
+/* Rörelsen förklarar: åtgärderna i prioriteringsskissen glider till sin
+   nya plats när ordningen ändras. Allt innehåll finns även utan rörelse. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   @view-transition { navigation: auto; }
   ::view-transition-group(*) { animation-duration: .35s; }
-  [data-t="genomgang"]   { view-transition-name: t-genomgang; }
-  [data-t="nis2"]        { view-transition-name: t-nis2; }
-  [data-t="klassning"]   { view-transition-name: t-klassning; }
-  [data-t="kontinuitet"] { view-transition-name: t-kontinuitet; }
-  [data-t="policyer"]    { view-transition-name: t-policyer; }
-  [data-t="inkop"]       { view-transition-name: t-inkop; }
   [data-a="a"] { view-transition-name: a-a; }
   [data-a="b"] { view-transition-name: a-b; }
   [data-a="c"] { view-transition-name: a-c; }
@@ -532,7 +595,7 @@ main > article { padding-bottom: var(--section); }
    Portalen, prioriteringskartan, lägesmarkeringen och typografiska
    detaljer. Allt är tillägg: sidan är komplett utan dem.
    ================================================================= */
-::selection { background: var(--mark); color: #FFFFFF; }
+::selection { background: var(--mark); color: var(--ljus-surface); }
 
 /* ---------- Tjänster: stora serifsiffror ---------- */
 .tjanst { grid-template-columns: 4.25rem minmax(0, 1fr); padding: 1.75rem 0; }
@@ -594,21 +657,6 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
    JavaScript. Scenen ligger bakom @supports och visas annars i
    vanlig följd.
    ================================================================= */
-
-/* Insidan av portalen: ljus i ljust läge, en ton ljusare marin i mörkt. */
-.pa-papper {
-  --bg: #FBFBF8; --bg-alt: #F1F0EA; --surface: #FFFFFF;
-  --ink: #0b1524; --ink-2: #38424f; --link: #0d2d5e; --accent: #8a2c0d; --mark: #b8431c;
-  --line: #6b7480; --rule: rgba(11, 21, 36, .16);
-  background: var(--bg); color: var(--ink);
-}
-@media (prefers-color-scheme: dark) {
-  .pa-papper {
-    --bg: #101d30; --bg-alt: #15243a; --surface: #1b2d47;
-    --ink: #e8edf4; --ink-2: #c5ced9; --link: #a9d0f2; --accent: #f5b79e; --mark: #e88a66;
-    --line: #8793a3; --rule: rgba(232, 237, 244, .2);
-  }
-}
 
 /* ---------- Scenen ---------- */
 .scen { padding: 0; --px: 74%; --py: 50%; --rx: 150px; --ry: 176px; }

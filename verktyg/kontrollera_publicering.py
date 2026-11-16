@@ -42,6 +42,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 import urllib.error
 import urllib.request
 
@@ -258,9 +259,14 @@ def prova_sparrar(bas):
 
 # ---------- Lokal granskning före uppladdning ----------
 
-DOLDA_TECKEN = re.compile(
-    '[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufff9-\ufffb]'
-    '|[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]')
+def dolt_tecken(c):
+    """Osynliga tecken och styrtecken, efter Unicode-kategori i stället för
+    en uppräknad lista: Cc (styrtecken utom tab och radslut), Cf (format,
+    bland annat riktningsstyrning och taggtecken), Zl, Zp, Cs och Co."""
+    if c in '\t\n\r':
+        return False
+    return unicodedata.category(c) in ('Cc', 'Cf', 'Zl', 'Zp', 'Cs', 'Co')
+
 
 FARLIGT_I_HTML = (
     (r'<script(?![^>]*\ssrc=)[^>]*>', 'inbäddat skript'),
@@ -284,24 +290,56 @@ FARLIGT_I_JS = (
     r'\bimport\s*\(', r'createContextualFragment', r'srcdoc', r'trustedTypes',
 )
 
+# Färgvariablerna som varje tema i css/style.css ska sätta.
+TEMAVARIABLER = ('bg', 'bg-alt', 'surface', 'ink', 'ink-2', 'link', 'accent', 'mark',
+                 'line', 'rule', 'btn', 'btn-hover', 'btn-ink')
+
+# Delningsmetadata som varje indexerbar sida ska ha.
+METADATA = (
+    ('og:title', r'<meta property="og:title" content="[^"]+">'),
+    ('og:description', r'<meta property="og:description" content="[^"]+">'),
+    ('og:type', r'<meta property="og:type" content="(?:website|article)">'),
+    ('og:image', r'<meta property="og:image" content="https://portalcs\.se/bilder/[^"]+">'),
+    ('description', r'<meta name="description" content="[^"]+">'),
+    ('canonical', r'<link rel="canonical" href="https://portalcs\.se/[^"]*">'),
+)
+
 
 def las(namn):
     with open(os.path.join(ROT, namn), encoding='utf-8') as f:
         return f.read()
 
 
-def kontrollera_lokalt(filer):
-    fel = []
-    htaccess = las('.htaccess')
-    sidor = [f for f in filer if f.endswith('.html')]
+def radnummer(text, pos):
+    return text.count('\n', 0, pos) + 1
 
-    # CSP och referrer: en enda variant, och samma som i headern.
-    def header(namn):
-        m = re.search(r'^\s*Header always set ' + namn + r' "([^"]*)"', htaccess, re.M)
+
+class Lokalt:
+    """Det som alla lokala kontroller läser, inläst en gång."""
+
+    def __init__(self, filer):
+        self.filer = filer
+        self.sidor = [f for f in filer if f.endswith('.html')]
+        self.htaccess = las('.htaccess')
+
+    def header(self, namn):
+        m = re.search(r'^\s*Header always set ' + namn + r' "([^"]*)"', self.htaccess, re.M)
         return m.group(1) if m else None
 
-    csp = (header('Content-Security-Policy') or '').replace(" frame-ancestors 'none';", '')
-    for namn in sidor:
+    def indexerbara(self):
+        for namn in self.sidor:
+            if namn == '404.html' or re.search(r'<meta name="robots" content="[^"]*noindex', las(namn)):
+                continue
+            yield namn
+
+
+# ---------- Säkerhet ----------
+
+def csp_och_referrer(lok):
+    """CSP och referrer: en enda variant, och samma som i headern."""
+    fel = []
+    csp = (lok.header('Content-Security-Policy') or '').replace(" frame-ancestors 'none';", '')
+    for namn in lok.sidor:
         text = las(namn)
         huvud = text[:text.find('</head>')]
         m = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)">', huvud)
@@ -310,18 +348,21 @@ def kontrollera_lokalt(filer):
         else:
             if m.group(1) != csp:
                 fel.append('CSP       %s avviker från .htaccess' % namn)
-            fore = huvud[:m.start()]
-            if re.search(r'<(?:script|link|style|base)\b', fore):
+            if re.search(r'<(?:script|link|style|base)\b', huvud[:m.start()]):
                 fel.append('CSP       %s laddar något före meta-CSP' % namn)
         m = re.search(r'<meta name="referrer" content="([^"]*)">', huvud)
-        if not m or m.group(1) != header('Referrer-Policy'):
+        if not m or m.group(1) != lok.header('Referrer-Policy'):
             fel.append('REFERRER  %s avviker från .htaccess' % namn)
         for monster, vad in FARLIGT_I_HTML:
             for traff in re.finditer(monster, text, re.I):
-                rad = text.count('\n', 0, traff.start()) + 1
-                fel.append('HTML      %s:%d %s' % (namn, rad, vad))
+                fel.append('HTML      %s:%d %s' % (namn, radnummer(text, traff.start()), vad))
+    return fel
 
-    for namn in filer:
+
+def farlig_kod(lok):
+    """Skript, stilmallar och SVG får inte innehålla det CSP:n ska stoppa."""
+    fel = []
+    for namn in lok.filer:
         if namn.endswith('.js'):
             text = las(namn)
             # Kommentarer får nämna orden; bara kod räknas.
@@ -329,8 +370,7 @@ def kontrollera_lokalt(filer):
             kod = re.sub(r'(?m)^\s*//.*$', '', kod)
             for monster in FARLIGT_I_JS:
                 for traff in re.finditer(monster, kod):
-                    rad = kod.count('\n', 0, traff.start()) + 1
-                    fel.append('JS        %s:%d %s' % (namn, rad, traff.group()))
+                    fel.append('JS        %s:%d %s' % (namn, radnummer(kod, traff.start()), traff.group()))
         if namn.endswith('.css'):
             for traff in re.finditer(r'@import|url\s*\(|expression\s*\(', las(namn)):
                 fel.append('CSS       %s %s' % (namn, traff.group()))
@@ -338,8 +378,12 @@ def kontrollera_lokalt(filer):
             for traff in re.finditer(r'<script|\son[a-z]+=|foreignObject|href=|<style|style=|<!ENTITY|<!DOCTYPE',
                                      las(namn), re.I):
                 fel.append('SVG       %s %s' % (namn, traff.group().strip()))
+    return fel
 
-    # Dolda tecken och riktningsstyrning i källkod ("Trojan Source").
+
+def dolda_tecken(lok):
+    """Dolda tecken och riktningsstyrning i alla spårade filer ("Trojan Source")."""
+    fel = []
     for namn in git('ls-files', '-z').split('\0'):
         if not namn or namn.endswith(('.png', '.ico')):
             continue
@@ -348,49 +392,63 @@ def kontrollera_lokalt(filer):
         except UnicodeDecodeError:
             fel.append('TECKEN    %s är inte giltig UTF-8' % namn)
             continue
-        for traff in DOLDA_TECKEN.finditer(text):
-            rad = text.count('\n', 0, traff.start()) + 1
-            fel.append('TECKEN    %s:%d dolt tecken U+%04X' % (namn, rad, ord(traff.group())))
+        for pos, c in enumerate(text):
+            if dolt_tecken(c):
+                fel.append('TECKEN    %s:%d dolt tecken U+%04X' % (namn, radnummer(text, pos), ord(c)))
+    return fel
 
-    # Sitemap: varje adress finns, och varje indexerbar sida står med.
-    i_sitemap = set()
+
+def sitemap(lok):
+    """Varje adress i sitemap finns, och varje indexerbar sida står med."""
+    fel, i_sitemap = [], set()
     for adress in re.findall(r'<loc>([^<]+)</loc>', las('sitemap.xml')):
         if not adress.startswith('https://portalcs.se/'):
             fel.append('SITEMAP   främmande adress %s' % adress)
             continue
         namn = adress[len('https://portalcs.se/'):] or 'index.html'
         i_sitemap.add(namn)
-        if namn not in filer:
+        if namn not in lok.filer:
             fel.append('SITEMAP   %s finns inte' % namn)
-    for namn in sidors_indexerbara(sidor):
+    for namn in lok.indexerbara():
         if namn not in i_sitemap:
             fel.append('SITEMAP   %s saknas i sitemap.xml' % namn)
+    return fel
 
-    # security.txt: giltig, högst ett år framåt, inte på väg att löpa ut.
+
+def security_txt(lok):
+    """Expires finns, ligger högst ett år fram och är inte på väg att passeras."""
     m = re.search(r'^Expires:\s*(\d{4}-\d{2}-\d{2})', las('.well-known/security.txt'), re.M)
     if not m:
-        fel.append('SECURITY  Expires saknas i security.txt')
-    else:
-        dagar = (datetime.date.fromisoformat(m.group(1)) - datetime.date.today()).days
-        if dagar < 30:
-            fel.append('SECURITY  security.txt löper ut om %d dagar' % dagar)
-        elif dagar > 366:
-            fel.append('SECURITY  Expires ligger mer än ett år fram (RFC 9116)')
+        return ['SECURITY  Expires saknas i security.txt']
+    dagar = (datetime.date.fromisoformat(m.group(1)) - datetime.date.today()).days
+    if dagar < 30:
+        return ['SECURITY  security.txt löper ut om %d dagar' % dagar]
+    if dagar > 366:
+        return ['SECURITY  Expires ligger mer än ett år fram (RFC 9116)']
+    return []
 
-    # Ingen publik fil får ha en ändelse som .htaccess spärrar.
-    m = re.search(r'RewriteRule (\(\\\.\(md\|[^ ]+) - \[NC,R=404,L\]', htaccess)
+
+def sparrade_andelser(lok):
+    """Ingen publik fil får ha en ändelse som .htaccess spärrar."""
+    fel = []
+    m = re.search(r'RewriteRule (\(\\\.\(md\|[^ ]+) - \[NC,R=404,L\]', lok.htaccess)
     if m:
-        for namn in filer:
+        for namn in lok.filer:
             if namn != '.htaccess' and re.search(m.group(1), namn, re.I):
                 fel.append('SPÄRRAD   %s matchar en spärrad ändelse' % namn)
-    # Samma sak för skriptändelser, som spärras var de än står i sökvägen.
-    m = re.search(r'RewriteCond %\{REQUEST_URI\} (\\\.\(php\S+) \[NC\]', htaccess)
+    # Skriptändelser spärras var de än står i sökvägen.
+    m = re.search(r'RewriteCond %\{REQUEST_URI\} (\\\.\(php\S+) \[NC\]', lok.htaccess)
     if m:
-        for namn in filer:
+        for namn in lok.filer:
             if re.search(m.group(1), '/' + namn, re.I):
                 fel.append('SPÄRRAD   %s innehåller en spärrad skriptändelse' % namn)
-    # Kataloglåsningen i den andra CSP-policyn: resurser måste ligga rätt.
-    for namn in filer:
+    return fel
+
+
+def kataloglasning(lok):
+    """Den andra CSP-policyn låser resurstyperna till sina kataloger."""
+    fel = []
+    for namn in lok.filer:
         if namn.endswith('.js') and not namn.startswith('js/'):
             fel.append('CSP       %s ligger utanför js/ och kan inte laddas' % namn)
         if namn.endswith('.css') and not namn.startswith('css/'):
@@ -401,20 +459,161 @@ def kontrollera_lokalt(filer):
     return fel
 
 
-def sidors_indexerbara(sidor):
-    for namn in sidor:
-        if namn == '404.html' or re.search(r'<meta name="robots" content="[^"]*noindex', las(namn)):
+# ---------- Dubbletter som måste hållas lika ----------
+
+def lager_lika(lok):
+    """Spärrlistorna står två gånger i .htaccess: i mod_rewrite och som reserv
+    i mod_alias. Listorna ska vara identiska, annars har ett lager en lucka."""
+    fel = []
+    rewrite = lok.htaccess
+    alias = '\n'.join(re.findall(r'^\s*RedirectMatch 404 "\(\?i\)(.*)"\s*$', lok.htaccess, re.M))
+
+    def mangd(text, monster):
+        return {m for traff in re.findall(monster, text) for m in traff.split('|') if m}
+
+    for vad, monster_rw, monster_al in (
+            ('ändelselistan', r'RewriteRule \(\\\.\(([^)]+)\)\|~\)\$', r'^\(\\\.\(([^)]+)\)\|~\)\$'),
+            ('skriptändelserna', r'RewriteCond %\{REQUEST_URI\} \\\.\(([^)]+)\)', r'^\\\.\(([^)]+)\)\(\\\.'),
+    ):
+        a, b = mangd(rewrite, monster_rw), mangd(alias, re.compile(monster_al, re.M))
+        if not a or not b:
+            fel.append('DUBBLETT  %s hittades inte i båda lagren' % vad)
+        elif a != b:
+            fel.append('DUBBLETT  %s skiljer mellan lagren: bara mod_rewrite %s, bara mod_alias %s'
+                       % (vad, sorted(a - b) or '-', sorted(b - a) or '-'))
+    # Utvecklingsfiler och -mappar: mod_rewrite har två regler, mod_alias en.
+    a = mangd(rewrite, r'RewriteRule \(\^\|/\)\(([^)]+)\)')
+    b = mangd(alias, re.compile(r'^\(\^\|/\)\(([^)]+)\)\(/\|\$\)', re.M))
+    if a != b:
+        fel.append('DUBBLETT  utvecklingsfilerna skiljer mellan lagren: bara mod_rewrite %s, bara mod_alias %s'
+                   % (sorted(a - b) or '-', sorted(b - a) or '-'))
+    return fel
+
+
+def tema_lika(lok):
+    """Varje färg står en gång, i paletten. Varje tema sätter samma variabler."""
+    fel = []
+    css = las('css/style.css')
+    gräns = css.find('/* --- Teman ---')
+    if gräns < 0:
+        return ['DUBBLETT  css/style.css saknar avsnittet "Teman"']
+    for traff in re.finditer(r'#[0-9a-fA-F]{3,8}\b|rgba?\(', css[gräns:]):
+        fel.append('DUBBLETT  css/style.css:%d färg utanför paletten: %s'
+                   % (radnummer(css, gräns + traff.start()), traff.group()))
+    vantade = set(TEMAVARIABLER)
+    for traff in re.finditer(r'([^{};]*)\{([^{}]*--bg:[^{}]*)\}', css[gräns:]):
+        satta = set(re.findall(r'--([\w-]+)\s*:', traff.group(2)))
+        if satta != vantade:
+            fel.append('DUBBLETT  css/style.css:%d temat %s saknar %s, har extra %s'
+                       % (radnummer(css, gräns + traff.start()), ' '.join(traff.group(1).split()),
+                          sorted(vantade - satta) or '-', sorted(satta - vantade) or '-'))
+    return fel
+
+
+def situationer_lika(lok):
+    """Panelernas text står både i js/situationer.js och i index.html (så att
+    sidan går att läsa utan skript), och valet en tredje gång i ärendelistan."""
+    fel = []
+    js, html = las('js/situationer.js'), las('index.html')
+    poster = re.findall(r'id: "(val-\d+)",\s*val: "([^"]*)",\s*handlar_om: "([^"]*)",\s*'
+                        r'faktum: \{\s*text: "([^"]*)",\s*källa: "([^"]*)"', js)
+    if not poster:
+        return ['DUBBLETT  inga poster hittades i js/situationer.js']
+    for id_, val, handlar_om, text, kalla in poster:
+        start = html.find('id="%s"' % id_)
+        if start < 0:
+            fel.append('DUBBLETT  %s finns i situationer.js men inte i index.html' % id_)
             continue
-        yield namn
+        panel = html[start:html.find('</details>', start)]
+        platt = re.sub(r'\s+', ' ', panel)
+        for vad, vantat, monster in (
+                ('val', val, r'class="panel-val">([^<]*)<'),
+                ('faktum', text, r'<p data-faktum>([^<]*)</p>'),
+                ('källa', kalla, r'<p class="kalla">Källa: ([^<]*)</p>')):
+            m = re.search(monster, panel)
+            if not m or m.group(1) != vantat:
+                fel.append('DUBBLETT  %s: %s skiljer mellan situationer.js och index.html' % (id_, vad))
+        if handlar_om not in platt:
+            fel.append('DUBBLETT  %s: handlar_om skiljer mellan situationer.js och index.html' % id_)
+        m = re.search(r'<option value="%s">([^<]*)</option>' % id_, html)
+        if not m or m.group(1) != val:
+            fel.append('DUBBLETT  %s: ärendelistan i kontaktdelen har annan text än panelen' % id_)
+    return fel
+
+
+def gemensamma_delar(lok):
+    """Sidhuvud och sidfot står på varje sida. Utöver relativa sökvägar,
+    aktuell sida och startsidans egna ankarlänkar ska de vara identiska."""
+    fel = []
+
+    def normalisera(text, namn):
+        text = re.sub(r'\s+', ' ', text)
+        prefix = '../' * namn.count('/')
+        for attr in ('href', 'src', 'srcset'):
+            if prefix:
+                text = text.replace('%s="%s' % (attr, prefix), '%s="' % attr)
+            text = text.replace('%s="/' % attr, '%s="' % attr)          # 404.html är rotabsolut
+            text = text.replace('%s="#' % attr, '%s="index.html#' % attr)  # startsidans ankare
+        text = re.sub(r'<span data-year>\d*</span>', '<span data-year></span>', text)
+        return text.replace(' aria-current="page"', '')
+
+    for del_, monster in (('sidhuvud', r'<header class="site-header.*?</header>'),
+                          ('sidfot', r'<footer.*?</footer>')):
+        varianter = {}
+        for namn in lok.sidor:
+            m = re.search(monster, las(namn), re.S)
+            varianter.setdefault(normalisera(m.group(0), namn) if m else None, []).append(namn)
+        if len(varianter) > 1:
+            vanligast = max(varianter.values(), key=len)
+            for sidor in varianter.values():
+                if sidor is not vanligast:
+                    fel.append('DUBBLETT  %s på %s skiljer sig från %d andra sidor'
+                               % (del_, ', '.join(sidor), len(vanligast)))
+    return fel
+
+
+def metadata(lok):
+    """Delnings- och sökmetadata finns på varje indexerbar sida och canonical
+    pekar på sidans egen adress."""
+    fel = []
+    for namn in lok.indexerbara():
+        text = las(namn)
+        for vad, monster in METADATA:
+            if not re.search(monster, text):
+                fel.append('METADATA  %s saknar %s' % (namn, vad))
+        m = re.search(r'<link rel="canonical" href="([^"]*)">', text)
+        vantad = 'https://portalcs.se/' + ('' if namn == 'index.html' else namn)
+        if m and m.group(1) != vantad:
+            fel.append('METADATA  %s har canonical %s' % (namn, m.group(1)))
+    return fel
+
+
+# Ordningen är den som utdata skrivs i.
+LOKALA_KONTROLLER = (
+    csp_och_referrer, farlig_kod, dolda_tecken, sitemap, security_txt,
+    sparrade_andelser, kataloglasning,
+    lager_lika, tema_lika, situationer_lika, gemensamma_delar, metadata,
+)
+
+
+def kontrollera_lokalt(filer):
+    lok = Lokalt(filer)
+    return [rad for kontroll in LOKALA_KONTROLLER for rad in kontroll(lok)]
 
 
 def main():
     p = argparse.ArgumentParser(description='Jämför det publicerade med git.')
     val = p.add_mutually_exclusive_group(required=True)
     val.add_argument('--lokalt', action='store_true', help='granska förrådets filer före uppladdning')
+    val.add_argument('--lista', action='store_true', help='skriv ut de filer som ska laddas upp, en per rad')
     val.add_argument('--katalog', help='nedladdad kopia av public_html')
     val.add_argument('--url', help='webbplatsens adress, t.ex. https://portalcs.se')
     a = p.parse_args()
+
+    if a.lista:
+        for namn in publika_filer():
+            print(namn)
+        return 0
 
     if git('status', '--porcelain').strip():
         print('Varning: arbetskopian har oincheckade ändringar. Jämförelsen görs '

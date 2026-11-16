@@ -110,8 +110,9 @@ inga paket. Lägg till `--external` för att även kontrollera externa länkar.
 Ladda sedan upp ändrade filer till `public_html/` via Loopias
 filhanterare eller SFTP. Följande ska **inte**
 laddas upp: `README.md`, `SECURITY.md`, `.gitignore`, `.gitattributes` och
-mapparna `test/`, `docs/` och `verktyg/` (`.htaccess` blockerar dem som
-skyddsnät om de ändå råkar följa med).
+mapparna `test/`, `docs/`, `verktyg/` och `.githooks/` (`.htaccess` blockerar
+dem som skyddsnät om de ändå råkar följa med). Exakt vilka filer som ska upp
+skriver verktyget ut: `python3 verktyg/kontrollera_publicering.py --lista`.
 
 Publiceringskontrollen har tre lägen:
 
@@ -125,7 +126,17 @@ python3 verktyg/kontrollera_publicering.py --katalog SÖKVÄG-TILL-NEDLADDAD-KOP
 CSP och referrer är identiska på alla sidor och i `.htaccess`, att ingen
 inbäddad kod, tredjepartsresurs eller DOM-skrivning har smugit in, att
 källkoden saknar dolda tecken, att sitemap stämmer och att `security.txt` inte
-håller på att löpa ut. Med `git config core.hooksPath .githooks` körs det
+håller på att löpa ut.
+
+Det kontrollerar också det som står på flera ställen och måste hållas lika:
+
+| Står på flera ställen | Kontroll |
+|---|---|
+| Spärrlistorna i `.htaccess`, i mod_rewrite och som reserv i mod_alias | Listorna är identiska |
+| Färgerna i `css/style.css` | Varje färg står bara i paletten; varje tema sätter samma variabler |
+| Panelernas text i `js/situationer.js` och `index.html`, valet även i ärendelistan | Val, faktum, källa och beskrivning stämmer |
+| Sidhuvud och sidfot på alla 14 sidor | Identiska, bortsett från sökvägar och startsidans ankarlänkar |
+| Delningsmetadata | Varje indexerbar sida har `og:title`, `og:description`, `og:type`, `og:image`, beskrivning och rätt canonical | Med `git config core.hooksPath .githooks` körs det
 automatiskt före varje incheckning.
 
 `--url` körs efter uppladdning. Det hämtar varje publik fil över HTTPS,
@@ -161,22 +172,28 @@ vägrar. Lägg aldrig `style="..."`-attribut eller inbäddade skript i markup
 
 ## Mobil och mörkt läge
 
-Sajten har en enda kodbas som anpassar sig efter enheten. Brytpunkten för
-mobilmenyn är 720 px och står på två ställen som måste stämma överens:
-`@media (max-width: 720px)` i `css/style.css` och `(min-width: 721px)` i
-`js/main.js`.
+Sajten har en enda kodbas som anpassar sig efter enheten. Brytpunkterna står
+bara i `css/style.css`; skripten läser ingen skärmbredd. Mobilmenyn byter vid
+720 px och de flesta rutnät vid 900 px.
 
 Mörkt läge följer enhetens inställning (`prefers-color-scheme`). Det finns
 ingen knapp, eftersom ett sparat val skulle kräva lagring i webbläsaren, och
-integritetspolicyn säger att ingenting lagras. Färgerna för mörkt läge ligger
-direkt efter de ljusa överst i `css/style.css`. Logotypen finns i två
+integritetspolicyn säger att ingenting lagras. Logotypen finns i två
 varianter, `bilder/logo.svg` och `bilder/logo-dark.svg`, som väljs med
 `<picture>` i HTML. Ändras den ena ska den andra följa med.
 
 ## Varumärke
 
-Färgerna ligger som variabler överst i `css/style.css` (marinblå `--navy` som
-primär, babyblå `--babyblue` som accent). 
+Alla färger står en gång, i paletten överst i `css/style.css`: `--ljus-*` för
+ljust papper, `--mork-*` för den marinblå pärmen och `--mork-papper-*` för
+portalens insida i mörkt läge. Kontrastvärdena står vid varje färg.
+
+Under paletten väljer fem temablock bland färgerna: `:root` och `.pa-papper`
+(ljust papper), `.pa-marin` (marinblå pärm) och samma två i mörkt läge. Varje
+tema sätter samma tretton variabler (`--bg`, `--ink`, `--btn` …), som resten
+av stilmallen använder. Lägg aldrig en färg direkt i en regel; lägg den i
+paletten och peka på den. `--lokalt` larmar om en färg utanför paletten eller
+ett tema som saknar en variabel.
 
 Samtliga bilder ligger i `bilder/`.
 Logotypvarianterna finns i `bilder/`

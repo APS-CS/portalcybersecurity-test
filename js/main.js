@@ -1,10 +1,21 @@
 /* =================================================================
    PORTAL CYBERSECURITY — INTERAKTION
-   Sidhuvud, sidfot och artikellistor står direkt i HTML. Skriptet
-   lägger bara till det som går att röra vid: situationsväljaren,
-   prioriteringsskissen, mejlförberedaren och artikelfiltret. Allt
-   byggs med createElement och textContent. Ingen HTML skrivs till
-   DOM, ingenting skickas och ingenting sparas i webbläsaren.
+   Sidhuvud, sidfot och artikellistor står direkt i HTML och fungerar
+   utan skript. Det här skriptet lägger till det som går att röra vid.
+   Delarna i ordning:
+     Ramskydd                 sidan visas aldrig inramad
+     Situationer              förifyllda mejl, öppna panel från #val-n
+     NIS2-guiden              tre frågor, svar ur js/nis2-regler.js
+     Prioriteringsskissen     sortera åtgärderna efter effekt eller kostnad
+     Mejlförberedaren         fälten fyller i en mailto-länk
+     Artikelfilter            visa en kategori i artikelöversikten
+     Aktuell sektion          menyn markerar var på sidan man är
+     Rubrik vid sidbyte       artikelrubriken glider till nästa sida
+     Rullberättelsen          ritytan under Arbetssätt
+     Årtal                    i sidfoten
+   Ingen HTML skrivs till DOM (CSP:n har trusted-types 'none'),
+   ingenting skickas och ingenting sparas i webbläsaren. Varje del körs
+   i modul(), så att ett fel i en del inte stoppar de andra.
    ================================================================= */
 
 /* Sidan ska aldrig visas i en ram. Den döljs alltid; utbrytningen är
@@ -18,6 +29,14 @@ if (window.top !== window.self) {
   'use strict';
 
   var mindreRorelse = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* En mailto-länk till samma adress från alla delar. Ämne och text
+     kodas, så att inget i dem kan lägga till fält som cc eller bcc. */
+  var ADRESS = 'mailto:info@portalcs.se';
+  function mejllank(amne, rader) {
+    return ADRESS + '?subject=' + encodeURIComponent(amne)
+      + '&body=' + encodeURIComponent(rader.join('\r\n'));
+  }
 
   /* Kör en ändring av ordningen. Där webbläsaren kan glider raderna
      till sin nya plats, annars byts de direkt. */
@@ -62,9 +81,7 @@ if (window.top !== window.self) {
       var val = valText(a.dataset.boka);
       if (!val) { return; }
       var rader = ['Hej!', '', 'Vi vill boka ett samtal.', '', 'Vår situation: ' + val, ''];
-      a.setAttribute('href', 'mailto:info@portalcs.se'
-        + '?subject=' + encodeURIComponent('Boka ett samtal: ' + val)
-        + '&body=' + encodeURIComponent(rader.join('\r\n')));
+      a.setAttribute('href', mejllank('Boka ett samtal: ' + val, rader));
     });
 
     paneler.forEach(function (d) {
@@ -199,7 +216,6 @@ if (window.top !== window.self) {
   modul(function () {
     var lank = document.getElementById('k-skicka');
     if (!lank) { return; }
-    var ADRESS = 'mailto:info@portalcs.se';
     var falt = {
       namn: document.getElementById('k-namn'),
       org: document.getElementById('k-org'),
@@ -249,9 +265,7 @@ if (window.top !== window.self) {
       if (arende) { rader.push('Ärende: ' + arende); }
       if (tel)    { rader.push('Telefon: ' + tel); }
       var amne = 'Boka ett samtal' + (org ? ' – ' + org : '');
-      lank.setAttribute('href', ADRESS
-        + '?subject=' + encodeURIComponent(amne)
-        + '&body=' + encodeURIComponent(rader.join('\r\n')));
+      lank.setAttribute('href', mejllank(amne, rader));
     }
 
     [falt.namn, falt.org, falt.tel].forEach(function (f) { f.addEventListener('input', uppdatera); });
@@ -317,16 +331,17 @@ if (window.top !== window.self) {
   });
 
   /* ---------- Rullberättelsen under Arbetssätt (startsidan) ----------
-     Se kommentaren i början av blocket nedan. */
+     En rityta med 60 punkter som följer rullningen genom tre steg:
+       0 -> 1  Tydlighet: utspridda punkter ställer upp sig i rader
+       1 -> 2  Det viktigaste först: raderna sorteras, viktigast överst
+       2 -> 3  Grundat i riktlinjer: raka linjer läggs under punkterna
+     Utan skript, eller om ritytan är spärrad, visas bara texten. */
   modul(function () {
-    'use strict';
-
     var yta = document.getElementById('rull-yta');
     var steg = Array.prototype.slice.call(document.querySelectorAll('.rull-steg [data-steg]'));
     if (!yta || !yta.getContext || !steg.length) { return; }
     var ctx = yta.getContext('2d');
-    if (!ctx) { return; }   // ritytan kan vara spärrad; då visas bara texten
-    var mindreRorelse = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!ctx) { return; }
 
     var ANTAL = 60, KOL = 10, RADER = 6;
 
