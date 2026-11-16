@@ -43,7 +43,9 @@ MITRE ATT&CK som utgångspunkt:
 | Automatiska kontroller (`test/site_test.py`) | Verifierar före uppladdning att CSP är identisk på alla sidor och i `.htaccess`, att ingen inbäddad kod eller tredjepartsresurs smugit in, att länkar, sitemap och artikelregister stämmer och att `security.txt` inte håller på att löpa ut |
 | Systemtypsnitt — inga typsnittsfiler | Besökaren laddar ingenting; CSP:n sätter `font-src 'none'` |
 | `Referrer-Policy: no-referrer` + clickjacking-spärr | Externa webbplatser får ingen hänvisningsadress; sajten kan inte ramas in |
-| Publiceringskontroll (`verktyg/kontrollera_publicering.py`) | Jämför servern med git, fil för fil med SHA-256, och visar filer som finns på servern men inte i förrådet |
+| Publiceringskontroll (`verktyg/kontrollera_publicering.py`) | Granskar filerna före uppladdning, jämför sedan servern med git fil för fil med SHA-256 och prövar att spärrarna i `.htaccess` verkligen fungerar på servern |
+| Låst CSP för allt som inte är en sida | En bild, textfil eller ett skript som öppnas direkt får `default-src 'none'` och `sandbox`. En utbytt SVG kan då inte köra kod i sajtens namn |
+| Inga frågesträngar | Sajten läser dem aldrig. De tas bort med en omdirigering, så att spårningsparametrar inte blir kvar i adressfält och historik |
 | `.htaccess` | HTTP-säkerhetsheaders (HSTS, `frame-ancestors`, `nosniff` m.m.), endast GET och HEAD, blockering av interna filer, säkerhetskopior och nyckelmaterial samt avstängd kataloglistning — aktiv i produktion på Loopia (Apache 2.4) |
 | `.well-known/security.txt` + `SECURITY.md` | Tydlig kanal för att rapportera sårbarheter (RFC 9116) |
 
@@ -106,17 +108,29 @@ laddas upp: `README.md`, `SECURITY.md`, `.gitignore`, `.gitattributes` och
 mapparna `test/`, `docs/` och `verktyg/` (`.htaccess` blockerar dem som
 skyddsnät om de ändå råkar följa med).
 
-Kontrollera efter uppladdningen att servern innehåller det som ligger i git:
+Publiceringskontrollen har tre lägen:
 
 ```
-python3 verktyg/kontrollera_publicering.py --katalog SÖKVÄG-TILL-NEDLADDAD-KOPIA
+python3 verktyg/kontrollera_publicering.py --lokalt
 python3 verktyg/kontrollera_publicering.py --url https://portalcs.se
+python3 verktyg/kontrollera_publicering.py --katalog SÖKVÄG-TILL-NEDLADDAD-KOPIA
 ```
 
-Det första kommandot jämför en kopia av `public_html` som hämtats via SFTP och
-är det som upptäcker en fil som inte ska finnas där. Det andra hämtar varje
-publik fil över HTTPS och kontrollerar även att säkerhetsheadrarna stämmer med
-`.htaccess`. Gör den första kontrollen även mellan uppdateringarna, till
+`--lokalt` körs före uppladdning och gör inga nätverksanrop. Det granskar att
+CSP och referrer är identiska på alla sidor och i `.htaccess`, att ingen
+inbäddad kod, tredjepartsresurs eller DOM-skrivning har smugit in, att
+källkoden saknar dolda tecken, att sitemap stämmer och att `security.txt` inte
+håller på att löpa ut. Med `git config core.hooksPath .githooks` körs det
+automatiskt före varje incheckning.
+
+`--url` körs efter uppladdning. Det hämtar varje publik fil över HTTPS,
+jämför med git och kontrollerar att säkerhetsheadrarna stämmer med
+`.htaccess`. Sedan prövar det spärrarna på den riktiga servern: att dolda
+filer ger 404, att POST ger 405, att frågesträngar tas bort och att http leder
+till https. Det är ett femtontal ofarliga anrop mot den egna webbplatsen.
+
+`--katalog` jämför en kopia av `public_html` som hämtats via SFTP och är det
+som upptäcker en fil som inte ska finnas där. Gör den första kontrollen även mellan uppdateringarna, till
 exempel en gång i månaden.
 
 ## Lägga till en artikel

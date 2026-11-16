@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stoppar en incheckning som bryter mot sajtens säkerhetsregler.
+# Slås på en gång per arbetskopia:  git config core.hooksPath .githooks
+exec python3 "$(git rev-parse --show-toplevel)/verktyg/kontrollera_publicering.py" --lokalt
