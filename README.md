@@ -85,9 +85,12 @@ Sajten driftas på **Loopia** (UNIX-plattformen, Apache 2.4) under
 **portalcs.se**. Det här repot är enbart versionshantering — GitHub
 publicerar ingenting.
 
-Testerna ligger i `test/` och dokumentationen i `docs/`. Båda mapparna är egna
-lokala git-förråd utan fjärrförråd. De ingår inte i det här kodförrådet
-(`.gitignore`) och pushas därför aldrig till GitHub.
+Testerna ligger i `test/`, ett eget lokalt git-förråd utan fjärrförråd. Mappen
+ingår inte i det här kodförrådet (`.gitignore`) och pushas aldrig till GitHub.
+
+`docs/` ingår i förrådet. Där ligger säkerhetsrapporten
+(`docs/sakerhetsrapport.md`) och PoC-skripten som rapportens utfall kommer
+från (`docs/poc/`). Mappen laddas aldrig upp till webbservern.
 
 Vid uppdatering: kör först testerna (kräver bara Python 3, inga paket):
 

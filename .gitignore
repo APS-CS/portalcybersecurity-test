@@ -2,8 +2,8 @@
 .DS_Store
 Thumbs.db
 *.zip
-# Dokumentation och tester förs i egna lokala förråd utan fjärrförråd och pushas aldrig.
-docs/
+# Testerna förs i ett eget lokalt förråd utan fjärrförråd och pushas aldrig.
+# docs/ ingår i förrådet: säkerhetsrapporten och dess PoC-skript.
 test/
 __pycache__/
 *.pyc
