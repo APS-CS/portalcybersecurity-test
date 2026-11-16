@@ -14,6 +14,8 @@ Där rapporten redan beskriver något hänvisas dit i stället för att det uppr
 | CSP och referrer i alla sidor | F07, F10, K01 | `.htaccess` + meta i varje sida | `verktyg/kontrollera_publicering.py --lokalt` | Före varje uppladdning (tar en sekund) |
 | Ramskydd, fältrensning, felisolering | K02–K08, K13 | `js/main.js` | `klient.mjs`, `enhet.mjs`, `fuzz_ren.mjs` | `main.js` ändras |
 | NIS2-guidens svar | K14 (kontroll) | `js/nis2-regler.js`, `js/main.js` | `klient2.mjs` | Reglerna eller guiden ändras |
+| Utseende efter ändring av CSS eller markup | K15, K16, K17 | `css/style.css`, alla HTML-filer | `stilavtryck.mjs`: grundavtryck före, jämförelse efter. Kör också med en negativ kontroll (en färg ändrad en enhet) så att "0 skillnader" betyder något. | Före varje omstrukturering |
+| Det som står på flera ställen | R07–R10 | Spärrlistorna, paletten, panelernas text, sidhuvud och sidfot, metadata | `--lokalt` (fem kontroller) | Automatiskt vid varje körning |
 | Regeldata och lagtext | K07, K09 | `js/nis2-regler.js`, `js/situationer.js` | `klient.mjs` | Datafilerna ändras |
 | Påståenden i text | R03, R04 | `integritetspolicy.html`, `README.md` | `innehall.sh` och läsning | Texterna ändras eller en funktion läggs till |
 | Kommentarer, externa länkar | K11, K12 | Alla sidor | `innehall.sh`, `--lokalt` | Ny sida eller artikel |
@@ -38,7 +40,7 @@ git config core.hooksPath .githooks
 |---|---|
 | `docs/poc/forbered.sh RIGG [FÖRE] [EFTER]` | Bygger före/efter-rötter med planterade provfiler utanför förrådet |
 | `docs/poc/rigg.sh start\|stop RIGG` | Åtta Apache-instanser på 127.0.0.1, med och utan mod_rewrite |
-| `sudo docs/poc/tls.sh start\|stop RIGG` | Apache med TLS för portalcs.se på 127.0.0.1:443, DocumentRoot = förrådet |
+| `sudo docs/poc/tls.sh start\|stop RIGG [DOKUMENTROT]` | Apache med TLS för portalcs.se på 127.0.0.1:443. Dokumentroten är förrådet, eller en utexporterad äldre version (`git archive REF \| tar -x -C KATALOG`) när något ska jämföras mot den. |
 | `docs/poc/server.sh` | Serverproven F01–F16 |
 | `docs/poc/klient.mjs` | Webbläsarproven, före och efter |
 | `docs/poc/enhet.mjs` | `ren()` och uppslagsobjekt utan webbläsare |
@@ -51,6 +53,7 @@ git config core.hooksPath .githooks
 | `docs/poc/mutation.py RIGG` | Tar bort varje direktiv i `.htaccess` och ser om proven märker det |
 | `docs/poc/klient2.mjs` | Webbläsarprov för andra omgången, bland annat guidens alla kombinationer |
 | `docs/poc/stilavtryck.mjs spara\|jämför FIL` | Beräknad stil för varje element på alla sidor, ljust och mörkt, två bredder. Ta ett avtryck före en omstrukturering av CSS eller markup och jämför efteråt: 0 skillnader betyder att inget som ritas har ändrats. |
+| `docs/poc/kvalitet.py [FÖRE] [EFTER]` | Räknar block, färgvärden, attribut, deklarationer och påståenden ur två incheckningar (standard `5b90882` och `HEAD`). Ändrar ingenting och ansluter inte till något. |
 
 Ordningen för en fullständig körning står i rapportens [Bilaga A](sakerhetsrapport.md#bilaga-a-reproducera).
 
@@ -72,7 +75,7 @@ Nya prov läggs i `docs/poc/`. Node-skript körs alltid med `natvakt.mjs`; Pytho
 | 10 | Webbläsarprov över http | `upgrade-insecure-requests` skriver om underresurser till https och de laddas inte | `tls.sh` | – |
 | 11 | Filtrera bort alla konsolvarningar | Döljer verkliga fel | Filtrera bara Permissions-Policy-varningarna för de sju kända namnen | F11 |
 | 12 | Tolka visad PHP-källkod som läckage i produktion | Provmiljön har inte PHP; i produktion körs filen | Bedöm som kodkörning | 2.3 |
-| 13 | Återanvända fynd-ID | Nummer i tidigare utkast och borttagna ID:n förväxlas | Nästa lediga: **F24, K15, R07, Ö4**. K10 och R01 är uttagna (ingår i F15 och F10). | 1 |
+| 13 | Återanvända fynd-ID | Nummer i tidigare utkast och borttagna ID:n förväxlas | Nästa lediga: **F24, K18, R12, Ö4**. K10 och R01 är uttagna (ingår i F15 och F10). | 1 |
 | 14 | Dra slutsatsen "åtgärdat" av utvalda exempel | F04, F06 och K03 rapporterades som åtgärdade och hade ändå luckor. Proven begärde bara det åtgärden var skriven för. | Fuzzning och egenskapsprov efter varje ändring av spärrar eller `ren()` | 7 |
 | 15 | Prova två skyddslager i samma instans | mod_rewrite och mod_alias gör samma sak och döljer varandras luckor | Instanserna 889x (bara mod_alias) och 899x (bara mod_rewrite) | 7 |
 | 16 | Lägga till en skyddsrad utan att visa att den gör något | Tre `ErrorDocument`-rader från första omgången kunde aldrig ge effekt (F23) | `mutation.py`: en ny rad ska märkas av proven eller få ett skäl i listan `KANDA` | 7 |
@@ -82,6 +85,10 @@ Nya prov läggs i `docs/poc/`. Node-skript körs alltid med `natvakt.mjs`; Pytho
 | 20 | Jämföra `getComputedStyle` som sträng utan att sortera | Chromium räknar upp CSS-variablerna i varierande ordning; två körningar av samma sida gav 5 885 skillnader | Sortera egenskaperna, som i `stilavtryck.mjs` | – |
 | 21 | Prova `--lokalt` i en klon av senaste incheckningen | Klonen har den gamla versionen av både filerna och verktyget, så en omstrukturering av verktyget provas inte alls | Kopiera arbetskopian över klonen, som i `verktyg.sh` | – |
 | 22 | Ändra en text som står på flera ställen på bara ett av dem | Panelernas text, spärrlistorna, färgerna och sidhuvud och sidfot finns i flera kopior | Ändra alla; `--lokalt` larmar om de skiljer (README, avsnittet om publiceringskontrollen) | – |
+| 23 | Provskript som plockar ut en funktion ur en fil med ett reguljärt uttryck | Beroenden som definieras utanför funktionen följer inte med. `enhet.mjs` kastade `ReferenceError` i läget efter åtgärd sedan K13, och ingen märkte det förrän provet kördes om | Ta med det funktionen behöver, som `fuzz_ren.mjs` och `enhet.mjs` nu gör, och kontrollera att provet kan ge både rätt och fel utfall | 6 |
+| 24 | `sudo` på ett skript som skapar kataloger | Katalogen ägs av root och andra skript kan inte skriva i den | `tls.sh` ändrar ägare till den som körde `sudo` | 6 |
+| 25 | Räkna en negativ kontroll som överflödig | Ett prov som aldrig kan slå larm ger "0 skillnader" oavsett kod | Planta ett känt fel först, som `verktyg.sh` och stilavtrycket gör | 8 |
+| 26 | Ta grundavtrycket av en fil i den tillfälliga mappen | Mappen försvann två gånger under samma dag, och med den grunden | Ta grundavtrycket direkt ur git med `git archive` och `tls.sh` med dokumentrot | 8 |
 
 ---
 
@@ -97,6 +104,7 @@ Nya prov läggs i `docs/poc/`. Node-skript körs alltid med `natvakt.mjs`; Pytho
 | `docs/sakerhetsrapport-2026-11-16.md` | `docs/` | Tidigare utkast med annan fyndnumrering (bl.a. F17 och Ö09, som inte gäller) |
 | `docs/poc/ren.mjs` | `docs/poc/` | Föregångare till `enhet.mjs` |
 | `verktyg/__pycache__/` | Förrådet | Skapas av Python; ignoreras av git |
+| Riggkatalog med självsignerat certifikat, grundavtryck på 113 MB och utdata från körningarna (`rigg/`, `bas/`, `rapport/`) | Tillfällig arbetsmapp | Återskapas av `forbered.sh`, `tls.sh` och `stilavtryck.mjs spara`; utdata i rapporten är kopierad ur körningarna |
 
 Kvar med avsikt:
 
@@ -127,7 +135,7 @@ Kvar med avsikt:
 |---|---|---|---|---|---|
 | 2026-11-16 | `814de48` → `b851352` | `.htaccess`, all HTML, CSS och JavaScript, innehållspåståenden, förråd | `docs/poc/`; lokal Apache 2.4.58, headless Chromium, Node 24, Python 3 | F01–F16, K01–K12, R02–R05, Ö1–Ö3 | Oavsiktliga GET-anrop mot produktion (rapport avsnitt 6) |
 | 2026-11-16 | `214a46e` → arbetskopian efter andra omgången | `.htaccess`, `ren()` i `main.js`, publiceringskontrollen | Som ovan, plus `fuzz_sokvag.py`, `fuzz_ren.mjs`, `mutation.py`, `klient2.mjs`; rigg med tre lager | F17–F23, K13, R06 | Inga. 0 nätvaktsträffar. |
-| 2026-11-16 | `5b90882` → arbetskopian efter kodstädningen | Struktur och dubbletter i `main.js`, `style.css`, publiceringskontrollen, metadata, README | `stilavtryck.mjs` (0 skillnader i 9 644 element), alla tidigare prov | Inga säkerhetsfynd; sex artiklar saknade delningsmetadata | Inga. 0 nätvaktsträffar. |
+| 2026-11-16 | `5b90882` → `c2327bd` | Struktur, dubbletter och död kod i `main.js`, `style.css`, publiceringskontrollen, metadata och README | `kvalitet.py`, `stilavtryck.mjs` (0 skillnader i 9 644 element; negativ kontroll 1 300), `verktyg.sh` med både gamla och nya verktygsversionen, hela provsviten igen | K15–K17, R07–R11 | Inga anrop mot produktion. Fyra fel i proven (rapport avsnitt 6). |
 | | | | | | |
 | | | | | | |
 

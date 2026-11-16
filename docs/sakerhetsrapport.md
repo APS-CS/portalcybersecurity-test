@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Objekt | Statisk webbplats portalcs.se: HTML, CSS, JavaScript och `.htaccess` (Apache 2.4) |
-| Granskad version | `b851352` (avsnitt 1–6), därefter arbetskopian efter andra omgången (avsnitt 7) |
-| Jämförelsepunkter | `814de48` före härdning · `29c7be1` startsidan före sammanslagning · `b48f397` före kodhärdning |
+| Granskad version | `b851352` (avsnitt 1–6) · `5b90882` (avsnitt 7) · `c2327bd` (avsnitt 8) |
+| Jämförelsepunkter | `814de48` före härdning · `29c7be1` startsidan före sammanslagning · `b48f397` före kodhärdning · `5b90882` före kodstädningen |
 | Datum | 2026-11-16 |
 | Metod | Kodgranskning mot OWASP ASVS 4.0.3, OWASP Top 10 2021, OWASP Secure Headers Project, CWE, MITRE ATT&CK och MITRE D3FEND. Varje fynd verifierat med PoC mot koden före och efter åtgärd. |
 | Provmiljö | Lokal Apache 2.4.58 (Ubuntu), headless Chromium via `playwright-core` (`chromium_headless_shell-1255`), Node 24, Python 3. Produktionsservern ingår inte. |
@@ -16,9 +16,17 @@
 
 Webbplatsen saknar backend, formulärmottagning, kakor och tredjepartsresurser. Angreppsytan består av serverkonfigurationen, klientskripten och det som publiceras i dokumentroten. Inget fynd ger kodkörning eller dataläckage utan en förutsättning som angriparen inte styr. De allvarligaste fynden gällde filer som serverades trots att de inte skulle vara publika (F04, F06, F13), och ett ramskydd i JavaScript som inte fungerade (K02).
 
-En andra omgång med fuzzning och mutationsprov hittade nio fynd till, varav flera var luckor i åtgärder som redan rapporterats som klara. De står i [avsnitt 7](#7-tillägg-andra-omgången) och ingår inte i räkningen nedan.
+Granskningen gjordes i tre omgångar:
 
-31 fynd: 0 hög, 3 medel, 18 låg, 10 info. 30 är åtgärdade (F01 delvis), och åtgärden är verifierad med PoC eller headerkontroll. F03 är öppet, liksom tre punkter utanför koden (Ö1–Ö3). Dessa kräver åtgärd hos värden eller med den hemliga PGP-nyckeln.
+| Omgång | Metod | Fynd | Avsnitt |
+|---|---|---|---|
+| 1 | Kodgranskning mot ramverk, PoC före och efter | 31 | 3 |
+| 2 | Sökvägsfuzzning, egenskapsprov och mutationsprov | 9 | [7](#7-tillägg-andra-omgången) |
+| 3 | Kodkvalitet: dubbletter, motsägelser och död kod | 8 | [8](#8-tillägg-tredje-omgången-kodkvalitet) |
+
+Andra omgången hittade luckor i åtgärder som första omgången rapporterat som klara (F18, F19, K13). Tredje omgången hittade framför allt sådant som står på flera ställen utan att något jämför det (R09), och en kontroll som byggde på en lista (R10), samma svaghet som i K13.
+
+48 fynd: 0 hög, 4 medel, 25 låg, 19 info. 47 är åtgärdade (F01 delvis), och åtgärden är verifierad med PoC eller headerkontroll. F03 är öppet, liksom tre punkter utanför koden (Ö1–Ö3). Dessa kräver åtgärd hos värden eller med den hemliga PGP-nyckeln.
 
 ### Fyndöversikt
 
@@ -55,9 +63,9 @@ En andra omgång med fuzzning och mutationsprov hittade nio fynd till, varav fle
 | [R03](#r03-integritetspolicyn-beskriver-sajten-felaktigt) | Integritetspolicyn beskriver sajten felaktigt | Låg | Åtgärdat |
 | [R04](#r04-dokumentationen-beskriver-skydd-som-inte-finns) | Dokumentationen beskriver skydd som inte finns | Låg | Åtgärdat |
 | [R05](#r05-inget-sätt-att-verifiera-serverns-innehåll) | Inget sätt att verifiera serverns innehåll | Låg | Åtgärdat |
-| [Ö1–Ö3](#4-öppna-punkter-utanför-koden) | Signering av security.txt, PGP-nyckelns giltighet, HSTS-nivå | – | **Öppet** |
-
 | [F17–F23, K13, R06](#7-tillägg-andra-omgången) | Andra omgången: fuzzning, egenskapsprov och mutationsprov | 1 medel, 4 låg, 4 info | Åtgärdat |
+| [K15–K17, R07–R11](#8-tillägg-tredje-omgången-kodkvalitet) | Tredje omgången: kodkvalitet | 3 låg, 5 info | Åtgärdat |
+| [Ö1–Ö3](#4-öppna-punkter-utanför-koden) | Signering av security.txt, PGP-nyckelns giltighet, HSTS-nivå | – | **Öppet** |
 
 K10 och R01 finns inte som egna fynd: deras webbläsarprov ingår i F15 respektive F10.
 
@@ -101,6 +109,7 @@ Se [avsnitt 6](#6-avvikelser-under-granskningen) för en avvikelse under utveckl
 
 - Provmiljön har inte PHP. En `.php`-fil som når hanteraren visas därför som källkod. På ett webbhotell med PHP hade filen körts.
 - Webbläsarproven körs bara i Chromium.
+- Stilavtrycket (avsnitt 8) jämför beräknad stil, inte pixlar. Innehållet i ritytan (`<canvas>`) på startsidan ingår inte, så en ändring av ritkoden upptäcks inte av det provet.
 - Produktionsserverns modulsättning, `TraceEnable`, `ServerTokens` och eventuell proxy framför Apache är inte provade.
 
 ---
@@ -604,7 +613,14 @@ K03  före   nollbreddstecken U+200B                   ?/&: 2 | KVAR: U+200B
 K03  före   ensamt surrogat                           KASTAR URIError: URI malformed
 K03  före   119 tecken + emoji (kluvet par vid 120)   KASTAR URIError: URI malformed
 K03  före   å, ä, ö och +46 ska vara kvar             ?/&: 2 | "Åsa Öberg"
-K03  efter  (samtliga fall)                           ?/&: 2, inga styrtecken kvar, inga undantag, "Åsa Öberg" bevarat
+K03  efter CR/LF och Bcc i namnet                         ?/&: 2 (2 väntat) | "Anna Bcc: ond@x.se"
+K03  efter &cc= och ?bcc= i organisationen                ?/&: 2 (2 väntat) | "Anna"
+K03  efter riktningsstyrning U+202E i ämnet               ?/&: 2 (2 väntat) | "Anna"
+K03  efter radbrytare U+2028 och NEL U+0085               ?/&: 2 (2 väntat) | "Anna Bcc: ond@x.se"
+K03  efter nollbreddstecken U+200B                        ?/&: 2 (2 väntat) | "Anna"
+K03  efter ensamt surrogat                                ?/&: 2 (2 väntat) | "Anna"
+K03  efter 119 tecken + emoji (kluvet par vid 120)        ?/&: 2 (2 väntat) | "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+K03  efter å, ä, ö och +46 ska vara kvar                  ?/&: 2 (2 väntat) | "\u00c5sa \u00d6berg"
 ```
 
 `?/&: 2` betyder att länken bara har de två avsedda avgränsarna (`?subject=` och `&body=`). Webbläsarprovet i avsnitt 5.2 visar samma sak i den riktiga sidan.
@@ -912,7 +928,7 @@ R04  efter  (båda)                                            0
 SAKNAS    robots.txt
 OVÄNTAD   bilder/x.php
 34 filer kontrollerade, 3 avvikelser.
-== --lokalt: ren klon av HEAD
+== --lokalt: ren kopia av arbetskopian
 34 filer kontrollerade, 0 avvikelser.
 == --lokalt: nio planterade fel
 REFERRER  404.html avviker från .htaccess
@@ -921,7 +937,7 @@ HTML      index.html:476 inbäddat skript
 HTML      index.html:476 extern resurs
 SVG       bilder/logo.svg <script
 CSS       css/style.css url(
-JS        js/main.js:430 innerHTML
+JS        js/main.js:459 innerHTML
 TECKEN    leverantorsinfo.html:58 dolt tecken U+202E
 SITEMAP   finns-inte.html finns inte
 SITEMAP   artiklar.html saknas i sitemap.xml
@@ -929,7 +945,7 @@ SECURITY  security.txt löper ut om 4 dagar
 34 filer kontrollerade, 11 avvikelser.
 ```
 
-Alla nio planterade fel hittas. Ordet `innerHTML` i en kommentar ger inget falsklarm. `--url` är provat mot den lokala Apache-instansen över HTTPS, inte mot produktion.
+Alla nio planterade fel hittas. Ordet `innerHTML` i en kommentar ger inget falsklarm. `--url` är provat mot den lokala Apache-instansen över HTTPS, inte mot produktion. Utdata ovan är omkörd mot `c2327bd`; kontrollerna för dubbletter (R09) och dolda tecken efter kategori (R10) tillkom efter första körningen och beskrivs i avsnitt 8.
 
 ---
 
@@ -1017,6 +1033,17 @@ Följder:
 - Utfallen från de körningarna används inte i rapporten.
 - `klient.mjs` hämtar nu allt från Node-sidan genom en egen funktion som bara ansluter till 127.0.0.1.
 - Alla Node-körningar görs med `docs/poc/natvakt.mjs`, som stoppar anslutningar till annat än 127.0.0.1. Rapportens körning gav 0 träffar.
+
+### Fel i proven under tredje omgången
+
+Inga anrop mot produktion gjordes i tredje omgången. Däremot hade proven själva fyra fel, som hittades och rättades innan resultaten användes:
+
+| Fel | Följd om det inte hade rättats | Rättat |
+|---|---|---|
+| `stilavtryck.mjs` jämförde egenskaperna i den ordning Chromium räknade upp dem. CSS-variabler kommer i varierande ordning. | Två körningar av samma kod gav 5 885 skillnader. Ett "0 skillnader" hade aldrig gått att nå. | Egenskaperna sorteras. Två körningar ger 0. |
+| `verktyg.sh` körde `--lokalt` i en klon av senaste incheckningen, med den incheckade versionen av både filerna och verktyget. | Den omstrukturerade versionen av verktyget provades inte alls; första jämförelsen före och efter var meningslös. | Klonen speglar arbetskopian. |
+| `enhet.mjs` plockade bara ut funktionen `ren()` ur `main.js`. Sedan K13 använder funktionen två uttryck som definieras före den. | Provet kastade `ReferenceError` i läget efter åtgärd. Utfallen för K03 i avsnitt 3 mättes före K13 och gäller fortfarande, men provet gick inte att köra om. | Provet tar med uttrycken. K03-raderna är omkörda och återgivna i avsnitt 3. |
+| `tls.sh` skapade riggkatalogen som root när det kördes med `sudo`. | Övriga skript kunde inte skriva i den. | Katalogen ägs av den som körde `sudo`. |
 
 ---
 
@@ -1315,6 +1342,360 @@ Ingen åtkomstregel överlever. Första körningen gav 33 överlevare. Skillnade
 
 ---
 
+## 8. Tillägg: tredje omgången, kodkvalitet
+
+Koden granskades ur ett utvecklarperspektiv: det som står på flera ställen, det som motsäger varandra, död kod och dokumentation som inte stämmer. Det har säkerhetsvärde. F19 (reservskyddet saknade listan) och K13 (en lista som missade 133 kodpunkter) uppstod båda för att samma sak stod på två ställen eller var uppräknad för hand, och R04 (README beskrev skydd som inte fanns) hör till samma slag.
+
+Tillägget gäller ändringar mellan `5b90882` (före kodstädningen) och `c2327bd`. `.htaccess` är oförändrad sedan `5b90882`, så serverproven i avsnitt 3 och 7 gäller fortfarande.
+
+| Metod | Skript | Vad den gör |
+|---|---|---|
+| Räkning före och efter | `kvalitet.py` | Läser filer ur två incheckningar och räknar block, färgvärden, attribut, deklarationer och påståenden. Ändrar ingenting. |
+| Stilavtryck | `stilavtryck.mjs` | Sparar den beräknade stilen för varje element på alla sidor, i ljust och mörkt läge och i bredderna 390 och 1 280 px, och jämför två versioner. Visar att en omstrukturering inte ändrar något som ritas. CSS-variabler och `<head>` jämförs inte. |
+| Planterade fel | `verktyg.sh` | Tio fel av de nya slagen planteras i en kopia och körs mot både den gamla och den nya versionen av publiceringskontrollen. |
+
+### Resultat i sammandrag
+
+```
+Räkning, före (5b90882) -> efter (c2327bd)                    före         efter
+  Indexerbara sidor utan og:title / og:description (R07)      6 / 6        0 / 0       (av 13 sidor)
+  README-påståenden som inte stämmer med koden (R08)          3            0
+  Kontroller av dubbletter i publiceringskontrollen (R09)     0 av 5       5 av 5
+  Osynliga kodpunkter som kontrollen hittar (R10)             88 av 234    234 av 234
+  Block som sätter --bg med egna färgvärden (K15)             5 av 5       0 av 5
+  Färgvärden skrivna i stilmallen (K15)                       58           27          (alla i paletten)
+  Död kod: [data-t=…]-regler / data-t / lista-alla (K16)      6 / 6 / 1    0 / 0 / 0
+  Mejltexter "Vi vill boka" / "Jag vill boka" (R11)           1 / 1        2 / 0
+
+Tio planterade fel som publiceringskontrollen hittar          0 av 10      10 av 10
+Stilavtryck, 56 vyer, 9 644 element                           0 skillnader
+Negativ kontroll: en färg ändrad en enhet                     1 300 skillnader
+```
+
+| ID | Fynd | Allvar | Status |
+|---|---|---|---|
+| K15 | Färger på flera ställen | Info | Åtgärdat |
+| K16 | Död kod efter att tjänstelistan slutade sorteras | Info | Åtgärdat |
+| K17 | `main.js`: skuggad variabel, upprepad mejlkod och inaktuella kommentarer | Info | Åtgärdat |
+| R07 | Delningsmetadata saknas på sex artiklar | Info | Åtgärdat |
+| R08 | README beskriver koden fel | Låg | Åtgärdat |
+| R09 | Inga kontroller av det som står på flera ställen | Låg | Åtgärdat |
+| R10 | Kontrollen av dolda tecken byggde på en lista | Låg | Åtgärdat |
+| R11 | Två olika formuleringar i mejlen | Info | Åtgärdat |
+
+---
+
+### K15 Färger på flera ställen
+
+| | |
+|---|---|
+| Allvar | Info |
+| Plats | `css/style.css`, fem block som sätter `--bg` |
+| Ramverk | CWE-1041 · NIST SSDF PW.7 |
+
+**Beskrivning.** Samma färger var skrivna ut i flera block. De tretton mörka värdena stod i `.pa-marin` och i `:root` under `prefers-color-scheme: dark`. De ljusa stod i `:root` och, för tio av tretton variabler, i `.pa-papper`. Stilmallen hade 58 färgvärden, och alla fem block hade egna värden i stället för att peka på en gemensam källa. Kontrasttalen stod som kommentar vid värdena i `:root` och `.pa-marin`, men inte i de andra tre blocken.
+
+**Scenario.** En färg justeras för kontrastens skull i ett block men inte i det andra. Samma element får då olika färg beroende på var på sidan det ligger, eller i ljust och mörkt läge, och kontrasttalen i kommentaren stämmer inte längre för båda.
+
+**PoC.** `kvalitet.py`, rad K15.
+
+```
+K15  före  block som sätter --bg / varav med egna färgvärden          5 / 5
+K15  före  färgvärden (hex) skrivna i stilmallen                      58
+K15  före  färgvärden utanför en samlad palett                        ingen palett: alla 58
+K15  efter block som sätter --bg / varav med egna färgvärden          5 / 0
+K15  efter färgvärden (hex) skrivna i stilmallen                      27
+K15  efter färgvärden utanför en samlad palett                        0
+```
+
+`stilavtryck.mjs` visar att omstruktureringen inte ändrade något som ritas (se [Stilavtryck](#stilavtryck-inget-som-ritas-har-ändrats) nedan).
+
+**Åtgärd.** Alla färger står en gång, i en palett överst: `--ljus-*`, `--mork-*` och `--mork-papper-*`. Fem temablock (`:root` och `.pa-papper` i ljust läge, `.pa-marin`, och `:root` och `.pa-papper` i mörkt läge) sätter samma tretton variabler genom att peka på paletten. De fasta färgerna för hoppa-till-innehåll-länken och för textmarkeringen pekar också dit. Kontrollen `tema_lika` larmar om en färg skrivs utanför paletten eller ett tema saknar en variabel.
+
+---
+
+### K16 Död kod efter att tjänstelistan slutade sorteras
+
+| | |
+|---|---|
+| Allvar | Info |
+| Plats | `css/style.css` (sex regler), `index.html` (sex attribut och ett id) |
+| Ramverk | CWE-561 |
+
+**Beskrivning.** Tjänstelistan sorterades tidigare av skriptet efter en vald situation. Den funktionen ersattes av de fyra panelerna, men sex CSS-regler som gav varje tjänst ett `view-transition-name`, sex `data-t`-attribut och id:t `lista-alla` blev kvar. Inget skript läser dem. En kommentar i stilmallen påstod fortfarande att tjänster glider till sin nya plats.
+
+**Scenario.** Ingen säkerhetspåverkan. Den som läser koden tror att tjänsterna är animerade och sorterbara, och söker efter skriptet som gör det.
+
+**PoC.** `kvalitet.py`, rad K16.
+
+```
+K16  före  CSS-regler med [data-t=…]                                  6
+K16  före  data-t i index.html / id="lista-alla"                      6 / 1
+K16  före  skript som läser data-t, lista-alla eller lista-rek        0
+K16  efter CSS-regler med [data-t=…]                                  0
+K16  efter data-t i index.html / id="lista-alla"                      0 / 0
+K16  efter skript som läser data-t, lista-alla eller lista-rek        0
+```
+
+**Åtgärd.** Reglerna, attributen och id:t är borttagna och kommentaren rättad. Stilavtrycket visar 0 skillnader.
+
+---
+
+### K17 `main.js`: skuggad variabel, upprepad mejlkod och inaktuella kommentarer
+
+| | |
+|---|---|
+| Allvar | Info |
+| Plats | `js/main.js` |
+| Ramverk | CWE-1116, CWE-1041 |
+
+**Beskrivning.** Fyra saker:
+
+- `mindreRorelse` deklarerades i den yttre funktionen och igen i rullberättelsens del, och `'use strict'` stod två gånger.
+- Mejladressen och sättet att bygga länken (`?subject=…&body=…`) stod på två ställen.
+- En kommentar hänvisade till "kommentaren i början av blocket nedan", som inte fanns.
+- Filhuvudet nämnde "situationsväljaren", som är borttagen, och räknade bara upp tre av de tio delar som finns.
+
+**Scenario.** Den som ändrar adressen eller sättet att koda mejlet ändrar bara ett av två ställen; mejlet från panelerna och från formuläret skiljer sig då åt. Det är samma mejlsäkerhet som K03 behandlar, så logiken ska finnas på ett ställe.
+
+**PoC.** `kvalitet.py`, rad K17.
+
+```
+K17  före  var mindreRorelse / 'use strict' deklarerade               2 / 2
+K17  före  mailto:info@portalcs.se skrivet i koden                    2
+K17  före  kommentar som hänvisar till text som inte finns            1
+K17  före  huvudkommentaren nämner situationsväljaren / koden finns   True / False
+K17  efter var mindreRorelse / 'use strict' deklarerade               1 / 1
+K17  efter mailto:info@portalcs.se skrivet i koden                    1
+K17  efter kommentar som hänvisar till text som inte finns            0
+K17  efter huvudkommentaren nämner situationsväljaren / koden finns   False / False
+```
+
+**Åtgärd.** En deklaration, en funktion `mejllank(amne, rader)` som bygger länken från en gemensam adress, rullberättelsens beskrivning flyttad in i dess egen kommentar, och ett filhuvud som räknar upp de tio delarna i ordning. Verifierat med `klient.mjs` (K05–K09), `klient2.mjs`, `fuzz_ren.mjs` och stilavtrycket.
+
+---
+
+### R07 Delningsmetadata saknas på sex artiklar
+
+| | |
+|---|---|
+| Allvar | Info |
+| Plats | Sex artiklar i `artiklar/` |
+| Ramverk | Open Graph-protokollet |
+
+**Beskrivning.** Sex av åtta artiklar hade `og:type` och `og:image` men inte `og:title` och `og:description`. En delad länk visar då bild och adress utan rubrik och beskrivning, medan övriga sju sidor visar dem. Det syntes först när metadatan jämfördes sida för sida.
+
+**PoC.** `kvalitet.py`, rad R07, och kontrollen `metadata` i `verktyg.sh`.
+
+```
+R07  före  indexerbara sidor utan og:title                            6 av 13
+R07  före  indexerbara sidor utan og:description                      6 av 13
+R07  efter indexerbara sidor utan og:title                            0 av 13
+R07  efter indexerbara sidor utan og:description                      0 av 13
+```
+
+**Åtgärd.** `og:title` tas från sidans `<h1>` och `og:description` från sidans `<meta name="description">`. I fem av de sex artiklarna är rubriken identisk med `<title>`. I Miljödata-artikeln är rubriken längre än `<title>`; `og:title` följer rubriken och `<title>` är orörd. Kontrollen `metadata` kräver sex taggar per indexerbar sida och att `canonical` pekar på sidans egen adress.
+
+---
+
+### R08 README beskriver koden fel
+
+| | |
+|---|---|
+| Allvar | Låg |
+| Plats | `README.md` |
+| Ramverk | CWE-1059 (som R04) |
+
+**Beskrivning.** Tre påståenden stämde inte med koden:
+
+- Mobilmenyns brytpunkt skulle stå på två ställen, varav `(min-width: 721px)` i `js/main.js`. Skriptet läser ingen skärmbredd.
+- Färgerna skulle heta `--navy` och `--babyblue`. Inga sådana variabler finns.
+- Listan över mappar som inte ska laddas upp saknade `.githooks/`.
+
+R04 handlade om samma slag av fel. Att det återkom visar att inget kontrollerar texten mot koden (se R09).
+
+**PoC.** `kvalitet.py`, rad R08.
+
+```
+R08  före  README: brytpunkt 721 px i js/main.js                      påstås: True, finns i main.js: False
+R08  före  README: variabeln --navy i css/style.css                   påstås: True, finns i css: False
+R08  före  README: .githooks/ i listan över filer som inte laddas upp nämns: False, mappen spåras: True
+R08  efter README: brytpunkt 721 px i js/main.js                      påstås: False, finns i main.js: False
+R08  efter README: variabeln --navy i css/style.css                   påstås: False, finns i css: False
+R08  efter README: .githooks/ i listan över filer som inte laddas upp nämns: True, mappen spåras: True
+```
+
+**Åtgärd.** Avsnitten om brytpunkter, färger och publicering är omskrivna efter koden. Exakt vilka filer som ska laddas upp skriver verktyget ut med `--lista`, så att listan bara finns på ett ställe.
+
+---
+
+### R09 Inga kontroller av det som står på flera ställen
+
+| | |
+|---|---|
+| Allvar | Låg |
+| Plats | `verktyg/kontrollera_publicering.py` |
+| Ramverk | NIST SSDF PW.7 · CWE-1041 |
+
+**Beskrivning.** Fem slag av innehåll finns i flera kopior, och ingenting jämförde dem:
+
+| Står på flera ställen | Kopior |
+|---|---|
+| Spärrlistorna | `.htaccess`: mod_rewrite och, som reserv, mod_alias |
+| Färgerna | Fem temablock i `style.css` (K15) |
+| Panelernas text, med lagtext och källhänvisningar | `js/situationer.js`, `index.html` och ärendelistan i kontaktdelen |
+| Sidhuvud och sidfot | 14 sidor |
+| Delningsmetadata och `canonical` | 13 indexerbara sidor |
+
+F19 är ett utfall av luckan: de två lagren av spärrar gled isär och ingen märkte det.
+
+**Scenario.** Lagtexten i en panel ändras i `situationer.js` men inte i `index.html`, och sidan och bokningsmejlet visar olika text för samma val. Eller en ändelse läggs till i ett lager av spärrarna och fungerar bara så länge den modulen finns.
+
+**PoC.** `verktyg.sh` planterar tio fel, ett av varje slag, i en kopia och kör både den gamla och den nya versionen av kontrollen.
+
+| Planterat fel | Larmas av |
+|---|---|
+| `kdbx` borttagen ur ändelselistan i mod_rewrite | `lager_lika` |
+| `docs` borttagen ur utvecklingsmapparna i mod_rewrite | `lager_lika` |
+| `#123456` skrivet i en vanlig regel | `tema_lika` |
+| `--btn-ink` borttagen ur `.pa-papper` | `tema_lika` |
+| "minst en gång per år" ändrat i `situationer.js` | `situationer_lika` |
+| Valets text ändrad i ärendelistan | `situationer_lika` |
+| Extra länk i en artikels sidfot | `gemensamma_delar` |
+| `og:title` borttagen från en artikel | `metadata` |
+| `canonical` pekar på en annan sida | `metadata` |
+| Taggtecken U+E0041 i en rubrik | `dolda_tecken` (se R10) |
+
+Nya versionen:
+
+```
+== --lokalt: planterade dubbletter och motsägelser
+TECKEN    integritetspolicy.html:62 dolt tecken U+E0041
+DUBBLETT  ändelselistan skiljer mellan lagren: bara mod_rewrite ['kdbx'], bara mod_alias -
+DUBBLETT  utvecklingsfilerna skiljer mellan lagren: bara mod_rewrite -, bara mod_alias ['docs']
+DUBBLETT  css/style.css:947 färg utanför paletten: #123456
+DUBBLETT  css/style.css:89 temat .pa-papper saknar ['btn-ink'], har extra -
+DUBBLETT  val-1: faktum skiljer mellan situationer.js och index.html
+DUBBLETT  val-3: ärendelistan i kontaktdelen har annan text än panelen
+DUBBLETT  sidfot på artiklar/cyberhygien-fem-vanor.html skiljer sig från 13 andra sidor
+METADATA  artiklar/lagspelare-i-ett-stort-lag.html saknar og:title
+METADATA  artiklar/losenordshanterare-kom-igang.html har canonical https://portalcs.se/artiklar/annan.html
+34 filer kontrollerade, 10 avvikelser.
+```
+
+Versionen före städningen (`5b90882`), samma tio fel:
+
+```
+== --lokalt med verktyget från 5b90882 (före kodstädningen): samma planterade fel
+34 filer kontrollerade, 0 avvikelser.
+```
+
+`kvalitet.py`, rad R09:
+
+```
+R09  före  kontroller av dubbletter i publiceringskontrollen          0 av 5: -
+R09  efter kontroller av dubbletter i publiceringskontrollen          5 av 5: lager_lika, tema_lika, situationer_lika, gemensamma_delar, metadata
+```
+
+**Åtgärd.** Kontrollerna `lager_lika`, `tema_lika`, `situationer_lika`, `gemensamma_delar` och `metadata`. Den lokala delen, tidigare en funktion på drygt hundra rader, är nu tolv namngivna kontroller i `LOKALA_KONTROLLER`; en ny kontroll läggs till som en funktion i listan.
+
+---
+
+### R10 Kontrollen av dolda tecken byggde på en lista
+
+| | |
+|---|---|
+| Allvar | Låg |
+| Plats | `verktyg/kontrollera_publicering.py` (`DOLDA_TECKEN`) |
+| Ramverk | CWE-184, CWE-176 (som K13) |
+
+**Beskrivning.** Kontrollen av dolda tecken i källkod ("Trojan Source") räknade upp kodpunktsintervall. Det är samma svaghet som i K13. Av de 234 osynliga kodpunkterna (kategorierna Cc, Cf, Zl och Zp, utom tabb och radslut) hittade den 88. Den missade bland annat taggtecknen U+E0001–E007F, som kan gömma text, formattecknen U+206A–206F, U+0600–0605, U+06DD och U+070F, samt alla 137 468 kodpunkter för privat användning.
+
+**Scenario.** Någon lägger ett osynligt taggtecken eller en dold text i en källfil. Publiceringskontrollen, som ska hindra just det, säger "0 avvikelser".
+
+**PoC.** `kvalitet.py`, rad R10, och en planterad U+E0041 i `verktyg.sh`.
+
+```
+R10  före  osynliga kodpunkter (Cc, Cf, Zl, Zp) som kontrollen hittar 88 av 234, missar t.ex. U+0600 U+0601 U+0602 U+0603 U+0604
+R10  före  kodpunkter för privat användning (Co) som kontrollen hittar 0 av 137468
+R10  efter osynliga kodpunkter (Cc, Cf, Zl, Zp) som kontrollen hittar 234 av 234, missar t.ex. -
+R10  efter kodpunkter för privat användning (Co) som kontrollen hittar 137468 av 137468
+R10  prov  U+E0041 TAG LATIN CAPITAL LETTER A                         före: MISSAS, efter: hittas
+R10  prov  U+206A INHIBIT SYMMETRIC SWAPPING                          före: MISSAS, efter: hittas
+R10  prov  U+0600 ARABIC NUMBER SIGN                                  före: MISSAS, efter: hittas
+R10  prov  U+1D173 MUSICAL SYMBOL BEGIN BEAM                          före: MISSAS, efter: hittas
+```
+
+Nya versionen larmar för det planterade tecknet (raden `TECKEN integritetspolicy.html:62 dolt tecken U+E0041` i R09 ovan), och versionen före städningen gör det inte.
+
+**Åtgärd.** Kontrollen går på Unicode-kategori: `Cc`, `Cf`, `Zl`, `Zp`, `Cs` och `Co`, utom tabb, radmatning och vagnretur. Kodpunkter för privat användning flaggas eftersom de visas som okända tecken och inte har någon användning i sajtens filer.
+
+---
+
+### R11 Två olika formuleringar i mejlen
+
+| | |
+|---|---|
+| Allvar | Info |
+| Plats | `js/main.js` |
+
+**Beskrivning.** Panelernas förifyllda mejl började "Vi vill boka ett samtal", mejlförberedaren "Jag vill boka ett samtal". Båda skickas av besökaren som företrädare för en verksamhet. Enhetsprovet efterliknade den andra formuleringen. Ägaren valde "Vi".
+
+**PoC.** `kvalitet.py`, rad R11.
+
+```
+R11  före  mejltexter: "Vi vill boka" / "Jag vill boka"               1 / 1
+R11  efter mejltexter: "Vi vill boka" / "Jag vill boka"               2 / 0
+```
+
+**Åtgärd.** En formulering i båda mejlen, och i enhetsprovet.
+
+---
+
+### Stilavtryck: inget som ritas har ändrats
+
+K15, K16 och K17 ändrar stilmall, markup och skript men ska inte ändra utseendet. `stilavtryck.mjs` visar det:
+
+1. Grundavtrycket tas av `5b90882`, utexporterat ur git och serverat av `tls.sh` med en annan dokumentrot: `sparat: 56 vyer, 9596 element`.
+2. Nuvarande kod jämförs mot det.
+
+```
+jämfört: 56 vyer, 9644 element, 0 skillnader
+```
+
+De 48 extra elementen är de tolv nya metataggarna i `<head>` (sex sidor, två taggar) i fyra vyer vardera. `<head>` ritas inte och jämförs inte.
+
+En negativ kontroll visar att provet kan se skillnader. Samma kod, men `--ljus-ink-2` ändrad från `#38424f` till `#38424e`:
+
+```
+jämfört: 56 vyer, 9644 element, 1300 skillnader
+  light 390 /artiklar.html  div:1>div:1>p:3  -webkit-text-fill-color:rgb(56, 66, 79) -> -webkit-text-fill-color:rgb(56, 66, 78) | -webkit-text-stroke-color:rgb(56, 66, 79) -> -webkit-text-stroke-color:rgb(
+```
+
+---
+
+### Kontroller utan anmärkning
+
+| Kontroll | Resultat |
+|---|---|
+| Panelernas text, `situationer.js` mot `index.html` | Fyra av fyra poster stämmer i val, beskrivning, faktum och källa, och valet i ärendelistan stämmer |
+| Sidhuvud och sidfot på 14 sidor, efter normalisering av sökvägar | Sidfoten finns i en variant. Sidhuvudet i två: startsidans egna ankarlänkar (`#tjanster`) mot `index.html#tjanster` på övriga sidor, vilket är avsikten och normaliseras bort av kontrollen. |
+| `canonical` | Pekar på sidans egen adress på alla 13 indexerbara sidor |
+| Dubblerade `id` | Inga på någon sida |
+| CSS-klasser som ingen HTML eller skript använder | Inga |
+| `!important` | Sex förekomster på fem rader: `[hidden]`, `scripting: none`, smal skärm (`.prio .borja`), `prefers-reduced-motion` (två) och utskrift. Alla åsidosätter avsiktligt andra regler. |
+| NIS2-guiden, alla 171 svarskombinationer | Oförändrat resultat (K14, avsnitt 7) |
+| Hela provsviten mot `c2327bd` | `klient.mjs`: 30 rader, 0 avvikande efter-rader, 0 nätvaktsträffar. `klient2.mjs`: allt gick igenom. `fuzz_ren.mjs`, 300 000 strängar vardera i huvudgrenen och reservgrenen: 0 brott av de fyra egenskaperna. `enhet.mjs`: alla åtta K03-fall rena efter åtgärd. |
+
+### Lämnat avsiktligt
+
+| Punkt | Skäl |
+|---|---|
+| Elva olika brytpunkter i `style.css` (480, 560, 641, 720, 721, 760, 800, 860, 900, 901, 1080) | Paren 720/721 och 900/901 är kompletterande gränser. Fem av värdena (480, 641, 760, 800, 860) används på ett ställe vardera. En samordning är ett designbeslut som påverkar layouten och ingår inte i en städning som inte ska ändra utseendet. |
+| Sex klasser i HTML utan egen CSS-regel (`footer-col`, `hero--ensam`, `pkt-b`, `pkt-d`, `pkt-e`, `scen-inre`), och två som skriptet sätter (`guide-forbehall`, `guide-vantar`) | De saknar egen regel och inget skript läser dem. `pkt-b`, `pkt-d` och `pkt-e` är syskon till `pkt-a` och `pkt-c`, som har regler. Jag lät dem stå eftersom de kan vara tänkta som hakar för stil; de är underlag för en senare rensning, inte ett fel. |
+
+---
+
 ## Bilaga A: Reproducera
 
 Förutsättningar: `apache2` (Ubuntu-paketet), Python 3, Node 22 eller senare, `playwright-core` med `chromium-headless-shell`, och ett självsignerat certifikat för `portalcs.se`.
@@ -1346,17 +1727,27 @@ python3 docs/poc/mutation.py $RIGG                            # cirka fem minute
 node --import ./docs/poc/natvakt.mjs docs/poc/fuzz_ren.mjs HEAD 300000
 PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/klient2.mjs   # kräver tls.sh
 
+# 3c. Tredje omgången
+python3 docs/poc/kvalitet.py                 # före = 5b90882, efter = HEAD; läser bara git
+mkdir -p $RIGG/fore5b && git archive 5b90882 | tar -x -C $RIGG/fore5b
+sudo sh docs/poc/tls.sh start $RIGG $RIGG/fore5b                    # serverar den gamla versionen
+PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/stilavtryck.mjs spara  $RIGG/stil.json
+sudo sh docs/poc/tls.sh stop $RIGG
+sudo sh docs/poc/tls.sh start $RIGG                                 # serverar arbetskopian
+PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/stilavtryck.mjs jämför $RIGG/stil.json
+sudo sh docs/poc/tls.sh stop $RIGG
+
 # 4. Enhetsprov, innehåll och verktyg
 node --import ./docs/poc/natvakt.mjs docs/poc/enhet.mjs
 sh docs/poc/innehall.sh
-sh docs/poc/verktyg.sh /tmp/verktygsprov
+sh docs/poc/verktyg.sh /tmp/verktygsprov     # R05, R09 och R10
 ```
 
 | Fil | Fynd |
 |---|---|
 | `docs/poc/forbered.sh` | Bygger dokumentrötterna i 2.1 med planterade filer |
 | `docs/poc/rigg.sh` | Startar och stoppar de åtta Apache-instanserna |
-| `docs/poc/tls.sh` | Apache med TLS för portalcs.se på 127.0.0.1:443 |
+| `docs/poc/tls.sh` | Apache med TLS för portalcs.se på 127.0.0.1:443; valfri dokumentrot som tredje argument |
 | `docs/poc/server.sh` | F01–F22 |
 | `docs/poc/fuzz_sokvag.py` | Sökvägsfuzzning: F17–F19 |
 | `docs/poc/fuzz_ren.mjs` | Egenskapsprov av `ren()`: K13 |
@@ -1365,7 +1756,9 @@ sh docs/poc/verktyg.sh /tmp/verktygsprov
 | `docs/poc/klient.mjs` | K01, K02, K05–K09, F10, F15, KTRL |
 | `docs/poc/enhet.mjs` | K03, K04 |
 | `docs/poc/innehall.sh` | K11, K12, R02–R04 |
-| `docs/poc/verktyg.sh` | R05 |
+| `docs/poc/verktyg.sh` | R05, R09, R10 |
+| `docs/poc/kvalitet.py` | R07–R11, K15–K17: räkning före och efter ur git |
+| `docs/poc/stilavtryck.mjs` | K15–K17: beräknad stil för varje element, före och efter |
 | `docs/poc/natvakt.mjs` | Stoppar Node-anslutningar till annat än 127.0.0.1 |
 | `docs/poc/url_lokalt.py` | Kör `--url` mot den lokala servern; stoppar andra värdnamn |
 
@@ -1373,13 +1766,15 @@ sh docs/poc/verktyg.sh /tmp/verktygsprov
 
 | Fil | Fynd |
 |---|---|
-| `.htaccess` | F01, F02, F04–F16, K01 |
+| `.htaccess` | F01, F02, F04–F22, K01 |
 | Alla 14 HTML-sidor | F07, F10, K01 (meta-CSP och referrer) |
-| `js/main.js` | K02–K08 |
+| `js/main.js` | K02–K08, K13, K17, R11 |
 | `js/nis2-regler.js`, `js/situationer.js` | K09 |
-| `index.html` | K11, R02 |
+| `index.html` | K11, K16, R02 |
 | Fem artiklar | K12 |
+| Sex artiklar | R07 |
+| `css/style.css` | K15, K16 |
 | `integritetspolicy.html`, `sitemap.xml` | R03 |
-| `README.md` | R04, R05 |
-| `verktyg/kontrollera_publicering.py`, `.githooks/pre-commit` | R05 |
+| `README.md` | R04, R05, R08 |
+| `verktyg/kontrollera_publicering.py`, `.githooks/pre-commit` | R05, R06, R09, R10 |
 | `.gitignore`, `.gitattributes` | Konfigurationshygien |

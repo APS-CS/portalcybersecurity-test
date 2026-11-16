@@ -76,3 +76,7 @@ E2
 git add -A
 python3 verktyg/kontrollera_publicering.py --lokalt 2>/dev/null || true
 
+
+echo '== --lokalt med verktyget från 5b90882 (före kodstädningen): samma planterade fel'
+git show 5b90882:verktyg/kontrollera_publicering.py > verktyg/kontrollera_publicering.py
+python3 verktyg/kontrollera_publicering.py --lokalt 2>/dev/null || true

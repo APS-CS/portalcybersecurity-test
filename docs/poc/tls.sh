@@ -1,8 +1,11 @@
 #!/bin/sh
 # Lokal Apache med TLS för portalcs.se på 127.0.0.1:80 och :443, med förrådet
 # som DocumentRoot. Krävs av klient.mjs och av url_lokalt.py.
-#   sudo docs/poc/tls.sh start RIGGKATALOG
+#   sudo docs/poc/tls.sh start RIGGKATALOG [DOKUMENTROT]
 #   sudo docs/poc/tls.sh stop  RIGGKATALOG
+# DOKUMENTROT är förrådet om den utelämnas. Ange en utexporterad äldre version
+# (git archive REF | tar -x -C KATALOG) för att jämföra mot den, till exempel
+# med stilavtryck.mjs.
 #
 # Webbläsaren behöver riktig https: CSP:ns upgrade-insecure-requests skriver
 # annars om alla underresurser till https och de går inte att ladda.
@@ -10,7 +13,10 @@
 # efter provningen. Portarna under 1024 kräver sudo.
 set -e
 ROT="$(cd "$(dirname "$0")/../.." && pwd)"
-LAGE="$1"; RIGG="$(mkdir -p "$2" && cd "$2" && pwd)"; M=/usr/lib/apache2/modules
+LAGE="$1"; M=/usr/lib/apache2/modules
+[ -d "$2" ] || { mkdir -p "$2" && [ -z "$SUDO_USER" ] || chown "$SUDO_USER" "$2"; }   # ägs av den som körde sudo
+RIGG="$(cd "$2" && pwd)"
+DOK="${3:-$ROT}"
 CONF="$RIGG/tls.conf"
 if [ "$LAGE" = stop ]; then
   [ -f "$CONF" ] && /usr/sbin/apache2 -f "$CONF" -k stop || true
@@ -33,8 +39,8 @@ ANV="${SUDO_USER:-$(id -un)}"
     echo "LoadModule ${mod}_module $M/mod_$mod.so"
   done
   echo "TypesConfig /etc/mime.types"
-  echo "DocumentRoot \"$ROT\""
-  echo "<Directory \"$ROT\">"
+  echo "DocumentRoot \"$DOK\""
+  echo "<Directory \"$DOK\">"
   echo "  AllowOverride All"
   echo "  Options Indexes FollowSymLinks"
   echo "  Require all granted"
