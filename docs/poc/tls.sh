@@ -38,6 +38,8 @@ ANV="${SUDO_USER:-$(id -un)}"
   echo "  AllowOverride All"
   echo "  Options Indexes FollowSymLinks"
   echo "  Require all granted"
+  # Efterliknar ett webbhotell som själv lägger till en kaka.
+  echo '  Header always set Set-Cookie "lastbalans=nod17; Path=/"'
   echo "</Directory>"
   echo "<VirtualHost 127.0.0.1:443>"
   echo "  ServerName portalcs.se"

@@ -9,7 +9,10 @@
 
 # ---------- 1. Ingen kataloglistning ----------
 # Loopia listar annars innehållet i /js/, /css/ och /bilder/.
-Options -Indexes
+# Symboliska länkar följs bara när länken och målet har samma ägare.
+# En länk i webbroten med tillåten ändelse (bild.png -> /etc/passwd eller
+# en annan kunds fil) serverades annars som vilken fil som helst.
+Options -Indexes -FollowSymLinks +SymLinksIfOwnerMatch
 
 # Endast index.html får vara katalogens startsida. En kvarglömd eller
 # inplanterad index.php eller index.cgi kan då inte ta över roten.
@@ -24,15 +27,16 @@ ErrorDocument 404 /404.html
 ErrorDocument 405 /404.html
 ErrorDocument 410 /404.html
 ErrorDocument 500 /404.html
-# Övriga felkoder som går att framkalla utifrån (t.ex. 416 med en
-# Range-header) ska inte visa Apaches standardsida med serversignatur.
+# 416 går att framkalla utifrån med en Range-header och ska inte visa
+# Apaches standardsida. 401, 406, 415 och 503 uppstår inte i dag och är
+# inte provade; de står kvar som skyddsnät. 412, 414 och 501 är borttagna
+# efter prov: 414 avgörs innan .htaccess läses, 501 hinner aldrig förbi
+# 405-regeln, och vid 412 följer villkorsheadern med till felsidan, som
+# då själv ger 412.
 ErrorDocument 401 /404.html
 ErrorDocument 406 /404.html
-ErrorDocument 412 /404.html
-ErrorDocument 414 /404.html
 ErrorDocument 415 /404.html
 ErrorDocument 416 /404.html
-ErrorDocument 501 /404.html
 ErrorDocument 503 /404.html
 
 # ---------- 3. Rotfallback ----------
@@ -52,7 +56,9 @@ ErrorDocument 503 /404.html
   # Reservskydd om mod_rewrite saknas (samma mönster som avsnitt 7).
   # När mod_rewrite finns hinner dess regler före och de här nås aldrig.
   RedirectMatch 404 "(^|/)\.(?!well-known(/|$))"
-  RedirectMatch 404 "(?i)(^|/)(_mall\.html|README\.md|SECURITY\.md|test|docs|verktyg|node_modules|__pycache__)(/|$)"
+  RedirectMatch 404 "(?i)(^|/)(_mall\.html|README\.md|SECURITY\.md|_config\.yml|_headers|test|docs|verktyg|node_modules|__pycache__)(/|$)"
+  RedirectMatch 404 "(?i)\.(php[0-9]*|phtml|phar|phps|pht|cgi|pl|py|sh|rb|asp|aspx|jsp|shtml)(\.|/|$)"
+  RedirectMatch 404 "(?i)(\.(md|py|pyc|mjs|sh|bak|orig|old|save|tmp|temp|swp|swo|zip|tar|gz|tgz|bz2|xz|7z|rar|bundle|log|sql|sqlite|db|env|ini|conf|cfg|yml|yaml|toml|lock|pem|key|asc|gpg|kdbx|map|php|phps|phtml|phar)|~)$"
 </IfModule>
 
 # ---------- 4. Teckenkodning ----------
@@ -95,6 +101,22 @@ AddDefaultCharset UTF-8
   Header always set Strict-Transport-Security "max-age=2592000"
 
   # Ta bort headers som avslöjar plattformsdetaljer.
+  # Sajten sätter inga kakor. Skulle ett lager framför eller under den
+  # göra det tas de bort, så att integritetspolicyn fortsätter stämma.
+  Header always unset Set-Cookie
+  Header unset Set-Cookie
+
+  # Andra policyn, som gäller utöver den första: en resurs måste klara
+  # båda. Den låser varje resurstyp till sin egen katalog. En skriptfil
+  # som hamnar utanför /js/ (bland bilderna, i roten) kan då inte köras.
+  # Den står bara här och inte i sidornas meta-tagg, så att sidorna går
+  # att öppna lokalt under ett annat värdnamn vid utveckling.
+  Header always add Content-Security-Policy "script-src https://portalcs.se/js/; style-src https://portalcs.se/css/; img-src https://portalcs.se/bilder/; manifest-src https://portalcs.se/site.webmanifest"
+
+  # Felsvar ska inte mellanlagras. En 404 som ligger kvar i en cache
+  # döljer annars en sida som skapas senare.
+  Header always set Cache-Control "no-store" "expr=%{REQUEST_STATUS} >= 400"
+
   Header always unset X-Powered-By
   Header unset X-Powered-By
 
@@ -170,6 +192,13 @@ AddDefaultCharset UTF-8
   # Utvecklingsfiler utan inledande punkt.
   RewriteRule (^|/)(_mall\.html|README\.md|SECURITY\.md|_config\.yml|_headers)$ - [NC,R=404,L]
   RewriteRule (^|/)(test|docs|verktyg|__pycache__|node_modules)(/|$) - [NC,R=404,L]
+  # Skriptändelser var som helst i sökvägen, inte bara sist. Annars går
+  # /x.php/a.html (extra sökväg efter filnamnet) och x.php.jpg (dubbel
+  # ändelse, körs som PHP där hanteraren satts med AddHandler) förbi
+  # regeln nedan, som bara ser hur adressen slutar.
+  RewriteCond %{REQUEST_URI} \.(php[0-9]*|phtml|phar|phps|pht|cgi|pl|py|sh|rb|asp|aspx|jsp|shtml)(\.|/|$) [NC]
+  RewriteRule ^ - [R=404,L]
+
   # Säkerhetskopior, arkiv, konfiguration, nyckelmaterial och PHP.
   # Ingen publik fil har någon av ändelserna.
   RewriteRule (\.(md|py|pyc|mjs|sh|bak|orig|old|save|tmp|temp|swp|swo|zip|tar|gz|tgz|bz2|xz|7z|rar|bundle|log|sql|sqlite|db|env|ini|conf|cfg|yml|yaml|toml|lock|pem|key|asc|gpg|kdbx|map|php|phps|phtml|phar)|~)$ - [NC,R=404,L]

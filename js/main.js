@@ -208,19 +208,33 @@ if (window.top !== window.self) {
     };
     if (!falt.namn || !falt.org || !falt.arende || !falt.tel) { return; }
 
-    /* En rad per fält: styrtecken och alla radbrytare (även NEL, U+2028
-       och U+2029) blir mellanslag. Riktningsstyrning och osynliga tecken
-       tas bort så att ämnesraden inte kan förvanskas. Ensamma surrogat
-       kastas och längden kapas per tecken, annars kan ett kluvet
-       surrogatpar få encodeURIComponent att kasta fel. */
+    /* En rad per fält. Rensningen går på Unicode-kategori i stället för
+       en uppräknad lista, så att nya osynliga tecken täcks utan ändring:
+         Cc, Zl, Zp  styrtecken och alla radbrytare    -> mellanslag
+         Cf          riktningsstyrning, nollbredd,
+                     taggtecken (dold text) m.m.       -> tas bort
+         Cs          ensamma surrogat                  -> tas bort
+       ZWNJ och ZWJ (U+200C, U+200D) behålls: de behövs i vissa skriftsystem
+       och i sammansatta emoji. Längden kapas per tecken, annars kan ett
+       kluvet surrogatpar få encodeURIComponent att kasta fel.
+       Uttrycken byggs med new RegExp: en webbläsare utan stöd för \p{…}
+       ska falla tillbaka på listan, inte sluta läsa hela filen. */
+    var RADBRYT, OSYNLIGT;
+    try {
+      RADBRYT = new RegExp('[\\p{Cc}\\p{Zl}\\p{Zp}]+', 'gu');
+      OSYNLIGT = new RegExp('(?![\\u200c\\u200d])[\\p{Cf}\\p{Cs}]', 'gu');
+    } catch (e) {
+      RADBRYT = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g;
+      OSYNLIGT = /[\u00ad\u0600-\u0605\u061c\u06dd\u070f\u0890\u0891\u08e2\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb]/g;
+    }
     function ren(v) {
-      var s = String(v || '')
-        .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ')
-        .replace(/[\u00ad\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufff9-\ufffb]/g, '');
-      var tecken = Array.from(s).filter(function (c) {
+      var s = String(v || '').replace(RADBRYT, ' ').replace(OSYNLIGT, '');
+      /* Ensamma surrogat tas bort här också, så att reservgrenen inte
+         behöver ett eget uttryck för dem. */
+      var tecken = Array.from(s.trim()).filter(function (c) {
         return !(c.length === 1 && c >= '\ud800' && c <= '\udfff');
       });
-      return Array.from(tecken.join('').trim()).slice(0, 120).join('');
+      return tecken.slice(0, 120).join('').trim();
     }
 
     function uppdatera() {

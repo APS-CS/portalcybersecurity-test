@@ -1,7 +1,8 @@
 #!/bin/sh
 # Bygger dokumentrötterna som serverproven körs mot (rapporten avsnitt 2.1).
 #   docs/poc/forbered.sh RIGGKATALOG [FÖRE-REF] [EFTER-REF]
-# Standard: före = 814de48 (före härdning), efter = HEAD.
+# Standard: före = 814de48 (före härdning), efter = HEAD. EFTER-REF = DISK
+# använder arbetskopian som den är, även oincheckade ändringar.
 #
 # Skapar fore/, nu/, fore-idx/ och nu-idx/ i RIGGKATALOG och planterar samma
 # provfiler i alla. Förrådets arbetskopia rörs inte: plantera aldrig provfiler
@@ -16,7 +17,12 @@ esac
 rm -rf "$RIGG/fore" "$RIGG/nu" "$RIGG/fore-idx" "$RIGG/nu-idx"
 mkdir -p "$RIGG/fore" "$RIGG/nu"
 git -C "$ROT" archive "$FORE"  | tar -x -C "$RIGG/fore"
-git -C "$ROT" archive "$EFTER" | tar -x -C "$RIGG/nu"
+if [ "$EFTER" = DISK ]; then
+  # Arbetskopian som den ser ut nu, även oincheckade ändringar.
+  (cd "$ROT" && git ls-files -z | xargs -0 cp --parents -t "$RIGG/nu")
+else
+  git -C "$ROT" archive "$EFTER" | tar -x -C "$RIGG/nu"
+fi
 
 for d in fore nu; do
   D="$RIGG/$d"
@@ -24,15 +30,27 @@ for d in fore nu; do
   echo 'ref: refs/heads/main'       > "$D/.git/HEAD"
   echo '[remote "origin"] url = https://x' > "$D/.git/config"
   echo 'HEMLIG=1'                   > "$D/.env"
-  for f in index.html~ index.html.bak index.html.old; do cp "$D/index.html" "$D/$f"; done
+  # Kopiorna får en egen markör, så att de går att skilja från index.html.
+  for f in index.html~ index.html.bak index.html.old; do { cat "$D/index.html"; echo '<!-- KVARGLOMD KOPIA -->'; } > "$D/$f"; done
   echo 'arkiv'                      > "$D/backup.tar.gz"
   echo '-----BEGIN PGP PRIVATE KEY BLOCK-----' > "$D/nyckel.asc"
   echo 'db: hemligt'                > "$D/conf.yml"
   echo '<?php $losen = "hemligt"; ?>' > "$D/x.php"
+  # Dubbla ändelser: körs som PHP på servrar där hanteraren satts med AddHandler.
+  cp "$D/x.php" "$D/x.php.jpg"
+  cp "$D/x.php" "$D/bilder/bild.php.png"
+  cp "$D/x.php" "$D/x.phtml"
+  # Utvecklingsfiler och mappar som aldrig ska gå att hämta.
+  for m in test docs node_modules __pycache__; do mkdir -p "$D/$m"; echo "INTERN FIL i $m" > "$D/$m/hemlig.txt"; done
+  echo 'INTERN MALL' > "$D/artiklar/_mall.html"
+  echo 'INTERN KONFIG' > "$D/_config.yml.txt"; echo 'INTERN KONFIG' > "$D/_headers"
+  # Symbolisk länk till en fil som ägs av någon annan (root).
+  ln -sf /etc/hostname "$D/bilder/lank.png"
   [ -f "$D/verktyg/kontrollera_publicering.py" ] || echo 'x=1' > "$D/verktyg/kontrollera_publicering.py"
   # Indexfallet (F13): ingen index.html, men en index.php.
   cp -r "$D" "$D-idx"
   rm "$D-idx/index.html"
   cp "$D/x.php" "$D-idx/index.php"
+  echo 'ANNAN STARTSIDA' > "$D-idx/index.htm"
 done
 echo "klart: $RIGG/{fore,nu,fore-idx,nu-idx} (före = $FORE, efter = $EFTER)"

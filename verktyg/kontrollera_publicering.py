@@ -94,6 +94,8 @@ def kontrollera_katalog(katalog, filer):
     vantade = set(filer)
     for namn in filer:
         sokvag = os.path.join(katalog, namn)
+        if os.path.islink(sokvag):
+            continue   # rapporteras som LÄNK nedan
         if not os.path.isfile(sokvag):
             fel.append('SAKNAS    ' + namn)
             continue
@@ -101,9 +103,16 @@ def kontrollera_katalog(katalog, filer):
             if summa(f.read()) != lokal_summa(namn):
                 fel.append('ÄNDRAD    ' + namn)
     for mapp, undermappar, namnlista in os.walk(katalog, followlinks=False):
-        for namn in namnlista:
-            rel = os.path.relpath(os.path.join(mapp, namn), katalog).replace(os.sep, '/')
-            if rel not in vantade:
+        for namn in namnlista + undermappar:
+            hel = os.path.join(mapp, namn)
+            rel = os.path.relpath(hel, katalog).replace(os.sep, '/')
+            # En symbolisk länk hör aldrig hemma i webbroten: den kan peka på
+            # vilken fil som helst och serveras under ett oskyldigt namn.
+            if os.path.islink(hel):
+                fel.append('LÄNK      %s -> %s' % (rel, os.readlink(hel)))
+            elif os.path.isdir(hel):
+                continue
+            elif rel not in vantade:
                 fel.append('OVÄNTAD   ' + rel)
     return fel
 
@@ -165,6 +174,14 @@ def kontrollera_url(bas, filer):
                 fel.append('HEADER    %s saknas i svaret' % namn)
             elif faktiskt.strip() != varde:
                 fel.append('HEADER    %s avviker från .htaccess' % namn)
+        # Andra policyn, som låser skript, stilmallar och bilder till sina kataloger.
+        policyer = startsidans_headrar.get_all('Content-Security-Policy') or []
+        if not any('script-src https://portalcs.se/js/' in p for p in policyer):
+            fel.append('HEADER    den andra CSP-policyn (kataloglåsningen) saknas i svaret')
+        # Integritetspolicyn lovar att inga kakor sätts.
+        if startsidans_headrar.get_all('Set-Cookie'):
+            fel.append('KAKA      svaret sätter en kaka: %s'
+                       % startsidans_headrar.get('Set-Cookie').split(';')[0].split('=')[0])
     return fel
 
 
@@ -201,8 +218,9 @@ def prova_sparrar(bas):
 
     # Sådant som aldrig ska gå att hämta.
     for sokvag in ('/.git/HEAD', '/.git/config', '/.htaccess', '/.env', '/README.md',
-                   '/SECURITY.md', '/verktyg/kontrollera_publicering.py',
-                   '/index.html~', '/index.html.bak', '/index.php', '/js/', '/artiklar/x/'):
+                   '/SECURITY.md', '/verktyg/kontrollera_publicering.py', '/docs/sakerhetsrapport.md',
+                   '/index.html~', '/index.html.bak', '/index.php', '/index.php/a.html',
+                   '/bild.php.png', '/js/', '/artiklar/x/'):
         vanta('GET', sokvag, 404)
     # Endast GET och HEAD.
     vanta('POST', '/', 405)
@@ -228,6 +246,8 @@ def prova_sparrar(bas):
     headrar = vanta('GET', '/finns-inte-' + 'x' * 8, 404)
     if not headrar.get('Content-Security-Policy'):
         fel.append('PROV      felsidan saknar Content-Security-Policy')
+    if 'no-store' not in (headrar.get('Cache-Control') or ''):
+        fel.append('PROV      felsvar saknar Cache-Control: no-store')
     # Inga versionsuppgifter i svaret.
     for namn in ('Server', 'X-Powered-By', 'Via'):
         varde = headrar.get(namn)
@@ -363,6 +383,21 @@ def kontrollera_lokalt(filer):
         for namn in filer:
             if namn != '.htaccess' and re.search(m.group(1), namn, re.I):
                 fel.append('SPÄRRAD   %s matchar en spärrad ändelse' % namn)
+    # Samma sak för skriptändelser, som spärras var de än står i sökvägen.
+    m = re.search(r'RewriteCond %\{REQUEST_URI\} (\\\.\(php\S+) \[NC\]', htaccess)
+    if m:
+        for namn in filer:
+            if re.search(m.group(1), '/' + namn, re.I):
+                fel.append('SPÄRRAD   %s innehåller en spärrad skriptändelse' % namn)
+    # Kataloglåsningen i den andra CSP-policyn: resurser måste ligga rätt.
+    for namn in filer:
+        if namn.endswith('.js') and not namn.startswith('js/'):
+            fel.append('CSP       %s ligger utanför js/ och kan inte laddas' % namn)
+        if namn.endswith('.css') and not namn.startswith('css/'):
+            fel.append('CSP       %s ligger utanför css/ och kan inte laddas' % namn)
+        if namn.endswith(('.png', '.svg', '.ico', '.jpg', '.jpeg', '.webp', '.gif', '.avif')) \
+                and not namn.startswith('bilder/'):
+            fel.append('CSP       %s ligger utanför bilder/ och kan inte laddas' % namn)
     return fel
 
 

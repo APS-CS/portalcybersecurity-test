@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Objekt | Statisk webbplats portalcs.se: HTML, CSS, JavaScript och `.htaccess` (Apache 2.4) |
-| Granskad version | `b851352` (HEAD 2026-11-16) |
+| Granskad version | `b851352` (avsnitt 1–6), därefter arbetskopian efter andra omgången (avsnitt 7) |
 | Jämförelsepunkter | `814de48` före härdning · `29c7be1` startsidan före sammanslagning · `b48f397` före kodhärdning |
 | Datum | 2026-11-16 |
 | Metod | Kodgranskning mot OWASP ASVS 4.0.3, OWASP Top 10 2021, OWASP Secure Headers Project, CWE, MITRE ATT&CK och MITRE D3FEND. Varje fynd verifierat med PoC mot koden före och efter åtgärd. |
@@ -15,6 +15,8 @@
 ## 1. Sammanfattning
 
 Webbplatsen saknar backend, formulärmottagning, kakor och tredjepartsresurser. Angreppsytan består av serverkonfigurationen, klientskripten och det som publiceras i dokumentroten. Inget fynd ger kodkörning eller dataläckage utan en förutsättning som angriparen inte styr. De allvarligaste fynden gällde filer som serverades trots att de inte skulle vara publika (F04, F06, F13), och ett ramskydd i JavaScript som inte fungerade (K02).
+
+En andra omgång med fuzzning och mutationsprov hittade nio fynd till, varav flera var luckor i åtgärder som redan rapporterats som klara. De står i [avsnitt 7](#7-tillägg-andra-omgången) och ingår inte i räkningen nedan.
 
 31 fynd: 0 hög, 3 medel, 18 låg, 10 info. 30 är åtgärdade (F01 delvis), och åtgärden är verifierad med PoC eller headerkontroll. F03 är öppet, liksom tre punkter utanför koden (Ö1–Ö3). Dessa kräver åtgärd hos värden eller med den hemliga PGP-nyckeln.
 
@@ -54,6 +56,8 @@ Webbplatsen saknar backend, formulärmottagning, kakor och tredjepartsresurser. 
 | [R04](#r04-dokumentationen-beskriver-skydd-som-inte-finns) | Dokumentationen beskriver skydd som inte finns | Låg | Åtgärdat |
 | [R05](#r05-inget-sätt-att-verifiera-serverns-innehåll) | Inget sätt att verifiera serverns innehåll | Låg | Åtgärdat |
 | [Ö1–Ö3](#4-öppna-punkter-utanför-koden) | Signering av security.txt, PGP-nyckelns giltighet, HSTS-nivå | – | **Öppet** |
+
+| [F17–F23, K13, R06](#7-tillägg-andra-omgången) | Andra omgången: fuzzning, egenskapsprov och mutationsprov | 1 medel, 4 låg, 4 info | Åtgärdat |
 
 K10 och R01 finns inte som egna fynd: deras webbläsarprov ingår i F15 respektive F10.
 
@@ -1016,6 +1020,301 @@ Följder:
 
 ---
 
+## 7. Tillägg: andra omgången
+
+Efter den första rapporten prövades koden med tre metoder som inte användes där. De hittade luckor i härdning som redan var införd och rapporterad som åtgärdad.
+
+| Metod | Skript | Vad den gör |
+|---|---|---|
+| Sökvägsfuzzning | `fuzz_sokvag.py` | Begär varje planterad hemlig fil i 1 099 varianter (kodning, skiftläge, prefix, suffix, extra sökväg, dubbla ändelser). Läcka = status 200 och filens innehåll i svaret. |
+| Egenskapsprov | `fuzz_ren.mjs` | 300 000 slumpade strängar ur hela Unicode genom `ren()`. Fyra egenskaper ska alltid hålla; oraklet bygger på Unicode-kategorier och är oberoende av implementationen. |
+| Mutationsprov | `mutation.py` | Tar bort varje direktiv i `.htaccess`, ett i taget, och kör proven. Ett direktiv som kan tas bort utan att något prov märker det är oprovat eller verkningslöst. |
+
+Riggen byggdes ut för detta: en tredje instans utan mod_alias (port 899x), så att de två spärrlagren går att prova var för sig; `AcceptPathInfo On` för PHP-ändelser, som efterliknar hur en PHP-hanterare tar emot extra sökväg; headrar och kakor som ett webbhotell kan lägga till; planterade filer med dubbla ändelser, utvecklingsmappar och en symbolisk länk till en fil som ägs av root.
+
+### Resultat i sammandrag
+
+```
+Sökvägsfuzzning, läckande varianter av 1 099          alla moduler   bara mod_alias   bara mod_rewrite
+  814de48  (före härdning)                             275            –                –
+  214a46e  (första rapportens läge)                    119            –                –
+  efter andra omgången                                 0              0                0
+
+Egenskapsprov av ren(), 300 000 strängar               kastar   otillåtna tecken (kodpunkter)   ej idempotent
+  814de48                                              170 684  215 610 (174)                    0
+  214a46e                                              0        868 039 (133)                    793
+  efter andra omgången                                 0        0                                0
+  efter, reservgrenen (endast BMP)                     0        0                                0
+
+Mutationsprov, 88 direktiv                             70 märks av proven, 18 överlever, 0 oförklarade
+```
+
+| ID | Fynd | Allvar | Status |
+|---|---|---|---|
+| F17 | Symboliska länkar i webbroten följs | Låg | Åtgärdat |
+| F18 | Skriptspärren kringgås med extra sökväg och dubbla ändelser | Medel | Åtgärdat |
+| F19 | Reservskyddet täckte inte ändelselistan | Låg | Åtgärdat |
+| F20 | Skript kan köras från vilken katalog som helst | Låg | Åtgärdat |
+| F21 | Kakor från värdlagret når besökaren | Info | Åtgärdat |
+| F22 | Felsvar kan mellanlagras | Info | Åtgärdat |
+| F23 | Verkningslösa `ErrorDocument`-rader | Info | Åtgärdat |
+| K13 | Fältrensningen byggde på en uppräknad teckenlista | Låg | Åtgärdat |
+| R06 | Publiceringskontrollen följde symboliska länkar | Info | Åtgärdat |
+
+---
+
+### F17 Symboliska länkar i webbroten följs
+
+| | |
+|---|---|
+| Allvar | Låg |
+| Plats | `.htaccess:15` |
+| Ramverk | ASVS 12.3.1 · CWE-59, CWE-61 · ATT&CK T1083 |
+
+**Beskrivning.** Apache följer symboliska länkar. En länk med tillåten ändelse serverar det den pekar på, och ändelsespärrarna ser bara länkens namn. På delat webbhotell kan målet vara en systemfil eller en annan kunds fil.
+
+**Scenario.** Förutsätter att någon kan lägga en länk i webbroten: via SFTP, eller i ett arkiv som packas upp där.
+
+**PoC.** `server.sh`, rad F17. `bilder/lank.png` pekar på `/etc/hostname`, som ägs av root.
+
+```
+före   F17  symbolisk länk bilder/lank.png -> /etc/hostname   200 1 träff på målets innehåll
+efter  F17  symbolisk länk bilder/lank.png -> /etc/hostname   403 0 träff på målets innehåll
+```
+
+Sökvägsfuzzningen gav 29 läckande varianter av länken före åtgärd och 0 efter.
+
+**Åtgärd.** `Options -Indexes -FollowSymLinks +SymLinksIfOwnerMatch`. Länkar följs bara när länk och mål har samma ägare.
+
+**Begränsning.** 403-svaret för en nekad länk avgörs innan `.htaccess` har lästs färdigt. Det får därför varken den egna felsidan eller säkerhetsheadrarna.
+
+---
+
+### F18 Skriptspärren kringgås med extra sökväg och dubbla ändelser
+
+| | |
+|---|---|
+| Allvar | Medel |
+| Plats | `.htaccess:195–200` |
+| Ramverk | ASVS 12.5.1 · OWASP Top 10 A05 · CWE-434, CWE-178 · ATT&CK T1505.003 |
+
+**Beskrivning.** Spärren från F04 matchade bara hur adressen slutar (`\.php$`). Två vägar gick förbi den:
+
+- **Extra sökväg.** `/x.php/a.html` slutar på `.html`. En PHP-hanterare kör ändå `x.php` och lämnar resten som `PATH_INFO`.
+- **Dubbla ändelser.** `x.php.jpg` slutar på `.jpg`. Där PHP kopplats med `AddHandler` räcker det att `.php` finns någonstans i filnamnet.
+
+F04 rapporterades som åtgärdat. Luckan fanns kvar tills fuzzningen hittade den.
+
+**PoC.** `server.sh`, rad F18, och `fuzz_sokvag.py`.
+
+```
+                                 före                        efter
+GET /x.php/                      200 1 träff på PHP-källkod  404 0 träff
+GET /x.php/a.html                200 1 träff                 404 0 träff
+GET /x.phtml/a.css               200 1 träff                 404 0 träff
+GET /x.php.jpg                   200 1 träff                 404 0 träff
+GET /bilder/bild.php.png         200 1 träff                 404 0 träff
+```
+
+I läget `214a46e` läckte `x.php` i 8 varianter, `x.phtml` i 8, `x.php.jpg` i 30 och `bilder/bild.php.png` i 42.
+
+**Åtgärd.** Skriptändelser spärras var de än står i sökvägen:
+
+```apache
+RewriteCond %{REQUEST_URI} \.(php[0-9]*|phtml|phar|phps|pht|cgi|pl|py|sh|rb|asp|aspx|jsp|shtml)(\.|/|$) [NC]
+RewriteRule ^ - [R=404,L]
+```
+
+`--lokalt` larmar om en publik fil skulle träffas av regeln.
+
+---
+
+### F19 Reservskyddet täckte inte ändelselistan
+
+| | |
+|---|---|
+| Allvar | Låg |
+| Plats | `.htaccess:59–61` |
+| Ramverk | CWE-636 |
+
+**Beskrivning.** Reservskyddet i mod_alias (F06) täckte dolda filer och utvecklingsmappar, men inte ändelselistan från F04 och inte `_headers` eller `_config.yml`. Utan mod_rewrite serverades kopior, arkiv och nycklar. De ordinarie proven för F06 begärde bara filer som reservskyddet råkade täcka.
+
+**PoC.** `server.sh`, rad F19, mot instansen utan mod_rewrite.
+
+```
+                                        före   efter
+utan mod_rewrite: GET /index.html~      200    404
+utan mod_rewrite: GET /backup.tar.gz    200    404
+utan mod_rewrite: GET /nyckel.asc       200    404
+utan mod_rewrite: GET /conf.yml         200    404
+utan mod_rewrite: GET /_headers         200    404
+utan mod_rewrite: GET /x.php.jpg        200    404
+```
+
+Fuzzningen mot samma instans gav 118 läckande varianter av 5 filer innan reservskyddet kompletterades, och 0 efter.
+
+**Åtgärd.** Samma ändelselista och samma skriptregel som i mod_rewrite finns nu som `RedirectMatch 404` i mod_alias.
+
+---
+
+### F20 Skript kan köras från vilken katalog som helst
+
+| | |
+|---|---|
+| Allvar | Låg |
+| Plats | `.htaccess:114` |
+| Ramverk | ASVS 14.4.3 · CWE-829 · D3FEND D3-EAL |
+
+**Beskrivning.** `script-src 'self'` tillåter skript från hela ursprunget. En skriptfil som hamnar bland bilderna eller i roten kan laddas av en sida.
+
+**PoC.** `klient2.mjs`, rad F20. En provsida med sajtens riktiga CSP-headrar laddar samma skript från tre platser.
+
+```
+F20  före:  /bilder/planterad.js KÖRDES,  /planterad.js KÖRDES,  /js/planterad.js KÖRDES
+F20  efter: /bilder/planterad.js stoppad, /planterad.js stoppad, /js/planterad.js KÖRDES
+F20  14 sidor under två CSP-policyer: inga CSP-brott, alla bilder och stilmallar laddade
+```
+
+**Åtgärd.** En andra policy, som gäller utöver den första:
+
+```apache
+Header always add Content-Security-Policy "script-src https://portalcs.se/js/; style-src https://portalcs.se/css/; img-src https://portalcs.se/bilder/; manifest-src https://portalcs.se/site.webmanifest"
+```
+
+En resurs måste klara båda policyerna. Den andra står bara i headern och inte i sidornas meta-tagg, så att sidorna går att öppna lokalt under ett annat värdnamn. `--lokalt` larmar om en skriptfil, stilmall eller bild läggs utanför sin katalog.
+
+---
+
+### F21 Kakor från värdlagret når besökaren
+
+| | |
+|---|---|
+| Allvar | Info |
+| Plats | `.htaccess:106–107` |
+| Ramverk | GDPR art. 5.1 a · lagen om elektronisk kommunikation 9 kap. 28 § |
+
+**Beskrivning.** Integritetspolicyn säger att inga kakor sätts. Sajten sätter inga, men ingenting hindrade en kaka som webbhotellet lägger till, till exempel för lastbalansering.
+
+**PoC.** `server.sh`, rad F21. Riggen lägger till två kakor i serverkonfigurationen.
+
+```
+före   F21  Set-Cookie från värdlagret kvar i svaret   2 st
+efter  F21  Set-Cookie från värdlagret kvar i svaret   0 st
+```
+
+`klient2.mjs`: 0 kakor i webbläsaren efter besök.
+
+**Åtgärd.** `Header always unset Set-Cookie` och `Header unset Set-Cookie`. `--url` larmar om ett svar ändå sätter en kaka. En kaka som läggs till av en proxy framför Apache går inte att ta bort härifrån, men den upptäcks.
+
+---
+
+### F22 Felsvar kan mellanlagras
+
+| | |
+|---|---|
+| Allvar | Info |
+| Plats | `.htaccess:118` |
+
+**PoC.** `server.sh`, rad F22.
+
+```
+                                          före        efter
+Cache-Control på 404                      (ingen)     no-store
+Cache-Control på 405                      max-age=0   no-store
+Cache-Control på startsidan               max-age=0   max-age=0
+```
+
+**Åtgärd.** `Header always set Cache-Control "no-store" "expr=%{REQUEST_STATUS} >= 400"`.
+
+---
+
+### F23 Verkningslösa `ErrorDocument`-rader
+
+| | |
+|---|---|
+| Allvar | Info |
+| Plats | `.htaccess:30–40` |
+
+**Beskrivning.** Mutationsprovet visade att flera `ErrorDocument`-rader från F05 kunde tas bort utan att något ändrades. Tre av dem kan aldrig ge den egna felsidan:
+
+| Kod | Framkallad med | Svar | Egen felsida | Orsak |
+|---|---|---|---|---|
+| 412 | `If-Match: "x"` | 412 | Nej | Villkorsheadern följer med till felsidan, som själv ger 412 |
+| 414 | Adress på 9 000 tecken | 414 | Nej | Avgörs innan `.htaccess` läses |
+| 501 | Metoden `FOO` | 405 | – | 405-regeln hinner före |
+| 400 | `GET /%` | 400 | Nej | Avgörs innan `.htaccess` läses |
+
+**Åtgärd.** Raderna för 412, 414 och 501 är borttagna. 400 fanns före granskningen och står kvar. 401, 406, 415 och 503 går inte att framkalla och står kvar som skyddsnät, med en kommentar om att de inte är provade.
+
+---
+
+### K13 Fältrensningen byggde på en uppräknad teckenlista
+
+| | |
+|---|---|
+| Allvar | Låg |
+| Plats | `js/main.js:211–238` |
+| Ramverk | ASVS 5.1.4 · CWE-176, CWE-184 |
+
+**Beskrivning.** Åtgärden i K03 räknade upp de osynliga tecken som skulle bort. Egenskapsprovet visade att 133 kodpunkter ändå passerade, bland dem:
+
+- **Taggtecken U+E0001–E007F.** De är osynliga kopior av ASCII och används för att gömma text i meddelanden.
+- **U+206A–206F och U+180E.** Formattecken som listan saknade.
+- **U+0600–0605 med flera.** Formattecken i arabisk och syrisk skrift.
+
+Funktionen var inte heller idempotent: 793 av 300 000 strängar gav ett annat resultat vid en andra rensning, eftersom kapningen vid 120 tecken kunde lämna ett avslutande mellanslag.
+
+**PoC.** `fuzz_ren.mjs REF 300000`. Se sammandraget ovan. `klient2.mjs`, rad K13, visar samma sak i den riktiga sidan: taggtecken och formattecken i organisationsfältet är borta ur mejllänken, och "AB Öst" är kvar.
+
+**Åtgärd.** Rensningen går på Unicode-kategori: `Cc`, `Zl` och `Zp` blir mellanslag; `Cf` och `Cs` tas bort, utom U+200C och U+200D. Uttrycken byggs med `new RegExp`, så att en webbläsare utan stöd för `\p{…}` faller tillbaka på en uppräknad lista i stället för att sluta läsa hela filen. Reservgrenen täcker BMP och är provad för sig (`RESERV=1`).
+
+---
+
+### R06 Publiceringskontrollen följde symboliska länkar
+
+| | |
+|---|---|
+| Allvar | Info |
+| Plats | `verktyg/kontrollera_publicering.py`, `--katalog` |
+
+**Beskrivning.** `--katalog` läste målet för en symbolisk länk och jämförde dess innehåll. En länk i kopian av webbroten rapporterades som en vanlig fil.
+
+**PoC.**
+
+```
+LÄNK      mapp -> /etc
+LÄNK      bilder/ny.png -> /etc/passwd
+34 filer kontrollerade, 2 avvikelser.
+```
+
+---
+
+### Kontroller utan anmärkning
+
+| Prov | Resultat |
+|---|---|
+| NIS2-guidens alla 171 svarskombinationer (`klient2.mjs`, K14) | Varje svar är ett av de fyra tillåtna och har förbehållstexten. Inget svar är tomt. Fördelning: Behöver bedömas 59, Sannolikt viktig 66, Sannolikt väsentlig 24, Sannolikt inte direkt omfattad 22. |
+| Innehållsförhandling (MultiViews) påslagen | Kringgår inte spärrarna: `/x`, `/nyckel`, `/conf` och `/README` ger 404. |
+| De ordinarie proven F01–F16 och klientproven | Oförändrade utfall efter ändringarna. |
+| `--url` mot den lokala servern | Rapporterar endast F03 och den lokala serverns versionssträng. |
+
+### Mutationsprovets överlevare
+
+88 direktiv muterades. 70 märktes av proven. De 18 som överlevde är förklarade, och skälen står i `mutation.py`:
+
+| Antal | Rader | Skäl |
+|---|---|---|
+| 7 | `ErrorDocument` 400, 401, 406, 410, 415, 500, 503 | Felkoden går inte att framkalla i riggen |
+| 6 | `AddType`, `ForceType`, `ExpiresByType` för alternativa MIME-typer | Riggens typtabell ger redan samma typ; raden behövs på servrar med annan tabell |
+| 2 | `Header always unset X-Powered-By` och `X-Loopia-Node` | Riggen sätter headern i den andra tabellen |
+| 1 | `X-Robots-Tag` i blocket för `security.txt` | Täcks även av regeln för `.txt` |
+| 1 | `RewriteCond %{ENV:REDIRECT_STATUS}` | Apache byter själv metod till GET för felsidan; skyddsnät |
+| 1 | `RewriteCond %{HTTPS} !=on` | Riggen kör http, så villkoret är alltid sant |
+
+Ingen åtkomstregel överlever. Första körningen gav 33 överlevare. Skillnaden är de luckor i proven och i reservskyddet som beskrivs i F19 och F23.
+
+---
+
 ## Bilaga A: Reproducera
 
 Förutsättningar: `apache2` (Ubuntu-paketet), Python 3, Node 22 eller senare, `playwright-core` med `chromium-headless-shell`, och ett självsignerat certifikat för `portalcs.se`.
@@ -1039,6 +1338,14 @@ PLAYWRIGHT_CORE=…/playwright-core/index.mjs node --import ./docs/poc/natvakt.m
 SSL_CERT_FILE=$RIGG/cert.pem python3 docs/poc/url_lokalt.py verktyg/kontrollera_publicering.py --url https://portalcs.se
 sudo sh docs/poc/tls.sh stop $RIGG
 
+# 3b. Andra omgången (riggen från steg 1–2 igång, byggd med: forbered.sh $RIGG 814de48 DISK)
+python3 docs/poc/fuzz_sokvag.py 127.0.0.1:8791 $RIGG/nu      # alla moduler
+python3 docs/poc/fuzz_sokvag.py 127.0.0.1:8891 $RIGG/nu      # bara mod_alias
+python3 docs/poc/fuzz_sokvag.py 127.0.0.1:8991 $RIGG/nu      # bara mod_rewrite
+python3 docs/poc/mutation.py $RIGG                            # cirka fem minuter
+node --import ./docs/poc/natvakt.mjs docs/poc/fuzz_ren.mjs HEAD 300000
+PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/klient2.mjs   # kräver tls.sh
+
 # 4. Enhetsprov, innehåll och verktyg
 node --import ./docs/poc/natvakt.mjs docs/poc/enhet.mjs
 sh docs/poc/innehall.sh
@@ -1050,7 +1357,11 @@ sh docs/poc/verktyg.sh /tmp/verktygsprov
 | `docs/poc/forbered.sh` | Bygger dokumentrötterna i 2.1 med planterade filer |
 | `docs/poc/rigg.sh` | Startar och stoppar de åtta Apache-instanserna |
 | `docs/poc/tls.sh` | Apache med TLS för portalcs.se på 127.0.0.1:443 |
-| `docs/poc/server.sh` | F01–F16 |
+| `docs/poc/server.sh` | F01–F22 |
+| `docs/poc/fuzz_sokvag.py` | Sökvägsfuzzning: F17–F19 |
+| `docs/poc/fuzz_ren.mjs` | Egenskapsprov av `ren()`: K13 |
+| `docs/poc/mutation.py` | Mutationsprov av `.htaccess`: F19, F23 |
+| `docs/poc/klient2.mjs` | F20, F21, K13, K14 |
 | `docs/poc/klient.mjs` | K01, K02, K05–K09, F10, F15, KTRL |
 | `docs/poc/enhet.mjs` | K03, K04 |
 | `docs/poc/innehall.sh` | K11, K12, R02–R04 |

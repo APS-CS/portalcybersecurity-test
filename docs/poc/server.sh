@@ -39,6 +39,22 @@ done
 rad F15 'CSP på /bilder/logo.svg' "$(header Content-Security-Policy "$BAS/bilder/logo.svg" | cut -c1-60)"
 rad F15 'CSP på /js/main.js' "$(header Content-Security-Policy "$BAS/js/main.js" | cut -c1-60)"
 rad F16 'GET /artiklar.html?fbclid=abc' "$(kod "$BAS/artiklar.html?fbclid=abc") $(curl -s -o /dev/null -w '%{redirect_url}' -H "$H1" -H "$H2" "$BAS/artiklar.html?fbclid=abc")"
+# ---- Omgång 2 ----
+rad F17 'symbolisk länk bilder/lank.png -> /etc/hostname' "$(kod "$BAS/bilder/lank.png") $(curl -s -H "$H1" -H "$H2" "$BAS/bilder/lank.png" | grep -c "$(cat /etc/hostname)") träff på målets innehåll"
+for p in x.php/ x.php/a.html x.phtml/a.css x.php.jpg bilder/bild.php.png; do
+  rad F18 "GET /$p" "$(kod "$BAS/$p") $(curl -s -H "$H1" -H "$H2" "$BAS/$p" | grep -c 'losen') träff på PHP-källkod"
+done
+if [ -n "$UTAN" ]; then
+  for p in index.html~ backup.tar.gz nyckel.asc conf.yml _headers x.php.jpg; do
+    rad F19 "utan mod_rewrite: GET /$p" "$(kod "$UTAN/$p")"
+  done
+fi
+rad F20 'antal CSP-headrar på startsidan' "$(curl -s -D - -o /dev/null -H "$H1" -H "$H2" "$BAS/" | grep -ic '^content-security-policy:')"
+rad F20 'andra policyn' "$(curl -s -D - -o /dev/null -H "$H1" -H "$H2" "$BAS/" | tr -d '\r' | grep -i '^content-security-policy: script-src https' | cut -d' ' -f2- | cut -c1-75)"
+rad F21 'Set-Cookie från värdlagret kvar i svaret' "$(curl -s -D - -o /dev/null -H "$H1" -H "$H2" "$BAS/" | grep -ic '^set-cookie:') st"
+rad F22 'Cache-Control på 404' "$(header Cache-Control "$BAS/finns-inte")"
+rad F22 'Cache-Control på 405' "$(curl -s -D - -o /dev/null -X POST -H "$H1" -H "$H2" "$BAS/" | tr -d '\r' | grep -i '^cache-control:' | cut -d' ' -f2-)"
+rad F22 'Cache-Control på startsidan (ska inte vara no-store)' "$(header Cache-Control "$BAS/")"
 # Kontroll: legitima filer ska fortfarande svara 200.
 fel=0
 for f in index.html artiklar.html .well-known/security.txt pgp-key.txt robots.txt sitemap.xml site.webmanifest bilder/logo.svg js/main.js css/style.css; do

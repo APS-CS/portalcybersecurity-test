@@ -10,9 +10,10 @@ Där rapporten redan beskriver något hänvisas dit i stället för att det uppr
 
 | Område | Fynd | Avgörs av | Prov | Kör om när |
 |---|---|---|---|---|
-| Spärrar, metoder, felsidor, headrar | F01–F16 | `.htaccess` | `server.sh` | `.htaccess` ändras |
+| Spärrar, metoder, felsidor, headrar | F01–F23 | `.htaccess` | `server.sh`, `fuzz_sokvag.py` mot alla tre lager, `mutation.py` | `.htaccess` ändras |
 | CSP och referrer i alla sidor | F07, F10, K01 | `.htaccess` + meta i varje sida | `verktyg/kontrollera_publicering.py --lokalt` | Före varje uppladdning (tar en sekund) |
-| Ramskydd, fältrensning, felisolering | K02–K08 | `js/main.js` | `klient.mjs`, `enhet.mjs` | `main.js` ändras |
+| Ramskydd, fältrensning, felisolering | K02–K08, K13 | `js/main.js` | `klient.mjs`, `enhet.mjs`, `fuzz_ren.mjs` | `main.js` ändras |
+| NIS2-guidens svar | K14 (kontroll) | `js/nis2-regler.js`, `js/main.js` | `klient2.mjs` | Reglerna eller guiden ändras |
 | Regeldata och lagtext | K07, K09 | `js/nis2-regler.js`, `js/situationer.js` | `klient.mjs` | Datafilerna ändras |
 | Påståenden i text | R03, R04 | `integritetspolicy.html`, `README.md` | `innehall.sh` och läsning | Texterna ändras eller en funktion läggs till |
 | Kommentarer, externa länkar | K11, K12 | Alla sidor | `innehall.sh`, `--lokalt` | Ny sida eller artikel |
@@ -45,6 +46,10 @@ git config core.hooksPath .githooks
 | `docs/poc/verktyg.sh` | Visar att publiceringskontrollen larmar |
 | `docs/poc/natvakt.mjs` | Laddas med `node --import`; stoppar Node-anslutningar till annat än 127.0.0.1 |
 | `docs/poc/url_lokalt.py` | Kör `--url` mot den lokala TLS-servern; stoppar alla andra värdnamn |
+| `docs/poc/fuzz_sokvag.py VÄRD:PORT ROT` | Begär varje planterad hemlig fil i drygt tusen varianter; kör mot alla tre lager (879x, 889x, 899x) |
+| `docs/poc/fuzz_ren.mjs [REF] [ANTAL] [FRÖ]` | Egenskapsprov av `ren()`; `RESERV=1` provar reservgrenen |
+| `docs/poc/mutation.py RIGG` | Tar bort varje direktiv i `.htaccess` och ser om proven märker det |
+| `docs/poc/klient2.mjs` | Webbläsarprov för andra omgången, bland annat guidens alla kombinationer |
 
 Ordningen för en fullständig körning står i rapportens [Bilaga A](sakerhetsrapport.md#bilaga-a-reproducera).
 
@@ -66,7 +71,13 @@ Nya prov läggs i `docs/poc/`. Node-skript körs alltid med `natvakt.mjs`; Pytho
 | 10 | Webbläsarprov över http | `upgrade-insecure-requests` skriver om underresurser till https och de laddas inte | `tls.sh` | – |
 | 11 | Filtrera bort alla konsolvarningar | Döljer verkliga fel | Filtrera bara Permissions-Policy-varningarna för de sju kända namnen | F11 |
 | 12 | Tolka visad PHP-källkod som läckage i produktion | Provmiljön har inte PHP; i produktion körs filen | Bedöm som kodkörning | 2.3 |
-| 13 | Återanvända fynd-ID | Nummer i tidigare utkast och borttagna ID:n förväxlas | Nästa lediga: **F17, K13, R06, Ö4**. K10 och R01 är uttagna (ingår i F15 och F10). | 1 |
+| 13 | Återanvända fynd-ID | Nummer i tidigare utkast och borttagna ID:n förväxlas | Nästa lediga: **F24, K15, R07, Ö4**. K10 och R01 är uttagna (ingår i F15 och F10). | 1 |
+| 14 | Dra slutsatsen "åtgärdat" av utvalda exempel | F04, F06 och K03 rapporterades som åtgärdade och hade ändå luckor. Proven begärde bara det åtgärden var skriven för. | Fuzzning och egenskapsprov efter varje ändring av spärrar eller `ren()` | 7 |
+| 15 | Prova två skyddslager i samma instans | mod_rewrite och mod_alias gör samma sak och döljer varandras luckor | Instanserna 889x (bara mod_alias) och 899x (bara mod_rewrite) | 7 |
+| 16 | Lägga till en skyddsrad utan att visa att den gör något | Tre `ErrorDocument`-rader från första omgången kunde aldrig ge effekt (F23) | `mutation.py`: en ny rad ska märkas av proven eller få ett skäl i listan `KANDA` | 7 |
+| 17 | Slumptal med `fro * 1103515245` i JavaScript | Produkten överskrider 2^53 och urvalet blir snävt; första fuzzkörningen missade därför hela teckenområden | Generatorn i `fuzz_ren.mjs`, som räknar med `Math.imul` | – |
+| 18 | `response.headers()` i Playwright när en header förekommer flera gånger | Värdena slås ihop med radbrytning; skickas de vidare till `route.fulfill` hänger sidan | `response.headerValues(namn)` | – |
+| 19 | Räkna med att webbläsaren i den tillfälliga mappen finns kvar | Den försvann mellan två körningar samma dag | Installera om enligt avsnitt 3 | – |
 
 ---
 
@@ -111,6 +122,7 @@ Kvar med avsikt:
 | Datum | Version (före → efter) | Omfattning | Miljö och verktyg | Fynd | Avvikelser |
 |---|---|---|---|---|---|
 | 2026-11-16 | `814de48` → `b851352` | `.htaccess`, all HTML, CSS och JavaScript, innehållspåståenden, förråd | `docs/poc/`; lokal Apache 2.4.58, headless Chromium, Node 24, Python 3 | F01–F16, K01–K12, R02–R05, Ö1–Ö3 | Oavsiktliga GET-anrop mot produktion (rapport avsnitt 6) |
+| 2026-11-16 | `214a46e` → arbetskopian efter andra omgången | `.htaccess`, `ren()` i `main.js`, publiceringskontrollen | Som ovan, plus `fuzz_sokvag.py`, `fuzz_ren.mjs`, `mutation.py`, `klient2.mjs`; rigg med tre lager | F17–F23, K13, R06 | Inga. 0 nätvaktsträffar. |
 | | | | | | |
 | | | | | | |
 
