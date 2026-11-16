@@ -7,9 +7,11 @@
    DOM, ingenting skickas och ingenting sparas i webbläsaren.
    ================================================================= */
 
+/* Sidan ska aldrig visas i en ram. Den döljs alltid; utbrytningen är
+   ett försök, inte en förutsättning (den kan nekas tyst i en sandlåda). */
 if (window.top !== window.self) {
-  try { window.top.location = window.self.location; }
-  catch (e) { document.documentElement.style.display = 'none'; }
+  document.documentElement.hidden = true;
+  try { window.top.location = window.self.location; } catch (e) { /* förblir dold */ }
 }
 
 (function () {
@@ -44,7 +46,7 @@ if (window.top !== window.self) {
       incident: ['kontinuitet', 'genomgang']
     };
     var GRUNDORDNING = ['genomgang', 'nis2', 'klassning', 'kontinuitet', 'policyer', 'inkop'];
-    var tjanst = {};
+    var tjanst = Object.create(null);
     document.querySelectorAll('[data-t]').forEach(function (li) { tjanst[li.dataset.t] = li; });
     var ovrigtRubrik = document.getElementById('ovriga-rubrik');
     var arende = document.getElementById('k-arende');
@@ -139,9 +141,19 @@ if (window.top !== window.self) {
     };
     if (!falt.namn || !falt.org || !falt.arende || !falt.tel) { return; }
 
-    /* En rad per fält: styrtecken och radbrytningar tas bort, längden kapas. */
+    /* En rad per fält: styrtecken och alla radbrytare (även NEL, U+2028
+       och U+2029) blir mellanslag. Riktningsstyrning och osynliga tecken
+       tas bort så att ämnesraden inte kan förvanskas. Ensamma surrogat
+       kastas och längden kapas per tecken, annars kan ett kluvet
+       surrogatpar få encodeURIComponent att kasta fel. */
     function ren(v) {
-      return String(v || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 120);
+      var s = String(v || '')
+        .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ')
+        .replace(/[\u00ad\u061c\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufff9-\ufffb]/g, '');
+      var tecken = Array.from(s).filter(function (c) {
+        return !(c.length === 1 && c >= '\ud800' && c <= '\udfff');
+      });
+      return Array.from(tecken.join('').trim()).slice(0, 120).join('');
     }
 
     function uppdatera() {
@@ -193,7 +205,7 @@ if (window.top !== window.self) {
   /* ---------- Menyn markerar aktuell sektion (startsidan) ---------- */
   (function () {
     if (!('IntersectionObserver' in window)) { return; }
-    var lankar = {};
+    var lankar = Object.create(null);
     document.querySelectorAll('.nav-links a[href^="#"]').forEach(function (a) {
       lankar[a.getAttribute('href').slice(1)] = a;
     });

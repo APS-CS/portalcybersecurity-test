@@ -18,6 +18,16 @@ ErrorDocument 404 /404.html
 ErrorDocument 405 /404.html
 ErrorDocument 410 /404.html
 ErrorDocument 500 /404.html
+# Övriga felkoder som går att framkalla utifrån (t.ex. 416 med en
+# Range-header) ska inte visa Apaches standardsida med serversignatur.
+ErrorDocument 401 /404.html
+ErrorDocument 406 /404.html
+ErrorDocument 412 /404.html
+ErrorDocument 414 /404.html
+ErrorDocument 415 /404.html
+ErrorDocument 416 /404.html
+ErrorDocument 501 /404.html
+ErrorDocument 503 /404.html
 
 # ---------- 3. Rotfallback ----------
 # Alla bilder ligger i /bilder/, men vissa klienter hämtar dessa
@@ -31,19 +41,30 @@ ErrorDocument 500 /404.html
   RedirectMatch 301 ^/og-image\.png$ https://portalcs.se/bilder/og-image.png
   RedirectMatch 301 ^/(integritetspolicy|leverantorsinfo|sarbarhetsrapportering)$ https://portalcs.se/$1.html
   RedirectMatch 404 ^/(js|css|bilder)/?$
+  # Äldre sökväg för security.txt (RFC 9116 avsnitt 3).
+  RedirectMatch 301 ^/security\.txt$ https://portalcs.se/.well-known/security.txt
+  # Reservskydd om mod_rewrite saknas (samma mönster som avsnitt 7).
+  # När mod_rewrite finns hinner dess regler före och de här nås aldrig.
+  RedirectMatch 404 "(^|/)\.(?!well-known(/|$))"
+  RedirectMatch 404 "(?i)(^|/)(_mall\.html|README\.md|SECURITY\.md|test|docs|node_modules|__pycache__)(/|$)"
 </IfModule>
 
 # ---------- 4. Teckenkodning ----------
 AddDefaultCharset UTF-8
-AddType text/plain .txt
-AddType application/manifest+json .webmanifest
+<IfModule mod_mime.c>
+  AddType text/plain .txt
+  AddType application/manifest+json .webmanifest
+</IfModule>
 
 
 # ---------- 5. Säkerhetsheaders ----------
 <IfModule mod_headers.c>
   # Full CSP. Skillnaden mot meta-taggen är frame-ancestors, som
-  # bara kan sättas via HTTP-header.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'; worker-src 'none'; media-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types portal-html"
+  # bara kan sättas via HTTP-header. default-src är 'none': varje
+  # resurstyp sajten använder står uttryckligen, allt annat nekas.
+  # trusted-types 'none': inga policyer får skapas, eftersom skripten
+  # aldrig skriver HTML till DOM.
+  Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'none'; media-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'"
 
   Header always set X-Frame-Options "DENY"
 
@@ -54,6 +75,8 @@ AddType application/manifest+json .webmanifest
   Header always set Cross-Origin-Resource-Policy "same-origin"
   Header always set Cross-Origin-Embedder-Policy "require-corp"
   Header always set X-Permitted-Cross-Domain-Policies "none"
+  # Ingen DNS-uppslagning av externa länkar innan besökaren klickar.
+  Header always set X-DNS-Prefetch-Control "off"
   
   # HSTS. Se intern README-LOOPIA.md innan det höjs.
   # includeSubDomains och preload är MEDVETET utelämnade eftersom
@@ -88,6 +111,13 @@ AddType application/manifest+json .webmanifest
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Endast GET och HEAD behövs på en statisk sajt (ASVS 14.5.1).
+  # Det andra villkoret hindrar att regeln slår till på den interna
+  # omdirigeringen till felsidan.
+  RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteRule ^ - [R=405,L]
+
   # Tvinga HTTPS. Båda villkoren måste vara uppfyllda för omdirigering:
   # ligger TLS-avslutningen i en proxy framför Apache är HTTPS "off" men
   # X-Forwarded-Proto "https", och då får regeln inte slå till (annars
@@ -108,7 +138,9 @@ AddType application/manifest+json .webmanifest
   # Utvecklingsfiler utan inledande punkt.
   RewriteRule (^|/)(_mall\.html|README\.md|SECURITY\.md|_config\.yml|_headers)$ - [NC,R=404,L]
   RewriteRule (^|/)(test|docs|__pycache__|node_modules)(/|$) - [NC,R=404,L]
-  RewriteRule \.(md|py|pyc|mjs|sh|bak|orig|swp|zip|bundle|log|sql)$ - [NC,R=404,L]
+  # Säkerhetskopior, arkiv, konfiguration, nyckelmaterial och PHP.
+  # Ingen publik fil har någon av ändelserna.
+  RewriteRule (\.(md|py|pyc|mjs|sh|bak|orig|old|save|tmp|temp|swp|swo|zip|tar|gz|tgz|bz2|xz|7z|rar|bundle|log|sql|sqlite|db|env|ini|conf|cfg|yml|yaml|toml|lock|pem|key|asc|gpg|kdbx|map|php|phps|phtml|phar)|~)$ - [NC,R=404,L]
 
   # artiklar bor i artiklar.html; mappen artiklar/ innehåller bara artiklarna.
   # Måste ligga före katalogregeln, annars fångar -d den och ger 404.

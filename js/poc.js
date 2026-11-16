@@ -13,6 +13,7 @@
   var steg = Array.prototype.slice.call(document.querySelectorAll('.rull-steg [data-steg]'));
   if (!yta || !yta.getContext || !steg.length) { return; }
   var ctx = yta.getContext('2d');
+  if (!ctx) { return; }   // ritytan kan vara spärrad; då visas bara texten
   var mindreRorelse = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   var ANTAL = 60, KOL = 10, RADER = 6;

@@ -7,3 +7,23 @@ docs/
 test/
 __pycache__/
 *.pyc
+# Hemligheter och nyckelmaterial ska aldrig checkas in.
+.env
+.env.*
+*.pem
+*.key
+*.asc
+*.gpg
+*.kdbx
+sftp.json
+.ftpconfig
+# Editor- och säkerhetskopior.
+*~
+*.bak
+*.orig
+*.old
+*.swp
+*.swo
+*.tmp
+*.log
+.idea/

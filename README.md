@@ -37,13 +37,13 @@ MITRE ATT&CK som utgångspunkt:
 
 | Skydd | Vad det gör |
 |---|---|
-| Strikt Content-Security-Policy på varje sida | Allt innehåll får bara laddas från egen domän. `connect-src 'none'` stänger fetch, XHR, WebSocket och beacon, alltså de vanliga vägarna att skicka ut data i bakgrunden. Navigering går inte att stänga med CSP, det finns inget direktiv för det som webbläsare implementerar. |
-| Trusted Types (`portal-html`-policy) | I webbläsare med stöd vägrar DOM ta emot HTML som inte gått genom sajtens namngivna policy. Policyn skapas i `js/partials.js`, exporteras inte och släpper bara igenom de tre färdiga mallarna (sidhuvud och två sidfötter). Allt annat kastar fel. |
-| Ingen HTML-tolkning av data (`el`/`safeUrl` i `js/main.js`) | Artikellistan byggs med `createElement` och `textContent`, så artikeldata kan aldrig bli markup; endast `https:`/`mailto:` och relativa länkar släpps igenom |
+| Strikt Content-Security-Policy på varje sida | Utgångsläget är `default-src 'none'`; skript, stilar, bilder och manifest får bara laddas från egen domän och allt annat nekas. `connect-src 'none'` stänger fetch, XHR, WebSocket och beacon, alltså de vanliga vägarna att skicka ut data i bakgrunden. Navigering går inte att stänga med CSP, det finns inget direktiv för det som webbläsare implementerar. |
+| Trusted Types (`trusted-types 'none'`) | I webbläsare med stöd vägrar DOM ta emot HTML-strängar över huvud taget. Inga policyer får skapas, eftersom skripten aldrig skriver HTML till DOM. |
+| Ingen HTML-tolkning av data (`js/main.js`) | Sidhuvud, sidfot och artikellistor står direkt i HTML. Skripten ändrar bara med `textContent`, `setAttribute` och flytt av befintliga element. Fälten i mejlförberedaren rensas från styrtecken och kodas med `encodeURIComponent` innan de hamnar i `mailto:`-länken |
 | Automatiska kontroller (`test/site_test.py`) | Verifierar före uppladdning att CSP är identisk på alla sidor och i `.htaccess`, att ingen inbäddad kod eller tredjepartsresurs smugit in, att länkar, sitemap och artikelregister stämmer och att `security.txt` inte håller på att löpa ut |
 | Systemtypsnitt — inga typsnittsfiler | Besökaren laddar ingenting; CSP:n sätter `font-src 'none'` |
 | Referrer-Policy + clickjacking-spärr | Begränsar informationsläckage och inramning av sajten |
-| `.htaccess` | HTTP-säkerhetsheaders (HSTS, `frame-ancestors`, `nosniff` m.m.), blockering av interna filer och avstängd kataloglistning — aktiv i produktion på Loopia (Apache 2.4) |
+| `.htaccess` | HTTP-säkerhetsheaders (HSTS, `frame-ancestors`, `nosniff` m.m.), endast GET och HEAD, blockering av interna filer, säkerhetskopior och nyckelmaterial samt avstängd kataloglistning — aktiv i produktion på Loopia (Apache 2.4) |
 | `.well-known/security.txt` + `SECURITY.md` | Tydlig kanal för att rapportera sårbarheter (RFC 9116) |
 
 Hittar du ett säkerhetsproblem? Se [SECURITY.md](SECURITY.md).
