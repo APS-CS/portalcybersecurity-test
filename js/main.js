@@ -274,7 +274,7 @@ if (window.top !== window.self) {
     giltig = giltig && BOKSTAV.every(function (b) {
       var r = kropp.querySelector('[data-a="' + b + '"]');
       return r && r.querySelector('th') && r.querySelectorAll('td').length >= 3
-        && skiss.querySelector('.karta .pkt-' + b + ' text');
+        && skiss.querySelectorAll('.karta .pkt-' + b + ' circle').length >= 2;
     });
     var nu = giltig ? P.standard : '';
     var sortering = 'effekt';
@@ -318,7 +318,7 @@ if (window.top !== window.self) {
       var f = sorterad(rader, sortering)[0];
       if (!f || !heltal(f.effekt) || !heltal(f.kostnad)) { return ''; }
       return sortering === 'kostnad'
-        ? 'Dyrast först: ' + f.namn + ' görs först. Den kostar mest men ger bara ' + ADJ[f.effekt] + ' effekt.'
+        ? 'Dyrast först: ' + f.namn + ' görs först. Den kostar mest men ' + (f.effekt <= 3 ? 'ger bara ' + ADJ[f.effekt] + ' effekt.' : 'ger ändå inte störst effekt.')
         : 'Störst effekt först: ' + f.namn + ' görs först. Den ger ' + ADJ[f.effekt] + ' effekt till ' + ADJ[f.kostnad] + ' kostnad.';
     }
 
@@ -349,7 +349,7 @@ if (window.top !== window.self) {
         if (!rad || !punkt) { return; }
         rad.dataset.effekt = String(x.effekt);
         rad.dataset.kostnad = String(x.kostnad);
-        sattText(rad.querySelector('th'), b.toUpperCase() + '. ' + x.namn + ' ');
+        sattText(rad.querySelector('th'), x.namn + ' ');
         var celler = rad.querySelectorAll('td');
         [[celler[1], x.effekt], [celler[2], x.kostnad]].forEach(function (c) {
           if (!c[0]) { return; }
@@ -360,53 +360,11 @@ if (window.top !== window.self) {
         });
         var p = xy(x);
         punkt.querySelectorAll('circle').forEach(function (c) { c.setAttribute('cx', String(p[0])); c.setAttribute('cy', String(p[1])); });
-        punkter.push({ effekt: x.effekt, kostnad: x.kostnad, p: p, text: punkt.querySelector('text') });
+        punkter.push({ effekt: x.effekt, kostnad: x.kostnad, p: p });
       });
-      var linjer = [];
       [['.vag-effekt', 'effekt'], ['.vag-kostnad', 'kostnad']].forEach(function (v) {
-        var s = sorterad(punkter, v[1]);
-        for (var i = 1; i < s.length; i++) { linjer.push([s[i - 1].p, s[i].p]); }
         var linje = skiss.querySelector('.karta ' + v[0]);
-        if (linje) { linje.setAttribute('points', s.map(function (q) { return q.p.join(','); }).join(' ')); }
-      });
-      placeraBokstaver(punkter, linjer);
-    }
-
-    /* Bokstaven vid varje punkt får den första av sex platser där den
-       inte korsar en linje (någon av de två), en annan punkt, en tidigare
-       placerad bokstav eller kanten. Båda linjerna räknas, så att
-       bokstäverna står still när sorteringen byts. */
-    var PLATSER = [[10, -8, 'start'], [10, 4.5, 'start'], [-10, -8, 'end'],
-                   [-10, 4.5, 'end'], [10, 17, 'start'], [-10, 17, 'end']];
-    function placeraBokstaver(punkter, linjer) {
-      var upptagna = [];
-      function fri(r) {
-        if (r[0] < 37 || r[2] > 262 || r[1] < -6 || r[3] > 188) { return false; }
-        var traff = function (x, y) { return x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]; };
-        for (var i = 0; i < linjer.length; i++) {
-          var a = linjer[i][0], b = linjer[i][1];
-          for (var t = 0; t <= 1; t += 0.02) {
-            if (traff(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)) { return false; }
-          }
-        }
-        for (var j = 0; j < punkter.length; j++) {
-          var q = punkter[j].p;
-          if (q[0] + 5 >= r[0] && q[0] - 5 <= r[2] && q[1] + 5 >= r[1] && q[1] - 5 <= r[3]) { return false; }
-        }
-        return upptagna.every(function (u) { return u[2] < r[0] || u[0] > r[2] || u[3] < r[1] || u[1] > r[3]; });
-      }
-      punkter.forEach(function (q) {
-        if (!q.text) { return; }
-        var val = PLATSER[0], ruta = null;
-        for (var i = 0; i < PLATSER.length; i++) {
-          var x = q.p[0] + PLATSER[i][0], y = q.p[1] + PLATSER[i][1];
-          var r = PLATSER[i][2] === 'start' ? [x - 1, y - 11, x + 10, y + 1] : [x - 10, y - 11, x + 1, y + 1];
-          if (fri(r)) { val = PLATSER[i]; ruta = r; break; }
-        }
-        if (ruta) { upptagna.push(ruta); }
-        q.text.setAttribute('x', String(q.p[0] + val[0]));
-        q.text.setAttribute('y', String(q.p[1] + val[1]));
-        q.text.setAttribute('text-anchor', val[2]);
+        if (linje) { linje.setAttribute('points', sorterad(punkter, v[1]).map(function (q) { return q.p.join(','); }).join(' ')); }
       });
     }
 

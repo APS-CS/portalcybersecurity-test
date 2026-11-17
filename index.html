@@ -245,7 +245,7 @@
         </div>
 
         <figure class="skiss" data-sort="effekt" aria-labelledby="skiss-rubrik">
-            <h3 class="skiss-rubrik" id="skiss-rubrik">Det viktigaste först, i ett exempel</h3>
+            <h3 class="skiss-rubrik" id="skiss-rubrik">Det viktigaste först</h3>
             <figcaption class="skiss-not">Principskiss med fem exempel på åtgärder. Effekt och kostnad är illustrativa bedömningar, inte mätvärden. Exemplet följer det ni valt eller svarat ovan. Annars visas ett allmänt exempel.</figcaption>
             <div class="skiss-val-rad kraver-js">
               <fieldset class="skiss-val">
@@ -267,33 +267,33 @@
               <tbody id="prio-rader">
                 <tr data-a="a" data-effekt="5" data-kostnad="1">
                   <td class="ordning"></td>
-                  <th scope="row">A. Automatiska säkerhetsuppdateringar <span class="borja">Börja här</span></th>
+                  <th scope="row">Automatiska säkerhetsuppdateringar <span class="borja">Börja här</span></th>
                   <td><span class="matare" data-v="5" aria-hidden="true"></span>Mycket hög</td>
                   <td><span class="matare matare--kostnad" data-v="1" aria-hidden="true"></span>Mycket låg</td>
                 </tr>
                 <tr data-a="b" data-effekt="5" data-kostnad="2">
                   <td class="ordning"></td>
-                  <th scope="row">B. Tvåfaktorsinloggning och lösenordshanterare på e-post och bokföring <span class="borja">Börja här</span></th>
+                  <th scope="row">Flerfaktorsinloggning och lösenordshanterare för viktiga system <span class="borja">Börja här</span></th>
                   <td><span class="matare" data-v="5" aria-hidden="true"></span>Mycket hög</td>
                   <td><span class="matare matare--kostnad" data-v="2" aria-hidden="true"></span>Låg</td>
                 </tr>
                 <tr data-a="c" data-effekt="4" data-kostnad="2">
                   <td class="ordning"></td>
-                  <th scope="row">C. Backup som testats genom återläsning <span class="borja">Börja här</span></th>
+                  <th scope="row">Backup som testats genom återläsning <span class="borja">Börja här</span></th>
                   <td><span class="matare" data-v="4" aria-hidden="true"></span>Hög</td>
                   <td><span class="matare matare--kostnad" data-v="2" aria-hidden="true"></span>Låg</td>
                 </tr>
-                <tr data-a="d" data-effekt="3" data-kostnad="1">
+                <tr data-a="d" data-effekt="4" data-kostnad="5">
                   <td class="ordning"></td>
-                  <th scope="row">D. Ring tillbaka vid ändrade betalningsuppgifter <span class="borja">Börja här</span></th>
+                  <th scope="row">Köpt övervakning dygnet runt <span class="borja">Börja här</span></th>
+                  <td><span class="matare" data-v="4" aria-hidden="true"></span>Hög</td>
+                  <td><span class="matare matare--kostnad" data-v="5" aria-hidden="true"></span>Mycket hög</td>
+                </tr>
+                <tr data-a="e" data-effekt="3" data-kostnad="1">
+                  <td class="ordning"></td>
+                  <th scope="row">Ring tillbaka vid ändrade betalningsuppgifter <span class="borja">Börja här</span></th>
                   <td><span class="matare" data-v="3" aria-hidden="true"></span>Medel</td>
                   <td><span class="matare matare--kostnad" data-v="1" aria-hidden="true"></span>Mycket låg</td>
-                </tr>
-                <tr data-a="e" data-effekt="3" data-kostnad="5">
-                  <td class="ordning"></td>
-                  <th scope="row">E. Köpt övervakning dygnet runt <span class="borja">Börja här</span></th>
-                  <td><span class="matare" data-v="3" aria-hidden="true"></span>Medel</td>
-                  <td><span class="matare matare--kostnad" data-v="5" aria-hidden="true"></span>Mycket hög</td>
                 </tr>
               </tbody>
             </table>
@@ -301,21 +301,21 @@
                 <path class="karta-axel" d="M34 6V190H254"/>
                 <text class="karta-etikett" x="40" y="0">Effekt</text>
                 <text class="karta-etikett" x="254" y="208" text-anchor="end">Kostnad</text>
-                <polyline class="karta-vag vag-effekt" pathLength="1" points="54,26 100,26 100,62 54,98 238,98"/>
-                <polyline class="karta-vag vag-kostnad" pathLength="1" points="238,98 100,26 100,62 54,26 54,98"/>
-                <g class="karta-pkt pkt-a forst"><circle class="karta-ring" cx="54" cy="26" r="10"/><circle class="karta-prick" cx="54" cy="26" r="4.5"/><text x="64" y="18" text-anchor="start">A</text></g>
-                <g class="karta-pkt pkt-b"><circle class="karta-ring" cx="100" cy="26" r="10"/><circle class="karta-prick" cx="100" cy="26" r="4.5"/><text x="110" y="18" text-anchor="start">B</text></g>
-                <g class="karta-pkt pkt-c"><circle class="karta-ring" cx="100" cy="62" r="10"/><circle class="karta-prick" cx="100" cy="62" r="4.5"/><text x="110" y="54" text-anchor="start">C</text></g>
-                <g class="karta-pkt pkt-d"><circle class="karta-ring" cx="54" cy="98" r="10"/><circle class="karta-prick" cx="54" cy="98" r="4.5"/><text x="64" y="115" text-anchor="start">D</text></g>
-                <g class="karta-pkt pkt-e"><circle class="karta-ring" cx="238" cy="98" r="10"/><circle class="karta-prick" cx="238" cy="98" r="4.5"/><text x="248" y="90" text-anchor="start">E</text></g>
+                <polyline class="karta-vag vag-effekt" pathLength="1" points="54,26 100,26 100,62 238,62 54,98"/>
+                <polyline class="karta-vag vag-kostnad" pathLength="1" points="238,62 100,26 100,62 54,26 54,98"/>
+                <g class="karta-pkt pkt-a forst"><circle class="karta-ring" cx="54" cy="26" r="10"/><circle class="karta-prick" cx="54" cy="26" r="4.5"/></g>
+                <g class="karta-pkt pkt-b"><circle class="karta-ring" cx="100" cy="26" r="10"/><circle class="karta-prick" cx="100" cy="26" r="4.5"/></g>
+                <g class="karta-pkt pkt-c"><circle class="karta-ring" cx="100" cy="62" r="10"/><circle class="karta-prick" cx="100" cy="62" r="4.5"/></g>
+                <g class="karta-pkt pkt-d"><circle class="karta-ring" cx="238" cy="62" r="10"/><circle class="karta-prick" cx="238" cy="62" r="4.5"/></g>
+                <g class="karta-pkt pkt-e"><circle class="karta-ring" cx="54" cy="98" r="10"/><circle class="karta-prick" cx="54" cy="98" r="4.5"/></g>
               </svg>
             </div>
-            <p class="skiss-status" id="skiss-status" role="status">Störst effekt först: A. Automatiska säkerhetsuppdateringar görs först. Den ger mycket hög effekt till mycket låg kostnad.</p>
+            <p class="skiss-status" id="skiss-status" role="status">Störst effekt först: Automatiska säkerhetsuppdateringar görs först. Den ger mycket hög effekt till mycket låg kostnad.</p>
           </figure>
       </div>
     </section>
 
-    <!-- ARTIKLAR OCH UNDERLAG: det som styrker arbetssättet -->
+    <!-- ARTIKLAR -->
     <section id="artiklar" aria-labelledby="artiklar-rubrik">
       <div class="container">
         <div class="sektionshuvud sektionshuvud--rad">
@@ -327,60 +327,61 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a></p>
         </div>
-        <div class="artiklar-grid">
-          <div class="article-list">
-            <a class="article-row" href="artiklar/fable-5-2-sakerhetsgranskning.html" data-kategori="Projekt">
-              <div class="row-meta">
-                <span class="cat">Projekt</span>
-                <time datetime="2026-11-14">14 nov 2026</time>
-                <span aria-hidden="true">·</span>
-                <span>8 min</span>
-              </div>
-              <h3>Claude Fable 5.2 som stöd vid säkerhetsgranskning</h3>
-              <p>Claude Fable 5.2 användes för att granska webbplatsens säkerhet. Här beskrivs modellens styrkor och begränsningar, hur tekniken kan användas för både angrepp och försvar och vilka lärdomar företag kan dra.</p>
-            </a>
-            <a class="article-row" href="artiklar/ai-drivna-cyberhot-iva-rapport.html" data-kategori="Cyberhot">
-              <div class="row-meta">
-                <span class="cat">Cyberhot</span>
-                <time datetime="2026-08-16">16 aug 2026</time>
-                <span aria-hidden="true">·</span>
-                <span>4 min</span>
-              </div>
-              <h3>AI-drivna cyberhot: vad IVA:s rapport betyder för er</h3>
-              <p>IVA:s rapport pekar på att AI framför allt förändrar takten och skalan i cyberangrepp. Här är vad det betyder och fem saker att börja med.</p>
-            </a>
-            <a class="article-row" href="artiklar/lagspelare-i-ett-stort-lag.html" data-kategori="Beredskap">
-              <div class="row-meta">
-                <span class="cat">Beredskap</span>
-                <time datetime="2026-07-16">16 jul 2026</time>
-                <span aria-hidden="true">·</span>
-                <span>4 min</span>
-              </div>
-              <h3>Lagspelare i ett väldigt stort lag</h3>
-              <p>Civilt försvar handlar sällan om hjälteinsatser. Det handlar om en vardag som fungerar även när något stör och om vad vi faktiskt kan göra.</p>
-            </a>
+        <div class="article-list">
+          <a class="article-row" href="artiklar/fable-5-2-sakerhetsgranskning.html" data-kategori="Projekt">
+            <div class="row-meta">
+              <span class="cat">Projekt</span>
+              <time datetime="2026-11-14">14 nov 2026</time>
+              <span aria-hidden="true">·</span>
+              <span>8 min</span>
+            </div>
+            <h3>Claude Fable 5.2 som stöd vid säkerhetsgranskning</h3>
+            <p>Claude Fable 5.2 användes för att granska webbplatsens säkerhet. Här beskrivs modellens styrkor och begränsningar, hur tekniken kan användas för både angrepp och försvar och vilka lärdomar företag kan dra.</p>
+          </a>
+          <a class="article-row" href="artiklar/ai-drivna-cyberhot-iva-rapport.html" data-kategori="Cyberhot">
+            <div class="row-meta">
+              <span class="cat">Cyberhot</span>
+              <time datetime="2026-08-16">16 aug 2026</time>
+              <span aria-hidden="true">·</span>
+              <span>4 min</span>
+            </div>
+            <h3>AI-drivna cyberhot: vad IVA:s rapport betyder för er</h3>
+            <p>IVA:s rapport pekar på att AI framför allt förändrar takten och skalan i cyberangrepp. Här är vad det betyder och fem saker att börja med.</p>
+          </a>
+          <a class="article-row" href="artiklar/lagspelare-i-ett-stort-lag.html" data-kategori="Beredskap">
+            <div class="row-meta">
+              <span class="cat">Beredskap</span>
+              <time datetime="2026-07-16">16 jul 2026</time>
+              <span aria-hidden="true">·</span>
+              <span>4 min</span>
+            </div>
+            <h3>Lagspelare i ett väldigt stort lag</h3>
+            <p>Civilt försvar handlar sällan om hjälteinsatser. Det handlar om en vardag som fungerar även när något stör och om vad vi faktiskt kan göra.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNDERLAG: ramverk och dokument för den som bedömer oss -->
+    <section id="underlag" class="alt-bg" aria-labelledby="underlag-rubrik">
+      <div class="container">
+        <div class="sektionshuvud">
+          <p class="eyebrow">Underlag</p>
+          <h2 class="stor-rubrik" id="underlag-rubrik">Det vi arbetar efter</h2>
+        </div>
+        <div class="underlag">
+          <div class="underlag-del">
+            <h3>Ramverk</h3>
+            <p>Arbetet utgår från ISO/IEC 27001 och ISO/IEC 27002 för styrning av informationssäkerhet, CIS Controls v8 för tekniska skyddsåtgärder och NIST:s ramverk för struktur i risk- och incidentarbetet.</p>
+            <p>Portal Cybersecurity är inte certifierat mot någon av standarderna. De används som referens för det egna arbetet och som gemensamt språk i uppdrag, inte som ett intyg.</p>
           </div>
-          <div class="underlag underlag--spalt">
-            <div class="underlag-del">
-              <h3>Ramverk</h3>
-              <blockquote>
-                <p>Arbetet utgår från ISO/IEC 27001 och ISO/IEC 27002 för styrning av informationssäkerhet, CIS Controls v8 för tekniska skyddsåtgärder och NIST:s ramverk för struktur i risk- och incidentarbetet.</p>
-                <p>Portal Cybersecurity är inte certifierat mot någon av standarderna. De används som referens för det egna arbetet och som gemensamt språk i uppdrag, inte som ett intyg.</p>
-              </blockquote>
-              <p>Källa: <a class="textlank" href="leverantorsinfo.html">Leverantörsinformation</a></p>
-            </div>
-            <div class="underlag-del">
-              <h3>Underlag</h3>
-              <ul class="underlag-lista">
-                <li><a href="leverantorsinfo.html">Leverantörsinformation</a><span>Underlag för leverantörsbedömning av Portal Cybersecurity.</span></li>
-                <li><a href="sarbarhetsrapportering.html">Sårbarhetsrapportering</a><span>Så rapporterar du en sårbarhet på portalcs.se.</span></li>
-                <li><a href="integritetspolicy.html">Integritetspolicy</a><span>Så här behandlar vi dina uppgifter</span></li>
-              </ul>
-            </div>
-            <div class="underlag-del">
-              <h3>Referenser</h3>
-              <p class="platshallare"><strong>Platshållare</strong> Här visas referensuppdrag när det finns uppdrag som får nämnas.</p>
-            </div>
+          <div class="underlag-del">
+            <h3>Dokument</h3>
+            <ul class="underlag-lista">
+              <li><a href="leverantorsinfo.html">Leverantörsinformation</a><span>Underlag för leverantörsbedömning av Portal Cybersecurity.</span></li>
+              <li><a href="sarbarhetsrapportering.html">Sårbarhetsrapportering</a><span>Så rapporterar du en sårbarhet på portalcs.se.</span></li>
+              <li><a href="integritetspolicy.html">Integritetspolicy</a><span>Så här behandlar vi dina uppgifter.</span></li>
+            </ul>
           </div>
         </div>
       </div>

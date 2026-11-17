@@ -441,17 +441,14 @@ section { padding: var(--section) 0; }
 .filter-btn[aria-pressed="true"]::before { content: "✓ "; }
 
 /* ===================== UNDERLAG (trovärdighet) ===================== */
-.underlag { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem 2.5rem; margin-top: 3.5rem; }
-.underlag-del:first-child { grid-row: span 2; }
+.underlag { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem clamp(2.5rem, 6vw, 5.5rem); }
 .underlag-del { border-top: 2px solid var(--ink); padding-top: 1rem; }
 .underlag-del h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; letter-spacing: 0; margin-bottom: .6rem; }
 .underlag-del p, .underlag-del li { color: var(--ink-2); font-size: .98rem; }
-.underlag-del blockquote { margin: 0 0 .75rem; }
-.underlag-del blockquote p { margin-bottom: .6rem; }
+.underlag-del p { margin-bottom: .6rem; max-width: var(--measure); }
 .underlag-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
 .underlag-lista a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .underlag-lista span { display: block; }
-.textlank { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 @media (max-width: 900px) { .underlag { grid-template-columns: minmax(0, 1fr); } }
 
 /* Platshållare: innehåll som saknas och väntar på beslut. Ska inte
@@ -904,10 +901,6 @@ h2.stor-rubrik { margin-bottom: 0; }
 @media (max-width: 800px) { .tjanster--alla { grid-template-columns: minmax(0, 1fr); } }
 
 /* Artiklar till vänster, det som styrker arbetssättet till höger. */
-.artiklar-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3rem clamp(2.5rem, 6vw, 5.5rem); align-items: start; }
-.underlag--spalt { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
-.underlag--spalt .underlag-del:first-child { grid-row: auto; }
-@media (max-width: 900px) { .artiklar-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* Kontakt. */
 .kontakt .split > div > .fakta { margin-top: 0; }

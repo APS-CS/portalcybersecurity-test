@@ -587,14 +587,13 @@ def prioriteringar_lika(lok):
                        r'<th scope="row">([^<]*)<span class="borja">.*?</th>\s*'
                        r'<td><span class="matare" data-v="(\d)"[^>]*></span>([^<]*)</td>\s*'
                        r'<td><span class="matare matare--kostnad" data-v="(\d)"[^>]*></span>([^<]*)</td>' % b, fig, re.S)
-        vantat = (str(e), str(k), '%s. %s ' % (b.upper(), namn), str(e), ord_[e], str(k), ord_[k])
+        vantat = (str(e), str(k), '%s ' % namn, str(e), ord_[e], str(k), ord_[k])
         if not tr or tr.groups() != vantat:
             fel.append('DUBBLETT  skissens rad %s skiljer mellan prioriteringar.js och index.html' % b.upper())
-        # Bokstavens plats räknas fram av main.js och jämförs inte här.
         x, y = 8 + 46 * k, 26 + 36 * (5 - e)
         g = re.search(r'<g class="karta-pkt pkt-%s%s"><circle class="karta-ring" cx="%d" cy="%d" r="10"/>'
-                      r'<circle class="karta-prick" cx="%d" cy="%d" r="4.5"/><text [^>]*>%s</text></g>'
-                      % (b, ' forst' if i == 0 else '', x, y, x, y, b.upper()), fig)
+                      r'<circle class="karta-prick" cx="%d" cy="%d" r="4.5"/></g>'
+                      % (b, ' forst' if i == 0 else '', x, y, x, y), fig)
         if not g:
             fel.append('DUBBLETT  kartans punkt %s stämmer inte med prioriteringar.js' % b.upper())
 
@@ -605,7 +604,7 @@ def prioriteringar_lika(lok):
         if 'class="karta-vag %s" pathLength="1" points="%s"' % (klass, linje(nyckel)) not in fig:
             fel.append('DUBBLETT  kartans linje %s stämmer inte med prioriteringar.js' % klass)
     namn, e, k = rader[0]
-    status = ('Störst effekt först: A. %s görs först. Den ger %s effekt till %s kostnad.' % (namn, adj[e], adj[k]))
+    status = ('Störst effekt först: %s görs först. Den ger %s effekt till %s kostnad.' % (namn, adj[e], adj[k]))
     if '<p class="skiss-status" id="skiss-status" role="status">%s</p>' % status not in fig:
         fel.append('DUBBLETT  skissens statusrad stämmer inte med prioriteringar.js')
     if (html.count('<script src="js/prioriteringar.js">') != 1

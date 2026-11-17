@@ -1,5 +1,5 @@
 /* =================================================================
-   PRIORITERINGAR — DATA till "Det viktigaste först, i ett exempel"
+   PRIORITERINGAR — DATA till "Det viktigaste först"
    =================================================================
    Fem exempel med fem åtgärder vardera. Effekt och kostnad (1–5) är
    illustrativa bedömningar, inte mätvärden, och står så i bildtexten.
@@ -59,10 +59,10 @@ const PRIORITERINGAR = {
       alternativ: null,
       åtgärder: [
         { namn: "Automatiska säkerhetsuppdateringar", effekt: 5, kostnad: 1, källa: "NCSC 2022, åtgärd 1", verifierad: false },
-        { namn: "Tvåfaktorsinloggning och lösenordshanterare på e-post och bokföring", effekt: 5, kostnad: 2, källa: "NCSC 2022, åtgärd 2", verifierad: false },
+        { namn: "Flerfaktorsinloggning och lösenordshanterare för viktiga system", effekt: 5, kostnad: 2, källa: "NCSC 2022, åtgärd 2", verifierad: false },
         { namn: "Backup som testats genom återläsning", effekt: 4, kostnad: 2, källa: "NCSC 2022, åtgärd 5", verifierad: false },
-        { namn: "Ring tillbaka vid ändrade betalningsuppgifter", effekt: 3, kostnad: 1, källa: "LSB, Svårlurad; Polisen, Fakturabedrägeri", verifierad: false },
-        { namn: "Köpt övervakning dygnet runt", effekt: 3, kostnad: 5, källa: "NCSC 2022, åtgärd 10", verifierad: false }
+        { namn: "Köpt övervakning dygnet runt", effekt: 4, kostnad: 5, källa: "NCSC 2022, åtgärd 10", verifierad: false },
+        { namn: "Ring tillbaka vid ändrade betalningsuppgifter", effekt: 3, kostnad: 1, källa: "LSB, Svårlurad; Polisen, Fakturabedrägeri", verifierad: false }
       ]
     },
     {
@@ -71,7 +71,7 @@ const PRIORITERINGAR = {
       not: "Omfattas ni, krävs allt utom certifieringen av lagen och föreskrifterna. Exemplet visar i vilken ordning, inte vad som kan väljas bort.",
       alternativ: null,
       åtgärder: [
-        { namn: "Avgör om ni omfattas och anmäl er i så fall", effekt: 5, kostnad: 1, källa: "Cybersäkerhetslag (2025:1506) 2 kap. 2 §", verifierad: false },
+        { namn: "Avgör om ni omfattas av CSL (NIS2)", effekt: 5, kostnad: 1, källa: "Cybersäkerhetslag (2025:1506) 2 kap. 2 §", verifierad: false },
         { namn: "Utse samordnare och utbilda ledningen", effekt: 5, kostnad: 2, källa: "Utbildning: cybersäkerhetslag (2025:1506) 2 kap. 4 §. Samordnare: MCFFS 2026:11, 3 kap. 5 §", verifierad: false },
         { namn: "Incidentrutin för 24 och 72 timmar", effekt: 4, kostnad: 2, källa: "Cybersäkerhetslag (2025:1506) 2 kap. 5–6 §§", verifierad: false },
         { namn: "Säkerhetskrav i nya leverantörsavtal och, där det går, i befintliga", effekt: 4, kostnad: 4, källa: "MCFFS 2026:11, 4 kap. 1 §", verifierad: false },
@@ -86,7 +86,7 @@ const PRIORITERINGAR = {
       åtgärder: [
         { namn: "Samla kraven ni fått och läs reglerna kunden själv lyder under", effekt: 5, kostnad: 1, källa: "MCFFS 2026:11, 4 kap. 1 §", verifierad: false },
         { namn: "Färdigt svarsunderlag med bevis", effekt: 4, kostnad: 2, källa: "Egen bedömning", verifierad: false },
-        { namn: "Grundskydd: uppdateringar, tvåfaktorsinloggning och testad backup", effekt: 4, kostnad: 3, källa: "NCSC 2022, åtgärd 1, 2 och 5", verifierad: false },
+        { namn: "Grundskydd: uppdateringar, flerfaktorsinloggning och testad backup", effekt: 4, kostnad: 3, källa: "NCSC 2022, åtgärd 1, 2 och 5", verifierad: false },
         { namn: "Policy som beskriver hur ni faktiskt arbetar", effekt: 3, kostnad: 3, källa: "Egen bedömning", verifierad: false },
         { namn: "Certifiering mot ISO 27001", effekt: 3, kostnad: 5, källa: "Egen bedömning", verifierad: false }
       ]
@@ -113,8 +113,8 @@ const PRIORITERINGAR = {
         { namn: "Kontaktlista: vem larmar och vem bestämmer", effekt: 5, kostnad: 1, källa: "NCSC 2022, åtgärd 11", verifierad: false },
         { namn: "Liten övning vid bordet", effekt: 4, kostnad: 2, källa: "NCSC 2022, åtgärd 11; NCSC (UK) Exercise in a Box", verifierad: false },
         { namn: "Backup som testats genom återläsning", effekt: 4, kostnad: 3, källa: "NCSC 2022, åtgärd 5", verifierad: false },
-        { namn: "Rutin för att anmäla i tid", effekt: 3, kostnad: 2, källa: "Cybersäkerhetslag (2025:1506) 2 kap. 5–6 §§", verifierad: false },
-        { namn: "Övervakning dygnet runt", effekt: 3, kostnad: 5, källa: "NCSC 2022, åtgärd 10", verifierad: false }
+        { namn: "Övervakning dygnet runt", effekt: 4, kostnad: 5, källa: "NCSC 2022, åtgärd 10", verifierad: false },
+        { namn: "Rutin för att anmäla i tid", effekt: 3, kostnad: 2, källa: "Cybersäkerhetslag (2025:1506) 2 kap. 5–6 §§", verifierad: false }
       ]
     }
   ]

@@ -282,5 +282,8 @@ partner för akut hjälp ska en rad läggas överst i rutan: "Akut hjälp dygnet
 runt via vår partner [PARTNER], [KONTAKTVÄG]." Hänvisningarna till CERT-SE och
 IMY ska stå kvar under den.
 
+**Avsnittet Underlag (`index.html`).** När det finns uppdrag som får nämnas
+läggs en tredje del, "Referenser", till bredvid Ramverk och Dokument.
+
 Planerat: en egen incidentsida (`incident.html`). När den finns läggs en länk
 sist i rutan: "Mer om vad ni gör vid en incident".
