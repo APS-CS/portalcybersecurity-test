@@ -25,9 +25,9 @@ Granskningen gjordes i tre omgångar:
 | 3 | Kodkvalitet: dubbletter, motsägelser och död kod | 8 | [8](#8-tillägg-tredje-omgången-kodkvalitet) |
 | 4 | Ny kod (prioriteringsskissen), hela tillståndsrummet, förvanskade datafiler, ASVS 5.0 och Top 10:2025 | 6 | [9](#9-tillägg-fjärde-omgången-ny-kod-och-nyare-ramverk) |
 
-Andra omgången hittade luckor i åtgärder som första omgången rapporterat som klara (F18, F19, K13). Tredje omgången hittade framför allt sådant som står på flera ställen utan att något jämför det (R09), och en kontroll som byggde på en lista (R10), samma svaghet som i K13. Fjärde omgången granskade ny kod och fann en signal som annan kod kunde förfalska och läsa (K18), och formkontroller som släppte igenom luckor i listor (K19) och kunde lämna ett halvt utbytt exempel (K20).
+Andra omgången hittade luckor i åtgärder som första omgången rapporterat som klara (F18, F19, K13). Tredje omgången hittade framför allt sådant som står på flera ställen utan att något jämför det (R09), och en kontroll som byggde på en lista (R10), samma svaghet som i K13. Fjärde omgången granskade ny kod och fann en signal som annan kod kunde förfalska och avlyssna som händelse (K18), och formkontroller som släppte igenom luckor i listor (K19) och kunde lämna ett halvt utbytt exempel (K20).
 
-54 fynd: 0 hög, 4 medel, 28 låg, 22 info. 53 är åtgärdade (F01 delvis), och åtgärden är verifierad med PoC eller headerkontroll. F03 är öppet, liksom fyra punkter utanför koden (Ö1–Ö4). De kräver åtgärd hos värden, med den hemliga PGP-nyckeln eller ett beslut av ägaren.
+54 fynd: 0 hög, 4 medel, 27 låg, 23 info. 53 är åtgärdade (F01 delvis), och åtgärden är verifierad med PoC eller headerkontroll. F03 är öppet, liksom fyra punkter utanför koden (Ö1–Ö4). De kräver åtgärd hos värden, med den hemliga PGP-nyckeln eller ett beslut av ägaren.
 
 ### Fyndöversikt
 
@@ -66,7 +66,7 @@ Andra omgången hittade luckor i åtgärder som första omgången rapporterat so
 | [R05](#r05-inget-sätt-att-verifiera-serverns-innehåll) | Inget sätt att verifiera serverns innehåll | Låg | Åtgärdat |
 | [F17–F23, K13, R06](#7-tillägg-andra-omgången) | Andra omgången: fuzzning, egenskapsprov och mutationsprov | 1 medel, 4 låg, 4 info | Åtgärdat |
 | [K15–K17, R07–R11](#8-tillägg-tredje-omgången-kodkvalitet) | Tredje omgången: kodkvalitet | 3 låg, 5 info | Åtgärdat |
-| [K18–K20, K22, K23, R12](#9-tillägg-fjärde-omgången-ny-kod-och-nyare-ramverk) | Fjärde omgången: ny kod och nyare ramverk | 3 låg, 3 info | Åtgärdat |
+| [K18–K20, K22, K23, R12](#9-tillägg-fjärde-omgången-ny-kod-och-nyare-ramverk) | Fjärde omgången: ny kod och nyare ramverk | 2 låg, 4 info | Åtgärdat |
 | [Ö1–Ö4](#4-öppna-punkter-utanför-koden) | Signering av security.txt, PGP-nyckelns giltighet, HSTS-nivå, utkastmarkering i skissen | – | **Öppet** |
 
 K10 och R01 finns inte som egna fynd: deras webbläsarprov ingår i F15 respektive F10.
@@ -1713,7 +1713,7 @@ jämfört: 56 vyer, 9644 element, 1300 skillnader
 
 Incheckningen `a712134` lade till ett utökat prioriteringsexempel: `js/prioriteringar.js` med fem exempel och cirka 220 nya rader i `main.js`. Den koden granskades och provades här för första gången. `.htaccess` är oförändrad sedan `5b90882`, så serverproven i avsnitt 3 och 7 gäller fortfarande.
 
-Samma omgång kartlade sajten mot två nyare utgåvor: OWASP ASVS 5.0.0 och OWASP Top 10:2025. Kravnumren nedan är lästa ur källan: ASVS-kapitlen V2, V3 och V16 i [OWASP/ASVS v5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0/5.0/en) och listan på [top10.owasp.org/2025](https://top10.owasp.org/2025). Avsnitt 3–8 hänvisar till ASVS 4.0.3 och Top 10 2021, och de numren är inte omräknade.
+Samma omgång kartlade sajten mot två nyare utgåvor: OWASP ASVS 5.0.0 och OWASP Top 10:2025. Kravnumren, nivåerna och kravtexterna nedan är lästa ordagrant ur de råa filerna för kapitlen V2, V3 och V16 i [OWASP/ASVS v5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0/5.0/en) och listan på [top10.owasp.org/2025](https://top10.owasp.org/2025). Avsnitt 3–8 hänvisar till ASVS 4.0.3 och Top 10 2021, och de numren är inte omräknade.
 
 | Metod | Skript | Vad den gör |
 |---|---|---|
@@ -1742,7 +1742,7 @@ Proven körs mot `main.js` ur `a712134` (före) och mot arbetskopian (efter). Eg
 
 | ID | Fynd | Allvar | Status |
 |---|---|---|---|
-| K18 | Signalen mellan guiden och skissen kunde förfalskas och avlyssnas | Låg | Åtgärdat |
+| K18 | Signalen mellan guiden och skissen kunde förfalskas och avlyssnas | Info | Åtgärdat |
 | K19 | Formkontrollen av datafilerna släppte igenom luckor, dubbla id och fel typer | Låg | Åtgärdat |
 | K20 | Ett exempel kunde bli halvt utbytt när markup saknade en rad | Låg | Åtgärdat |
 | K22 | Avbrutna övergångar gav ohanterade fel | Info | Åtgärdat |
@@ -1755,7 +1755,7 @@ Proven körs mot `main.js` ur `a712134` (före) och mot arbetskopian (efter). Eg
 
 | | |
 |---|---|
-| Allvar | Låg |
+| Allvar | Info |
 | Plats | `js/main.js`, NIS2-guiden (avsändare) och prioriteringsskissen (mottagare) |
 | Ramverk | CWE-940, CWE-359 · OWASP Top 10:2025 A08 |
 
@@ -1763,16 +1763,20 @@ Proven körs mot `main.js` ur `a712134` (före) och mot arbetskopian (efter). Eg
 
 **Scenario.** Förutsätter annan kod i sidan, till exempel ett webbläsartillägg eller en utbytt egen fil, samma hotbild som i K09. Koden lägger en falsk uppmaning i skissen ("Myndigheten kräver att ni anlitar oss före fredag"), eller läser vad besökaren svarat om sin verksamhet.
 
-**PoC.** `prioriteringar2.mjs`, del 2. Från sidans egen kontext skickas en händelse med egen text, och en lyssnare läggs på `document` innan guiden besvaras.
+**PoC.** `prioriteringar2.mjs`, del 2. Från sidans egen kontext skickas en händelse med egen text, och en lyssnare läggs på `document` innan guiden besvaras. Den sista raden prövar samma sak utan händelsen: läsa svaret och skriva i skissen direkt.
 
 ```
 K18  före  ok  förfalskad händelse med egen text från annan kod             TEXTEN VISAS som sajtens egen, exempel grund -> nis2
 K18  före  ok  annan kod lyssnar på besökarens svar i guiden                HÖRDE 1: Visas eftersom NIS2-guiden svarade ”Sannolikt viktig”.
+K18  före  ok  begränsning: kod i sidan läser och skriver sidan direkt      läser guidens svar: "Sannolikt viktig", skriver i skissen: true
 K18  efter ok  förfalskad händelse med egen text från annan kod             ignoreras, exempel grund -> grund
 K18  efter ok  annan kod lyssnar på besökarens svar i guiden                hör ingenting
+K18  efter ok  begränsning: kod i sidan läser och skriver sidan direkt      läser guidens svar: "Sannolikt viktig", skriver i skissen: true
 ```
 
 **Åtgärd.** Delarna talar genom en kanal inne i skriptet (`lyssna()` och `meddela()`), som ingen kod utanför skriptet når. Ett fel hos en mottagare fångas och stoppar inte avsändaren. README och kommentarerna i `main.js` är ändrade.
+
+**Begränsning.** Rättningen tar bort händelsen som väg, inte förmågan. Kod som redan körs i sidan kan fortfarande läsa guidens svar och skriva i skissen direkt, vilket den sista raden i PoC visar. Det är samma gräns som för frysningen i K09, och skälet till att fyndet är satt till Info: rättningen är minsta möjliga yta och hindrar att en framtida egen eller inbäddad fil av misstag kopplar in sig på svaren, men den skyddar inte mot kod som redan har tagit sig in. Mot det skyddar CSP:ns `script-src 'self'` och kataloglåsningen (F20).
 
 ---
 
@@ -1782,7 +1786,7 @@ K18  efter ok  annan kod lyssnar på besökarens svar i guiden                h�
 |---|---|
 | Allvar | Låg |
 | Plats | `js/main.js`: formkontrollen i prioriteringsskissen och i NIS2-guiden, `valText()` i delen Situationer |
-| Ramverk | ASVS 5.0 2.2.1 (L1), 16.5.3 (L2) · CWE-20, CWE-1287 · OWASP Top 10:2025 A10 |
+| Ramverk | ASVS 5.0 16.5.3 (L2) · CWE-20, CWE-1287 · OWASP Top 10:2025 A10 |
 
 **Beskrivning.** Formkontrollerna gick genom listorna med `every()` och `forEach()`, som hoppar över luckor. Ett dubbelt kommatecken i en datafil (`[a, , c]`), ett troligt skrivfel, godkändes därför. Dessutom kontrollerades inte `not`, `alternativ`, värdena i `från_val` eller att varje id förekommer en gång, och NIS2-guiden kontrollerade bara att listorna fanns, inte vad de innehöll. Utfallen:
 
@@ -1847,16 +1851,18 @@ K20  efter ok  raden C saknas i HTML, panel 4 öppnas                        HTM
 | Plats | `js/main.js`, `flytta()` |
 | Ramverk | ASVS 5.0 16.5.3 (L2) · CWE-755 · OWASP Top 10:2025 A10 |
 
-**Beskrivning.** När ett nytt byte startar en övergång medan den förra pågår, hoppar webbläsaren över den förra, och dess löften avvisas med `AbortError`. Ingen kod tog hand om dem, så varje snabbt byte gav ett ohanterat fel i konsolen. Funktionen påverkades inte, men felen döljer verkliga fel och syns som undantag i proven. Antalet varierar med tidtagningen; två körningar gav 5 respektive 6.
+**Beskrivning.** När ett nytt byte startar en övergång medan den förra pågår, hoppar webbläsaren över den förra, och dess löften avvisas med `AbortError`. Ingen kod tog hand om dem, så varje snabbt byte gav ett ohanterat fel i konsolen. Funktionen påverkades inte, men felen döljer verkliga fel och syns som undantag i proven. Antalet varierar med tidtagningen; körningarna gav 5 och 6.
 
-**PoC.** `prioriteringar2.mjs`, del 5. Arton byten mellan paneler, sorteringar och exempel utan väntan.
+**PoC.** `prioriteringar2.mjs`, del 5 och 5b. Arton byten mellan paneler, sorteringar och exempel utan väntan; därefter ett injicerat fel inuti själva ändringen under en övergång.
 
 ```
-K22  före  ok  arton snabba byten med övergångar                            ohanterade fel: 5 (undantag: Transition was skipped. New ViewTransition started); slutläget rätt
+K22  före  ok  arton snabba byten med övergångar                            ohanterade fel: 6 (undantag: Transition was skipped. New ViewTransition started); slutläget rätt
+K22  före  ok  verkligt fel i ändringen under en övergång                   syns i konsolen: undantag: INJICERAT FEL I ÄNDRINGEN
 K22  efter ok  arton snabba byten med övergångar                            ohanterade fel: 0; slutläget rätt
+K22  efter ok  verkligt fel i ändringen under en övergång                   syns i konsolen: Error: INJICERAT FEL I ÄNDRINGEN
 ```
 
-**Åtgärd.** `flytta()` tar hand om `ready` och `finished`. Ett avvisat `updateCallbackDone` med något annat än `AbortError`, alltså ett fel i själva ändringen, skrivs fortfarande till konsolen.
+**Åtgärd.** `flytta()` tar hand om `ready` och `finished`. Ett avvisat `updateCallbackDone` med något annat än `AbortError`, alltså ett fel i själva ändringen, skrivs fortfarande till konsolen. Del 5b visar det: före rättningen syntes det injicerade felet som ett ofångat undantag, efter som ett loggat fel.
 
 ---
 
@@ -1870,7 +1876,7 @@ K22  efter ok  arton snabba byten med övergångar                            oh
 
 **Beskrivning.** Ett `id` eller `name` i HTML blir en egenskap på `window`, och för vissa element på `document`. Ett element med `id="PRIORITERINGAR"` tar datans plats om datafilen inte laddas, och ett med `id="top"` kan lura ramskyddet. Sajtens 46 värden krockade inte med något, men inget hindrade att ett nytt gjorde det. Formkontrollen i K19 skulle i dag avvisa ett element i datans ställe; kontrollen fångar felet innan det kommer så långt.
 
-**PoC.** `verktyg.sh`, planterat `<span id="PRIORITERINGAR">`:
+**PoC.** `verktyg.sh`, planterat `<span id="PRIORITERINGAR">`, tillsammans med de andra planterade felen:
 
 ```
 == --lokalt: planterade dubbletter och motsägelser
@@ -1881,21 +1887,26 @@ DUBBLETT  css/style.css:953 färg utanför paletten: #123456
 DUBBLETT  css/style.css:89 temat .pa-papper saknar ['btn-ink'], har extra -
 DUBBLETT  val-1: faktum skiljer mellan situationer.js och index.html
 DUBBLETT  val-3: ärendelistan i kontaktdelen har annan text än panelen
+DUBBLETT  skissens rad A skiljer mellan prioriteringar.js och index.html
+DUBBLETT  kartans punkt A stämmer inte med prioriteringar.js
+DUBBLETT  kartans linje vag-effekt stämmer inte med prioriteringar.js
+DUBBLETT  kartans linje vag-kostnad stämmer inte med prioriteringar.js
+DUBBLETT  skissens statusrad stämmer inte med prioriteringar.js
 DUBBLETT  sidfot på artiklar/cyberhygien-fem-vanor.html skiljer sig från 13 andra sidor
 METADATA  artiklar/lagspelare-i-ett-stort-lag.html saknar og:title
 METADATA  artiklar/losenordshanterare-kom-igang.html har canonical https://portalcs.se/artiklar/annan.html
 CLOBBER   index.html:51 id="PRIORITERINGAR" skuggar ett namn som skripten läser
-35 filer kontrollerade, 11 avvikelser.
+35 filer kontrollerade, 16 avvikelser.
 ```
 
-Raden `CLOBBER` är den nya kontrollen. Versionen från före kodstädningen ger för samma elva fel:
+Raden `CLOBBER` är den nya kontrollen. Raderna om skissen, rad A, punkt A, båda linjerna och statusraden, kommer från en ändrad kostnad i standardexemplet och visar att `prioriteringar_lika` från `a712134` larmar. Versionen från före kodstädningen ger 0 avvikelser för samma sexton fel:
 
 ```
 == --lokalt med verktyget från 5b90882 (före kodstädningen): samma planterade fel
 35 filer kontrollerade, 0 avvikelser.
 ```
 
-**Åtgärd.** `dom_clobbering()` jämför varje `id` och `name` på alla sidor med de namn skripten läser (`window.x`, `document.x`, `typeof X` och datafilernas globala konstanter) och med en fast lista över namn som alltid ska vara fria.
+**Åtgärd.** `dom_clobbering()` jämför varje `id` och `name` på alla sidor med de namn skripten läser (`window.x`, `document.x` och globala konstanter på översta nivån) och med en fast lista över namn som alltid ska vara fria. Lokala namn räknas inte, eftersom ett element inte kan skugga dem.
 
 ---
 
@@ -1934,7 +1945,7 @@ Reservbeteendet utan `IntersectionObserver` är beskrivet men inte provat; det s
 | 3.2.2 Text skrivs med säkra textfunktioner | L1 | Uppfyllt: `textContent` och `trusted-types 'none'` (K01) |
 | 3.2.3 Skydd mot DOM clobbering | L3 | Uppfyllt; kontrolleras nu automatiskt (K23) |
 | 3.3.1–3.3.5 Kakor | L1–L3 | Ej tillämpligt: inga kakor (F21) |
-| 3.4.1 HSTS minst ett år | L1 | **Avvikelse:** 30 dagar, medvetet i väntan på subdomäner (Ö3) |
+| 3.4.1 HSTS minst ett år; från L2 även för alla underdomäner | L1 | **Avvikelse:** 30 dagar och utan `includeSubDomains`, medvetet i väntan på subdomäner (Ö3) |
 | 3.4.2 CORS | L1 | Ej tillämpligt: ingen CORS-header |
 | 3.4.3 CSP med `object-src` och `base-uri` | L2 | Uppfyllt (F07) |
 | 3.4.4 `nosniff` | L2 | Uppfyllt |
@@ -1953,7 +1964,7 @@ Reservbeteendet utan `IntersectionObserver` är beskrivet men inte provat; det s
 | 3.7.4 HSTS preload | L3 | **Avvikelse, medvetet:** subdomäner planeras |
 | 3.7.5 Beter sig som dokumenterat utan funktioner | L3 | Åtgärdat och provat, utom `IntersectionObserver` (R12) |
 
-Ur V2 och V16 är 2.1.1 och 2.2.1 (formkrav och validering), 2.3.3 (helt eller inte alls) och 16.5.3 (fel får inte släppa igenom) åtgärdade genom K19, K20 och R12. 16.5.4 (en sista felhanterare) är delvis uppfyllt: `modul()` fångar fel när delarna startar, men inte fel i händelsehanterare som körs senare.
+Ur V2 och V16 är 2.1.1 (dokumenterade formkrav), 2.3.3 (helt eller inte alls) och 16.5.3 (fel får inte släppa igenom) åtgärdade genom R12, K20 och K19. 2.2.1 och 2.2.2 åberopas inte: de gäller validering av indata som säkerhetskontroll, och 2.2.2 säger uttryckligen att validering i klienten inte får vara en sådan. Formkontrollen av de egna datafilerna i webbläsaren gör sajten robust mot skrivfel; den är ingen säkerhetsgräns. 16.5.4 (en sista felhanterare) är delvis uppfyllt: `modul()` fångar fel när delarna startar, men inte fel i händelsehanterare som körs senare.
 
 ### Top 10:2025
 
@@ -1967,6 +1978,7 @@ Kategorin A10:2025 Mishandling of Exceptional Conditions fanns inte i 2021 års 
 | Signalerna: paneler, 171 guidesvar, ärenden och låst val | 188 lägen, alla gav rätt exempel och rätt skäl |
 | Datafilerna fryses | `PRIORITERINGAR` är djupfryst som de två andra (K09) |
 | Ditt prov `prioriteringar.mjs` | Alla prov gick igenom, före och efter rättningarna |
+| Kontrollen `prioriteringar_lika` från `a712134` | Larmar på en planterad avvikelse mellan datafilen och HTML, med fem rader (se K23) |
 | Hela provsviten efter rättningarna | `klient.mjs`, `klient2.mjs`, `enhet.mjs`, `fuzz_ren.mjs` och `--lokalt` utan anmärkning; 0 nätvaktsträffar |
 | Stilavtryck mot `a712134` | jämfört: 56 vyer, 9688 element, 0 skillnader. Negativ kontroll mot samma version: en färg ändrad en enhet gav 1 300 skillnader. |
 

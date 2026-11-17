@@ -625,7 +625,9 @@ def dom_clobbering(lok):
     element på document). Ett element med id="NIS2_REGLER" skulle ta datans
     plats om datafilen inte laddas, och ett med id="top" skulle kunna lura
     ramskyddet (ASVS 5.0 3.2.3). Namnen jämförs med det skripten läser:
-    window.x, document.x och datafilernas globala konstanter."""
+    window.x, document.x och globala konstanter på översta nivån. Lokala
+    namn (till exempel typeof x inne i en funktion) räknas inte; de kan
+    inte skuggas av ett element."""
     fel = []
     skydd = set(FRIA_NAMN)
     for namn in lok.filer:
@@ -633,7 +635,6 @@ def dom_clobbering(lok):
             kod = las(namn)
             skydd |= set(re.findall(r'\b(?:window|document)\.([A-Za-z_$][\w$]*)', kod))
             skydd |= set(re.findall(r'^const ([A-Za-z_$][\w$]*)', kod, re.M))
-            skydd |= set(re.findall(r'typeof ([A-Za-z_$][\w$]*)', kod))
     for namn in lok.sidor:
         text = las(namn)
         for traff in re.finditer(r'\s(id|name)="([^"]+)"', text):

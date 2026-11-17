@@ -198,6 +198,14 @@ function konsekvent(s, ex, sort) {
   for (const [id, v] of [['g-sektor', 'vard'], ['g-storlek', 'medelstor'], ['g-koncern', 'nej']]) await page.selectOption('#' + id, v);
   const hort = await page.evaluate(() => window.__hort);
   rad('K18', 'annan kod lyssnar på besökarens svar i guiden', hort.length ? `HÖRDE ${hort.length}: ${String(hort[0]).slice(0, 60)}` : 'hör ingenting', VARIANT === 'före' || !hort.length);
+  // Begränsning: kod som redan körs i sidan når fortfarande sidan direkt.
+  const direkt = await page.evaluate(() => {
+    const las = document.querySelector('.guide-status')?.textContent || '';
+    const ruta = document.getElementById('skiss-anpassat');
+    ruta.hidden = false; ruta.textContent = 'DIREKT SKRIVET';
+    return { las, skrev: document.getElementById('skiss-anpassat').textContent === 'DIREKT SKRIVET' };
+  });
+  rad('K18', 'begränsning: kod i sidan läser och skriver sidan direkt', `läser guidens svar: ${direkt.las ? '"' + direkt.las + '"' : 'nej'}, skriver i skissen: ${direkt.skrev}`, true);
   await ctx.close();
 }
 
@@ -361,6 +369,26 @@ for (const [b, exempel] of slag.slice(0, 8)) console.log(`          ${String(exe
   const slut = konsekvent(s, ex, 'kostnad');
   const avbrutna = logg.filter(l => /Transition was skipped|AbortError|InvalidStateError/.test(l));
   rad('K22', 'arton snabba byten med övergångar', `ohanterade fel: ${avbrutna.length}${avbrutna[0] ? ' (' + avbrutna[0].slice(0, 70) + ')' : ''}; slutläget ${slut.length ? 'FEL: ' + slut[0] : 'rätt'}`, VARIANT === 'före' || (avbrutna.length === 0 && slut.length === 0 && logg.length === 0));
+  await ctx.close();
+}
+
+/* ---------- 5b. Ett verkligt fel i en ändring under övergång ---------- */
+{
+  const { ctx, page, logg } = await oppna();
+  await page.locator('.skiss').scrollIntoViewIfNeeded();
+  // Sorteringen flyttar rader med appendChild. Låt det kasta en gång.
+  await page.evaluate(() => {
+    const orig = HTMLTableSectionElement.prototype.appendChild;
+    HTMLTableSectionElement.prototype.appendChild = function (n) {
+      if (window.__kasta) { window.__kasta = false; throw new Error('INJICERAT FEL I ÄNDRINGEN'); }
+      return orig.call(this, n);
+    };
+    window.__kasta = true;
+  });
+  await page.check('input[name="sortering"][value="kostnad"]');
+  await page.waitForTimeout(800);
+  const syns = logg.filter(l => l.includes('INJICERAT FEL'));
+  rad('K22', 'verkligt fel i ändringen under en övergång', syns.length ? `syns i konsolen: ${syns[0].slice(0, 70)}` : 'SYNS INTE: felet försvann', syns.length > 0);
   await ctx.close();
 }
 

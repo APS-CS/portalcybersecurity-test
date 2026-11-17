@@ -196,7 +196,8 @@ kolumnen; proven körs i Chromium.
 | Funktion | Används till | Utan stöd | Provat |
 |---|---|---|---|
 | JavaScript | Paneler, guide, skiss, mejlförberedare, filter | Panelerna är `<details>` och går att öppna; skissen visar standardexemplet ur HTML; mejlknappen är en vanlig `mailto:`; delar som kräver skript döljs (`.kraver-js`) | `prioriteringar2.mjs`, del 6 |
-| CSP nivå 3 och Trusted Types | Skydd mot inbäddad kod och HTML-skrivning | Skydden gäller inte, men inget i sajten beror på dem | `klient.mjs`, KTRL |
+| HTTPS och HSTS | Krypterad förbindelse; webbläsaren går direkt till https | Första besöket kan gå över http och omdirigeras av servern | Med stöd: `server.sh` (F01, F16) och `--url`. Utan stöd: inte provat |
+| CSP nivå 3 och Trusted Types | Skydd mot inbäddad kod och HTML-skrivning | Skydden gäller inte, men inget i sajten beror på dem | Med stöd: `klient.mjs`, KTRL. Utan stöd: inte provat |
 | View Transitions | Rörelse när ordningen byts | Ändringen sker direkt, som vid reducerad rörelse; en avbruten övergång ger inget fel | `prioriteringar2.mjs`, del 4 och 5 |
 | `IntersectionObserver` | Menyn markerar aktuell sektion; skissen byter exempel tyst när den inte syns | Ingen markering i menyn; skissen räknas som osynlig tills besökaren rör vid den | Inte provat |
 | Unicode-egenskaper i reguljära uttryck (`\p{…}`) | `ren()` i mejlförberedaren | En uppräknad lista för tecken i BMP | `fuzz_ren.mjs` med `RESERV=1` |
@@ -272,7 +273,8 @@ igenom dem.
 
 Vilket exempel som visas följer besökarens val på sidan: panel eller ärende
 (`från_val`), svaret i NIS2-guiden (ett meddelande inne i `main.js`, inte en
-händelse på `document`, så att annan kod varken kan förfalska eller läsa det) eller listan
+händelse på `document`; det kan inte förfalskas eller avlyssnas som händelse,
+men kod som redan körs i sidan når sidan direkt) eller listan
 "Exempel för", som låser valet. Ingenting sparas eller skickas.
 
 **Rutan "Pågår det just nu?" (`index.html`).** När det finns ett avtal med en

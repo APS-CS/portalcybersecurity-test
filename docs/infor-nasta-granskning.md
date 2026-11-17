@@ -113,6 +113,7 @@ Nya prov läggs i `docs/poc/`. Node-skript körs alltid med `natvakt.mjs`; Pytho
 | `docs/poc/ren.mjs` | `docs/poc/` | Föregångare till `enhet.mjs` |
 | `verktyg/__pycache__/` | Förrådet | Skapas av Python; ignoreras av git |
 | Riggkatalog med självsignerat certifikat, grundavtryck på 113 MB och utdata från körningarna (`rigg/`, `bas/`, `rapport/`) | Tillfällig arbetsmapp | Återskapas av `forbered.sh`, `tls.sh` och `stilavtryck.mjs spara`; utdata i rapporten är kopierad ur körningarna |
+| Fjärde omgångens riggkatalog med certifikat, utexporterade kopior av `a712134` (en med ändrad färg för den negativa kontrollen), grundavtryck, nedladdade ASVS-kapitel och utdata (`rigg/`, `omg4/`, `asvs/`) | Tillfällig arbetsmapp | Återskapas av `tls.sh`, `git archive` och proven; utdata i rapporten är kopierad ur körningarna |
 
 Kvar med avsikt:
 
