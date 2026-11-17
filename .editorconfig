@@ -1,0 +1,17 @@
+# Samma format i alla editorer. Radslut styrs också av .gitattributes.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.py]
+indent_size = 4
+
+# Markdown använder två blanksteg i radslut som radbrytning.
+[*.md]
+trim_trailing_whitespace = false
