@@ -7,6 +7,13 @@
 # finns för att lagren ska gå att prova var för sig; annars döljer de varandra.
 # Instanserna lyssnar bara på 127.0.0.1. Kräver paketet apache2.
 set -e
+# Väntar tills Apache har avslutat. apache2 -k stop återvänder innan
+# porten är släppt, och en start direkt efteråt misslyckas då.
+vanta_stopp() {
+  pid=$(cat "$1" 2>/dev/null) || return 0
+  i=0
+  while [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && [ $i -lt 100 ]; do sleep 0.1; i=$((i + 1)); done
+}
 LAGE="$1"; RIGG="$(cd "$2" && pwd)"; M=/usr/lib/apache2/modules
 n=0
 for katalog in fore nu fore-idx nu-idx; do
@@ -49,6 +56,7 @@ for katalog in fore nu fore-idx nu-idx; do
       /usr/sbin/apache2 -f "$conf" -k start
     else
       [ -f "$conf" ] && /usr/sbin/apache2 -f "$conf" -k stop || true
+      vanta_stopp "$RIGG/$katalog-$variant.pid"
     fi
   done
   n=$((n + 1))

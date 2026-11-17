@@ -94,7 +94,7 @@ AddDefaultCharset UTF-8
   # Egen processgräns per ursprung. Kommande subdomäner kan då inte
   # dela minne med huvudsajten via document.domain.
   Header always set Origin-Agent-Cluster "?1"
-  
+
   # HSTS. Se intern README-LOOPIA.md innan det höjs.
   # includeSubDomains och preload är MEDVETET utelämnade eftersom
   # subdomäner planeras. Läs varningen innan de läggs till.

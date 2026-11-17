@@ -39,35 +39,48 @@ git config core.hooksPath .githooks
 
 ### 2.1 Använd
 
+Allt körs med ett kommando, som slutar med felkod om något prov avviker:
+
+```sh
+PLAYWRIGHT_CORE=…/playwright-core/index.mjs PLAYWRIGHT_BROWSERS_PATH=…/pw \
+  sh docs/poc/kor_alla.sh            # 10–20 minuter; --snabb hoppar över mutationsprovet
+```
+
+Varje prov kontrollerar själv att utfallet efter åtgärd är det väntade.
+Ett prov som bara skriver ut, utan att kunna misslyckas, är inget prov.
+
 | Skript | Gör |
 |---|---|
+| `docs/poc/kor_alla.sh [--snabb] [BAS-REF]` | Kör alla prov nedan i rätt ordning, startar och stoppar servrarna och städar efter sig. Stilavtrycket jämförs mot `BAS-REF` (standard `HEAD`), med en negativ kontroll. |
+| `docs/poc/referenser.env` | Incheckningarna som proven jämför mot ("före"). Ändra här, inte i skripten. |
+| `docs/poc/gemensamt.mjs` | Delas av alla Node-skript: aktiverar nätvakten, startar webbläsaren, `git()`, `lokal()` och incheckningarna |
 | `docs/poc/forbered.sh RIGG [FÖRE] [EFTER]` | Bygger före/efter-rötter med planterade provfiler utanför förrådet |
 | `docs/poc/rigg.sh start\|stop RIGG` | Åtta Apache-instanser på 127.0.0.1, med och utan mod_rewrite |
 | `sudo docs/poc/tls.sh start\|stop RIGG [DOKUMENTROT]` | Apache med TLS för portalcs.se på 127.0.0.1:443. Dokumentroten är förrådet, eller en utexporterad äldre version (`git archive REF \| tar -x -C KATALOG`) när något ska jämföras mot den. |
-| `docs/poc/server.sh` | Serverproven F01–F16 |
+| `docs/poc/server.sh` | Serverproven F01–F22. Med `VANTA=efter` jämförs varje rad med det som ska gälla och skriptet ger felkod vid avvikelse. Vägrar andra mål än 127.0.0.1. |
 | `docs/poc/klientkod.mjs` | Webbläsarproven, före och efter |
 | `docs/poc/enhet.mjs` | `ren()` och uppslagsobjekt utan webbläsare |
 | `docs/poc/innehall.sh` | Markup, text och förråd |
 | `docs/poc/verktyg.sh` | Visar att publiceringskontrollen larmar |
-| `docs/poc/natvakt.mjs` | Laddas med `node --import`; stoppar Node-anslutningar till annat än 127.0.0.1 |
+| `docs/poc/natvakt.mjs` | Stoppar varje TCP- och TLS-anslutning från Node till annat än den egna datorn. Laddas av `gemensamt.mjs`, så den behöver inte anges på kommandoraden. |
 | `docs/poc/url_lokalt.py` | Kör `--url` mot den lokala TLS-servern; stoppar alla andra värdnamn |
 | `docs/poc/fuzz_sokvag.py VÄRD:PORT ROT` | Begär varje planterad hemlig fil i drygt tusen varianter; kör mot alla tre lager (879x, 889x, 899x) |
 | `docs/poc/fuzz_ren.mjs [REF] [ANTAL] [FRÖ]` | Egenskapsprov av `ren()`; `RESERV=1` provar reservgrenen |
 | `docs/poc/mutation.py RIGG` | Tar bort varje direktiv i `.htaccess` och ser om proven märker det |
 | `docs/poc/policy_och_guide.mjs` | Webbläsarprov för andra omgången, bland annat guidens alla kombinationer |
 | `docs/poc/stilavtryck.mjs spara\|jämför FIL` | Beräknad stil för varje element på alla sidor, ljust och mörkt, två bredder. Ta ett avtryck före en omstrukturering av CSS eller markup och jämför efteråt: 0 skillnader betyder att inget som ritas har ändrats. |
-| `docs/poc/kvalitet.py [FÖRE] [EFTER]` | Räknar block, färgvärden, attribut, deklarationer och påståenden ur två incheckningar (standard `5b90882` och `HEAD`). Ändrar ingenting och ansluter inte till något. |
-| `docs/poc/prioriteringar_tillstand.mjs VARIANT [ANTAL] [FRÖ]` | Prioriteringsskissen: hela tillståndsrummet, förfalskad signal, saknad markup, luckor och fel typer i alla tre datafilerna, egenskapsprov med förvanskad datafil, snabba byten och sidan utan JavaScript. `VARIANT` är `före` (`main.js` ur `a712134`) eller `efter`. |
+| `docs/poc/kvalitet.py [FÖRE] [EFTER]` | Räknar block, färgvärden, attribut, deklarationer och påståenden ur två incheckningar (standard `FORE_STADNING` i `referenser.env` och `HEAD`). Ändrar ingenting och ansluter inte till något. |
+| `docs/poc/prioriteringar_tillstand.mjs VARIANT [ANTAL] [FRÖ]` | Prioriteringsskissen: hela tillståndsrummet, förfalskad signal, saknad markup, luckor och fel typer i alla tre datafilerna, egenskapsprov med förvanskad datafil, snabba byten och sidan utan JavaScript. `VARIANT` är `före` (`main.js` ur `FORE_SKISS` i `referenser.env`) eller `efter`. |
 
 Ordningen för en fullständig körning står i rapportens [Bilaga A](sakerhetsrapport.md#bilaga-a-reproducera).
 
-Nya prov läggs i `docs/poc/`. Node-skript körs alltid med `natvakt.mjs`; Python-skript som gör nätverksanrop byggs som `url_lokalt.py`.
+Nya prov läggs i `docs/poc/`, får namn efter vad de provar, och läggs till i `kor_alla.sh`. Node-skript importerar `gemensamt.mjs` (som aktiverar nätvakten); Python-skript som gör nätverksanrop byggs som `url_lokalt.py`. Varje nytt prov ska sluta med felkod när utfallet efter åtgärd inte stämmer, och ska ha visats misslyckas mot koden före åtgärd.
 
 ### 2.2 Använd inte
 
 | # | Gör inte | Varför | Gör i stället | I rapporten |
 |---|---|---|---|---|
-| 1 | Playwrights `route.fetch()`, `context.request` eller `page.request` | Hämtar från Node och följer inte webbläsarens `--host-resolver-rules`. Når den riktiga portalcs.se. | `route.continue()`, eller funktionen `lokal()` i `klientkod.mjs` | Avsnitt 6 |
+| 1 | Playwrights `route.fetch()`, `context.request` eller `page.request` | Hämtar från Node och följer inte webbläsarens `--host-resolver-rules`. Når den riktiga portalcs.se. | `route.continue()`, eller `lokal()` i `gemensamt.mjs`. Nätvakten stoppar nu sådana hämtningar, men ett prov som använder dem fungerar då inte. | Avsnitt 6 |
 | 2 | Prov mot den riktiga portalcs.se utan att ägaren har beslutat det | Delat webbhotell; avtalet med värden gäller | Lokal rigg. `--url` mot produktion bara efter beslut. | 2.3 (produktion ingår inte) |
 | 3 | Prova `eval` med `page.evaluate` | Playwright kör det utanför sidans CSP; provet blir falskt TILLÅTET | Kör provet i `setTimeout` inne i sidan | 5.2 |
 | 4 | Lita på returvärdet från `navigator.sendBeacon` | Returnerar `true` även när CSP blockerar | Lyssna på `securitypolicyviolation` och nätverket | 5.2 |
@@ -97,6 +110,9 @@ Nya prov läggs i `docs/poc/`. Node-skript körs alltid med `natvakt.mjs`; Pytho
 | 28 | Läsa av direkt efter ett klick på `<summary>` | `toggle` skickas i en senare uppgift; panelernas byte provades inte | En kort väntan efter varje panelklick | 9 |
 | 29 | `every()`, `forEach()`, `map()` och `filter()` för att kontrollera en lista | De hoppar över luckor. Samma brist fanns både i sidans kod (K19) och i provets egen kontroll | En slinga över alla index (`varje()` i `main.js`) eller `Array.from()` först | 9 |
 | 30 | Ange ett kravnummer ur ett ramverk ur minnet | Numren har ändrats mellan utgåvor (ASVS 4.0.3 till 5.0) | Läs kravet ur källan och ange utgåva; annars kapitel | 9 |
+| 31 | Lita på att nätvakten täcker allt för att den täcker `net.connect` | Den första vakten släppte igenom `net.createConnection`, `new net.Socket().connect` och vanlig `http`. Provat mot dokumentationsadressen 192.0.2.1. | Vakten sitter nu på `net.Socket.prototype.connect`, som all TCP passerar | 6 |
+| 32 | Starta Apache direkt efter `apache2 -k stop` | `stop` återvänder innan porten är släppt; nästa start misslyckas tyst och alla webbläsarprov ger följdfel | `tls.sh` och `rigg.sh` väntar tills processen är borta, och `tls.sh start` tills servern svarar | – |
+| 33 | Räkna ett prov som godkänt för att det körde klart | Fem av proven skrev bara ut och kunde inte misslyckas | Krav i varje prov; `kor_alla.sh` läser felkoden | – |
 
 ---
 

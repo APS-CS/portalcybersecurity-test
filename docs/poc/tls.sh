@@ -18,8 +18,16 @@ LAGE="$1"; M=/usr/lib/apache2/modules
 RIGG="$(cd "$2" && pwd)"
 DOK="${3:-$ROT}"
 CONF="$RIGG/tls.conf"
+# Väntar tills Apache har avslutat. apache2 -k stop återvänder innan
+# porten är släppt, och en start direkt efteråt misslyckas då.
+vanta_stopp() {
+  pid=$(cat "$1" 2>/dev/null) || return 0
+  i=0
+  while [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && [ $i -lt 100 ]; do sleep 0.1; i=$((i + 1)); done
+}
 if [ "$LAGE" = stop ]; then
   [ -f "$CONF" ] && /usr/sbin/apache2 -f "$CONF" -k stop || true
+  vanta_stopp "$RIGG/tls.pid"
   exit 0
 fi
 [ -f "$RIGG/cert.pem" ] || openssl req -x509 -newkey rsa:2048 -nodes -days 2 \
@@ -55,4 +63,10 @@ ANV="${SUDO_USER:-$(id -un)}"
   echo "</VirtualHost>"
 } > "$CONF"
 /usr/sbin/apache2 -f "$CONF" -k start
+# Klar först när servern svarar.
+i=0
+until curl -sk -o /dev/null --resolve portalcs.se:443:127.0.0.1 https://portalcs.se/ 2>/dev/null; do
+  i=$((i + 1)); [ $i -ge 50 ] && { echo "tls.sh: servern svarar inte; se $RIGG/tls.log" >&2; exit 1; }
+  sleep 0.1
+done
 echo "igång: https://portalcs.se -> 127.0.0.1 (certifikat: $RIGG/cert.pem)"

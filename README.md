@@ -110,7 +110,7 @@ inga paket. Lägg till `--external` för att även kontrollera externa länkar.
 
 Ladda sedan upp ändrade filer till `public_html/` via Loopias
 filhanterare eller SFTP. Följande ska **inte**
-laddas upp: `README.md`, `SECURITY.md`, `.gitignore`, `.gitattributes` och
+laddas upp: `README.md`, `SECURITY.md`, `.gitignore`, `.gitattributes`, `.editorconfig` och
 mapparna `test/`, `docs/`, `verktyg/` och `.githooks/` (`.htaccess` blockerar
 dem som skyddsnät om de ändå råkar följa med). Exakt vilka filer som ska upp
 skriver verktyget ut: `python3 verktyg/kontrollera_publicering.py --lista`.
@@ -224,7 +224,7 @@ ett tema som saknar en variabel.
 Samtliga bilder ligger i `bilder/`.
 Logotypvarianterna finns i `bilder/`
 (`logo.svg` horisontell, `logo-stacked.svg` stående, `logo-icon.svg` enbart
-symbolen). 
+symbolen).
 
 
 Läggs det till en bild: refereras relativt (`bilder/...` från roten,

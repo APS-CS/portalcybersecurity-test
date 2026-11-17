@@ -27,6 +27,14 @@ stada() {
 }
 trap stada EXIT INT TERM
 
+# Startar TLS-servern med valfri dokumentrot. Misslyckas den slutar körningen,
+# eftersom alla webbläsarprov annars skulle ge följdfel.
+tls_start() {
+  sudo -n sh "$POC/tls.sh" start "$T/tls" "$@" >> "$T/logg/tls.txt" 2>&1 \
+    || { echo "TLS-servern startade inte:"; tail -5 "$T/logg/tls.txt"; tail -5 "$T/tls/tls.log" 2>/dev/null; exit 1; }
+}
+tls_stopp() { sudo -n sh "$POC/tls.sh" stop "$T/tls" >/dev/null 2>&1; }
+
 # Ett steg: namn, sedan kommandot. Utdata sparas i $T/logg/NAMN.txt.
 mkdir -p "$T/logg"
 steg() {
@@ -73,10 +81,10 @@ sh "$POC/rigg.sh" stop "$T/rigg" >/dev/null 2>&1
 # ---------- Server med TLS (webbläsaren) ----------
 # Grundavtryck av BAS-REF, sedan proven mot arbetskopian.
 mkdir -p "$T/bas" && git archive "$BAS" | tar -x -C "$T/bas"
-sudo -n sh "$POC/tls.sh" start "$T/tls" "$T/bas" > "$T/logg/tls.txt" 2>&1; sleep 1
+tls_start "$T/bas"
 steg stilavtryck_bas  node "$POC/stilavtryck.mjs" spara "$T/stil.json"
-sudo -n sh "$POC/tls.sh" stop "$T/tls" >/dev/null 2>&1
-sudo -n sh "$POC/tls.sh" start "$T/tls" >> "$T/logg/tls.txt" 2>&1; sleep 1
+tls_stopp
+tls_start
 steg klientkod        node "$POC/klientkod.mjs"
 steg policy_och_guide node "$POC/policy_och_guide.mjs"
 steg prioriteringar   node "$POC/prioriteringar.mjs"
@@ -91,15 +99,15 @@ url_lokalt() {
   [ "$ovantat" -eq 0 ] && grep -q 'PROV *TRACE' "$T/url.txt"
 }
 steg url_lokalt url_lokalt
-sudo -n sh "$POC/tls.sh" stop "$T/tls" >/dev/null 2>&1
+tls_stopp
 
 # Negativ kontroll: en färg ändrad en enhet ska ge skillnader.
 mkdir -p "$T/neg" && git ls-files -z | xargs -0 cp --parents -t "$T/neg"
 sed -i 's/--ljus-ink-2:     #38424f;/--ljus-ink-2:     #38424e;/' "$T/neg/css/style.css"
-sudo -n sh "$POC/tls.sh" start "$T/tls" "$T/neg" >> "$T/logg/tls.txt" 2>&1; sleep 1
+tls_start "$T/neg"
 negativ() { ! node "$POC/stilavtryck.mjs" jämför "$T/stil.json"; }
 steg stilavtryck_negativ negativ
-sudo -n sh "$POC/tls.sh" stop "$T/tls" >/dev/null 2>&1
+tls_stopp
 
 # ---------- Sammanfattning ----------
 fel=$(grep -c '^FEL' "$RESULTAT")

@@ -103,7 +103,7 @@ Klientproven ersätter enskilda filer i svaret med versionen ur git, via Playwri
 
 - Alla Apache-instanser lyssnar på 127.0.0.1.
 - Chromium startas med `--host-resolver-rules=MAP * 127.0.0.1`. Externa värdar (`ond.example`, `www.imy.se`) besvaras av Playwright.
-- Node-processen körs med `docs/poc/natvakt.mjs`, som stoppar varje TCP- eller TLS-anslutning till annat än 127.0.0.1. Den sista körningen av samtliga prov gav 0 nätvaktsträffar.
+- Node-processen körs med `docs/poc/natvakt.mjs`, som stoppar varje TCP- eller TLS-anslutning till annat än 127.0.0.1. (Fram till kodstädningen täckte vakten inte alla vägar; se avsnitt 6.) Den sista körningen av samtliga prov gav 0 nätvaktsträffar.
 
 Se [avsnitt 6](#6-avvikelser-under-granskningen) för en avvikelse under utvecklingen av proven.
 
@@ -1037,6 +1037,14 @@ Följder:
 - Utfallen från de körningarna används inte i rapporten.
 - `klientkod.mjs` hämtar nu allt från Node-sidan genom en egen funktion som bara ansluter till 127.0.0.1.
 - Alla Node-körningar görs med `docs/poc/natvakt.mjs`, som stoppar anslutningar till annat än 127.0.0.1. Rapportens körning gav 0 träffar.
+
+### Fel i proven, hittade vid kodstädningen (nivå 1)
+
+| Fel | Följd | Rättat |
+|---|---|---|
+| Nätvakten satt på `net.connect` och `tls.connect`. Ett prov mot dokumentationsadressen 192.0.2.1 visade att `net.createConnection`, `new net.Socket().connect` och vanlig `http` passerade. | Inga av rapportens prov använder de vägarna: Node-sidan hämtar bara via `https.request` till 127.0.0.1 (som vakten täckte) och via `git`. Det finns inget tecken på att något nådde nätet, men vakten skyddade mindre än rapporten påstod i avsnitt 2.2. | Vakten sitter på `net.Socket.prototype.connect`, som all TCP passerar; alla åtta vägar stoppas. Skripten laddar den själva. |
+| Fem prov (`klientkod.mjs`, `enhet.mjs`, `server.sh`, `kvalitet.py`, `verktyg.sh`) skrev bara ut och kunde inte misslyckas. | En regression syntes bara för den som läste utdata rad för rad. | Varje prov har krav på utfallet efter åtgärd och slutar med felkod; kraven är visade att slå till mot koden före åtgärd. |
+| `tls.sh stop` återvände innan Apache släppt porten. | En start direkt efteråt misslyckades, och alla webbläsarprov gav följdfel. | `stop` väntar på processen, `start` på att servern svarar. |
 
 ### Fel i proven under fjärde omgången
 
@@ -1989,6 +1997,14 @@ Kategorin A10:2025 Mishandling of Exceptional Conditions fanns inte i 2021 års 
 Förutsättningar: `apache2` (Ubuntu-paketet), Python 3, Node 22 eller senare, `playwright-core` med `chromium-headless-shell`, och ett självsignerat certifikat för `portalcs.se`.
 
 Fallgropar och vad som inte behöver göras om står i [Inför nästa granskning](infor-nasta-granskning.md).
+
+Sedan nivå 1 i kodstädningen (efter avsnitt 9) körs allt med ett kommando, som slutar med felkod om något prov avviker:
+
+```sh
+PLAYWRIGHT_CORE=…/playwright-core/index.mjs PLAYWRIGHT_BROWSERS_PATH=…/pw sh docs/poc/kor_alla.sh
+```
+
+Stegen nedan visar vad kommandot gör, och hur ett enskilt prov körs. `node --import ./docs/poc/natvakt.mjs` behövs inte längre; vakten laddas av skripten själva. Tre skript har bytt namn: `klient.mjs` heter `klientkod.mjs`, `klient2.mjs` heter `policy_och_guide.mjs` och `prioriteringar2.mjs` heter `prioriteringar_tillstand.mjs`; rapportens text använder de nya namnen.
 
 ```sh
 RIGG=/tmp/rigg          # utanför förrådet
