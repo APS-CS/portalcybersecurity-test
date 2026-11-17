@@ -614,6 +614,35 @@ def prioriteringar_lika(lok):
     return fel
 
 
+# Namn som alltid ska vara fria, oavsett vad skripten läser i dag.
+FRIA_NAMN = ('top', 'self', 'parent', 'window', 'document', 'location', 'name', 'origin', 'opener',
+             'frames', 'console', 'body', 'head', 'forms', 'images', 'links', 'scripts', 'cookie',
+             'domain', 'defaultView', 'documentElement', 'trustedTypes', 'alert', 'eval')
+
+
+def dom_clobbering(lok):
+    """Ett id eller name i HTML blir en egenskap på window (och för vissa
+    element på document). Ett element med id="NIS2_REGLER" skulle ta datans
+    plats om datafilen inte laddas, och ett med id="top" skulle kunna lura
+    ramskyddet (ASVS 5.0 3.2.3). Namnen jämförs med det skripten läser:
+    window.x, document.x och datafilernas globala konstanter."""
+    fel = []
+    skydd = set(FRIA_NAMN)
+    for namn in lok.filer:
+        if namn.endswith('.js'):
+            kod = las(namn)
+            skydd |= set(re.findall(r'\b(?:window|document)\.([A-Za-z_$][\w$]*)', kod))
+            skydd |= set(re.findall(r'^const ([A-Za-z_$][\w$]*)', kod, re.M))
+            skydd |= set(re.findall(r'typeof ([A-Za-z_$][\w$]*)', kod))
+    for namn in lok.sidor:
+        text = las(namn)
+        for traff in re.finditer(r'\s(id|name)="([^"]+)"', text):
+            if traff.group(2) in skydd:
+                fel.append('CLOBBER   %s:%d %s="%s" skuggar ett namn som skripten läser'
+                           % (namn, radnummer(text, traff.start()), traff.group(1), traff.group(2)))
+    return fel
+
+
 def gemensamma_delar(lok):
     """Sidhuvud och sidfot står på varje sida. Utöver relativa sökvägar,
     aktuell sida och startsidans egna ankarlänkar ska de vara identiska."""
@@ -666,7 +695,7 @@ LOKALA_KONTROLLER = (
     csp_och_referrer, farlig_kod, dolda_tecken, sitemap, security_txt,
     sparrade_andelser, kataloglasning,
     lager_lika, tema_lika, situationer_lika, prioriteringar_lika, gemensamma_delar,
-    metadata,
+    metadata, dom_clobbering,
 )
 
 

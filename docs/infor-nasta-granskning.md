@@ -16,7 +16,9 @@ Där rapporten redan beskriver något hänvisas dit i stället för att det uppr
 | NIS2-guidens svar | K14 (kontroll) | `js/nis2-regler.js`, `js/main.js` | `klient2.mjs` | Reglerna eller guiden ändras |
 | Utseende efter ändring av CSS eller markup | K15, K16, K17 | `css/style.css`, alla HTML-filer | `stilavtryck.mjs`: grundavtryck före, jämförelse efter. Kör också med en negativ kontroll (en färg ändrad en enhet) så att "0 skillnader" betyder något. | Före varje omstrukturering |
 | Det som står på flera ställen | R07–R10 | Spärrlistorna, paletten, panelernas text, prioriteringsexemplen, sidhuvud och sidfot, metadata | `--lokalt` (sex kontroller) | Automatiskt vid varje körning |
-| Prioriteringsskissen: val av exempel, låsning, tysta byten, trasig datafil | – | `js/prioriteringar.js`, skissen i `js/main.js` | `prioriteringar.mjs` | Exemplen eller skissen ändras |
+
+| Prioriteringsskissen: val av exempel, låsning, tysta byten, trasig datafil, signal, snabba byten, utan JavaScript | K18–K22 | `js/prioriteringar.js`, skissen och guiden i `js/main.js` | `prioriteringar.mjs`, `prioriteringar2.mjs` (både `före` och `efter`, egenskapsprovet med minst två frön) | Exemplen, skissen eller guiden ändras |
+| `id` och `name` mot de namn skripten läser | K23 | Alla HTML-filer, alla skript | `--lokalt` (`dom_clobbering`) | Automatiskt vid varje körning |
 | Regeldata och lagtext | K07, K09 | `js/nis2-regler.js`, `js/situationer.js`, `js/prioriteringar.js` | `klient.mjs` | Datafilerna ändras |
 | Påståenden i text | R03, R04 | `integritetspolicy.html`, `README.md` | `innehall.sh` och läsning | Texterna ändras eller en funktion läggs till |
 | Kommentarer, externa länkar | K11, K12 | Alla sidor | `innehall.sh`, `--lokalt` | Ny sida eller artikel |
@@ -55,6 +57,7 @@ git config core.hooksPath .githooks
 | `docs/poc/klient2.mjs` | Webbläsarprov för andra omgången, bland annat guidens alla kombinationer |
 | `docs/poc/stilavtryck.mjs spara\|jämför FIL` | Beräknad stil för varje element på alla sidor, ljust och mörkt, två bredder. Ta ett avtryck före en omstrukturering av CSS eller markup och jämför efteråt: 0 skillnader betyder att inget som ritas har ändrats. |
 | `docs/poc/kvalitet.py [FÖRE] [EFTER]` | Räknar block, färgvärden, attribut, deklarationer och påståenden ur två incheckningar (standard `5b90882` och `HEAD`). Ändrar ingenting och ansluter inte till något. |
+| `docs/poc/prioriteringar2.mjs VARIANT [ANTAL] [FRÖ]` | Prioriteringsskissen: hela tillståndsrummet, förfalskad signal, saknad markup, luckor och fel typer i alla tre datafilerna, egenskapsprov med förvanskad datafil, snabba byten och sidan utan JavaScript. `VARIANT` är `före` (`main.js` ur `a712134`) eller `efter`. |
 
 Ordningen för en fullständig körning står i rapportens [Bilaga A](sakerhetsrapport.md#bilaga-a-reproducera).
 
@@ -76,7 +79,7 @@ Nya prov läggs i `docs/poc/`. Node-skript körs alltid med `natvakt.mjs`; Pytho
 | 10 | Webbläsarprov över http | `upgrade-insecure-requests` skriver om underresurser till https och de laddas inte | `tls.sh` | – |
 | 11 | Filtrera bort alla konsolvarningar | Döljer verkliga fel | Filtrera bara Permissions-Policy-varningarna för de sju kända namnen | F11 |
 | 12 | Tolka visad PHP-källkod som läckage i produktion | Provmiljön har inte PHP; i produktion körs filen | Bedöm som kodkörning | 2.3 |
-| 13 | Återanvända fynd-ID | Nummer i tidigare utkast och borttagna ID:n förväxlas | Nästa lediga: **F24, K18, R12, Ö4**. K10 och R01 är uttagna (ingår i F15 och F10). | 1 |
+| 13 | Återanvända fynd-ID | Nummer i tidigare utkast och borttagna ID:n förväxlas | Nästa lediga: **F24, K24, R13, Ö5**. K10 och R01 är uttagna (ingår i F15 och F10). | 1 |
 | 14 | Dra slutsatsen "åtgärdat" av utvalda exempel | F04, F06 och K03 rapporterades som åtgärdade och hade ändå luckor. Proven begärde bara det åtgärden var skriven för. | Fuzzning och egenskapsprov efter varje ändring av spärrar eller `ren()` | 7 |
 | 15 | Prova två skyddslager i samma instans | mod_rewrite och mod_alias gör samma sak och döljer varandras luckor | Instanserna 889x (bara mod_alias) och 899x (bara mod_rewrite) | 7 |
 | 16 | Lägga till en skyddsrad utan att visa att den gör något | Tre `ErrorDocument`-rader från första omgången kunde aldrig ge effekt (F23) | `mutation.py`: en ny rad ska märkas av proven eller få ett skäl i listan `KANDA` | 7 |
@@ -90,6 +93,10 @@ Nya prov läggs i `docs/poc/`. Node-skript körs alltid med `natvakt.mjs`; Pytho
 | 24 | `sudo` på ett skript som skapar kataloger | Katalogen ägs av root och andra skript kan inte skriva i den | `tls.sh` ändrar ägare till den som körde `sudo` | 6 |
 | 25 | Räkna en negativ kontroll som överflödig | Ett prov som aldrig kan slå larm ger "0 skillnader" oavsett kod | Planta ett känt fel först, som `verktyg.sh` och stilavtrycket gör | 8 |
 | 26 | Ta grundavtrycket av en fil i den tillfälliga mappen | Mappen försvann två gånger under samma dag, och med den grunden | Ta grundavtrycket direkt ur git med `git archive` och `tls.sh` med dokumentrot | 8 |
+| 27 | Läsa av sidan direkt efter en ändring som går genom `flytta()` | View Transitions kör ändringen i nästa ruta. Egenskapsprovet gav 50 falska fel av 120. | Reducerad rörelse i prov som läser av läget, och ett eget prov för övergångarna | 9 |
+| 28 | Läsa av direkt efter ett klick på `<summary>` | `toggle` skickas i en senare uppgift; panelernas byte provades inte | En kort väntan efter varje panelklick | 9 |
+| 29 | `every()`, `forEach()`, `map()` och `filter()` för att kontrollera en lista | De hoppar över luckor. Samma brist fanns både i sidans kod (K19) och i provets egen kontroll | En slinga över alla index (`varje()` i `main.js`) eller `Array.from()` först | 9 |
+| 30 | Ange ett kravnummer ur ett ramverk ur minnet | Numren har ändrats mellan utgåvor (ASVS 4.0.3 till 5.0) | Läs kravet ur källan och ange utgåva; annars kapitel | 9 |
 
 ---
 
@@ -137,6 +144,7 @@ Kvar med avsikt:
 | 2026-11-16 | `814de48` → `b851352` | `.htaccess`, all HTML, CSS och JavaScript, innehållspåståenden, förråd | `docs/poc/`; lokal Apache 2.4.58, headless Chromium, Node 24, Python 3 | F01–F16, K01–K12, R02–R05, Ö1–Ö3 | Oavsiktliga GET-anrop mot produktion (rapport avsnitt 6) |
 | 2026-11-16 | `214a46e` → arbetskopian efter andra omgången | `.htaccess`, `ren()` i `main.js`, publiceringskontrollen | Som ovan, plus `fuzz_sokvag.py`, `fuzz_ren.mjs`, `mutation.py`, `klient2.mjs`; rigg med tre lager | F17–F23, K13, R06 | Inga. 0 nätvaktsträffar. |
 | 2026-11-16 | `5b90882` → `c2327bd` | Struktur, dubbletter och död kod i `main.js`, `style.css`, publiceringskontrollen, metadata och README | `kvalitet.py`, `stilavtryck.mjs` (0 skillnader i 9 644 element; negativ kontroll 1 300), `verktyg.sh` med både gamla och nya verktygsversionen, hela provsviten igen | K15–K17, R07–R11 | Inga anrop mot produktion. Fyra fel i proven (rapport avsnitt 6). |
+| 2026-11-17 | `a712134` → incheckningen med rapportens avsnitt 9 | Prioriteringsskissen och dess datafil, formkontroll i alla tre datafilerna, ramverkskartläggning mot ASVS 5.0 (V2, V3, V16) och Top 10:2025 | `prioriteringar2.mjs` (198 lägen, 370 förvanskade datafiler med två frön, riktade fel, utan JavaScript), `stilavtryck.mjs` (0 skillnader mot `a712134`; negativ kontroll 1 300), hela tidigare sviten | K18–K20, K22, K23, R12, Ö4 | Inga anrop mot produktion. Fyra fel i proven (rapport avsnitt 6). |
 | | | | | | |
 | | | | | | |
 

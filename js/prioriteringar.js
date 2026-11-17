@@ -14,6 +14,18 @@
    betyder att uppgiften inte är bekräftad av innehavaren. Det gäller
    särskilt raderna som återger krav i lag eller föreskrift.
 
+   Formkrav. js/main.js använder exemplen bara om allt här stämmer;
+   annars står det fasta exemplet i index.html kvar och listan
+   "Exempel för" visas inte:
+   - exempel: icke-tom lista utan luckor; varje exempel har id och
+     etikett som text, id förekommer en gång, not och alternativ är
+     text eller null
+   - åtgärder: exakt fem utan luckor, namn som text, effekt och
+     kostnad heltal 1–5
+   - standard, varje värde i från_val och varje alternativ pekar på
+     ett exempel som finns
+   Ett dubbelt kommatecken i en lista räknas som en lucka.
+
    Lästa i originaltext 2026-11-16:
    - Cybersäkerhetslag (2025:1506) 2 kap. 2 och 4–6 §§
    - MCFFS 2026:11, 3 kap. 5 § och 4 kap. 1 §

@@ -10,6 +10,11 @@
      källa        varifrån uppgiften kommer
      verifierad   true när uppgiften är bekräftad
      gäller_från  datum då uppgiften börjar gälla, null om det saknas
+
+   Formkrav. js/main.js använder en post bara om den är ett objekt med
+   id och val som text. Annars används texten i index.html i stället.
+   kontrollera_publicering.py --lokalt kontrollerar att texterna här
+   och i index.html är desamma.
    ================================================================= */
 const SITUATIONER = [
   {

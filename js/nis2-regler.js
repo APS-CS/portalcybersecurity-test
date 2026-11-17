@@ -8,6 +8,15 @@
    Sätt verifierad till false om reglerna ändras och inte har setts
    över på nytt. Guiden visar då en utkastrad.
 
+   Formkrav. js/main.js visar guiden bara om allt här stämmer; annars
+   visas ingen guide alls, hellre än en som svarar fel:
+   - sektorer och storlek: icke-tomma listor utan luckor, varje post
+     med id och etikett som text, sektorer med tillsyn som text eller null
+   - utfall: icke-tom lista utan luckor, varje post med om (ett objekt)
+     och status (text), och vidare som text eller null
+   - förbehåll och vidare_text: text
+   Ett dubbelt kommatecken i en lista ([a, , b]) räknas som en lucka.
+
    Källor:
    - Cybersäkerhetslag (2025:1506) 2 § 13, 3–9 §§
    - Cybersäkerhetsförordning (2025:1507) 7–9 §§

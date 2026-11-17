@@ -138,8 +138,11 @@ Det kontrollerar också det som står på flera ställen och måste hållas lika
 | Panelernas text i `js/situationer.js` och `index.html`, valet även i ärendelistan | Val, faktum, källa och beskrivning stämmer |
 | Standardexemplet i `js/prioriteringar.js` och skissen i `index.html` | Namn, värden, ord, kartans punkter och linjer och statusraden stämmer; varje exempel har fem åtgärder med värden 1–5 i ordning efter effekt och utan två på samma punkt |
 | Sidhuvud och sidfot på alla 14 sidor | Identiska, bortsett från sökvägar och startsidans ankarlänkar |
-| Delningsmetadata | Varje indexerbar sida har `og:title`, `og:description`, `og:type`, `og:image`, beskrivning och rätt canonical | Med `git config core.hooksPath .githooks` körs det
-automatiskt före varje incheckning.
+| Delningsmetadata | Varje indexerbar sida har `og:title`, `og:description`, `og:type`, `og:image`, beskrivning och rätt canonical |
+| `id` och `name` i HTML mot de namn skripten läser | Inget element skuggar `window.x`, `document.x` eller en datafils globala konstant (DOM clobbering) |
+
+Med `git config core.hooksPath .githooks` körs det automatiskt före varje
+incheckning.
 
 `--url` körs efter uppladdning. Det hämtar varje publik fil över HTTPS,
 jämför med git och kontrollerar att säkerhetsheadrarna stämmer med
@@ -183,6 +186,26 @@ ingen knapp, eftersom ett sparat val skulle kräva lagring i webbläsaren, och
 integritetspolicyn säger att ingenting lagras. Logotypen finns i två
 varianter, `bilder/logo.svg` och `bilder/logo-dark.svg`, som väljs med
 `<picture>` i HTML. Ändras den ena ska den andra följa med.
+
+## Webbläsarstöd och reservbeteende
+
+Sajten förutsätter ingen viss webbläsare. Varje funktion nedan används där
+den finns, och sidan fungerar utan den. Det som är provat står i sista
+kolumnen; proven körs i Chromium.
+
+| Funktion | Används till | Utan stöd | Provat |
+|---|---|---|---|
+| JavaScript | Paneler, guide, skiss, mejlförberedare, filter | Panelerna är `<details>` och går att öppna; skissen visar standardexemplet ur HTML; mejlknappen är en vanlig `mailto:`; delar som kräver skript döljs (`.kraver-js`) | `prioriteringar2.mjs`, del 6 |
+| CSP nivå 3 och Trusted Types | Skydd mot inbäddad kod och HTML-skrivning | Skydden gäller inte, men inget i sajten beror på dem | `klient.mjs`, KTRL |
+| View Transitions | Rörelse när ordningen byts | Ändringen sker direkt, som vid reducerad rörelse; en avbruten övergång ger inget fel | `prioriteringar2.mjs`, del 4 och 5 |
+| `IntersectionObserver` | Menyn markerar aktuell sektion; skissen byter exempel tyst när den inte syns | Ingen markering i menyn; skissen räknas som osynlig tills besökaren rör vid den | Inte provat |
+| Unicode-egenskaper i reguljära uttryck (`\p{…}`) | `ren()` i mejlförberedaren | En uppräknad lista för tecken i BMP | `fuzz_ren.mjs` med `RESERV=1` |
+| `<canvas>` 2D | Rullberättelsen | Bara texten visas | `klient.mjs`, K06 |
+| `prefers-reduced-motion` | Ingen rörelse | – | `prioriteringar2.mjs`, del 4 |
+
+Datafilerna (`js/situationer.js`, `js/nis2-regler.js`, `js/prioriteringar.js`)
+har sina formkrav i filhuvudet. Bryter en fil mot dem används HTML-texten i
+stället, eller döljs delen; ingen del visar ett halvt eller felaktigt svar.
 
 ## Varumärke
 
@@ -248,7 +271,8 @@ och utdrag. Ingen källa graderar effekt mot kostnad för just de här
 igenom dem.
 
 Vilket exempel som visas följer besökarens val på sidan: panel eller ärende
-(`från_val`), svaret i NIS2-guiden (händelsen `kundsignal`) eller listan
+(`från_val`), svaret i NIS2-guiden (ett meddelande inne i `main.js`, inte en
+händelse på `document`, så att annan kod varken kan förfalska eller läsa det) eller listan
 "Exempel för", som låser valet. Ingenting sparas eller skickas.
 
 **Rutan "Pågår det just nu?" (`index.html`).** När det finns ett avtal med en

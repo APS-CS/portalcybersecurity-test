@@ -70,6 +70,8 @@ ed('artiklar/cyberhygien-fem-vanor.html', lambda s: s.replace('</footer>', '<a h
 # Delningsmetadata saknas, canonical pekar fel.
 ed('artiklar/lagspelare-i-ett-stort-lag.html', lambda s: re.sub(r'  <meta property="og:title"[^>]*>\n', '', s, count=1))
 ed('artiklar/losenordshanterare-kom-igang.html', lambda s: s.replace('artiklar/losenordshanterare-kom-igang.html">', 'artiklar/annan.html">', 1))
+# Ett element vars id skuggar datafilens globala konstant (DOM clobbering).
+ed('index.html', lambda s: s.replace('<main id="innehall"', '<span id="PRIORITERINGAR"></span><main id="innehall"', 1))
 # Ett taggtecken (U+E0041), som en uppräknad lista över dolda tecken missar.
 ed('integritetspolicy.html', lambda s: s.replace('<h1', '\U000E0041<h1', 1))
 E2
