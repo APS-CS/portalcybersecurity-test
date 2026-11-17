@@ -1,8 +1,8 @@
 // Prov för prioriteringsskissen, fjärde omgången (K18–K21).
 //
-//   PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/prioriteringar2.mjs VARIANT [ANTAL] [FRÖ]
+//   PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/prioriteringar_tillstand.mjs VARIANT [ANTAL] [FRÖ]
 //
-// VARIANT är "före" (js/main.js ur a712134) eller "efter" (arbetskopian).
+// VARIANT är "före" (js/main.js ur FORE_SKISS i referenser.env) eller "efter" (arbetskopian).
 // Kräver tls.sh. Utbytta filer besvaras med route.fulfill; ingenting
 // hämtas från Node-sidan och inget värdnamn når nätet.
 //
@@ -15,12 +15,10 @@
 //      som alltid ska hålla, oavsett vad som förvanskats.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+import { ROT, B, REF, webblasare } from './gemensamt.mjs';
 const [VARIANT = 'efter', ANTAL = '150', FRO = '20261117'] = process.argv.slice(2);
-const ROT = new URL('../..', import.meta.url).pathname;
-const B = 'https://portalcs.se/';
 const MAIN = VARIANT === 'före'
-  ? execFileSync('git', ['-C', ROT, 'show', 'a712134:js/main.js']).toString()
+  ? execFileSync('git', ['-C', ROT, 'show', REF.FORE_SKISS + ':js/main.js']).toString()
   : fs.readFileSync(ROT + 'js/main.js', 'utf8');
 const KALLA = fs.readFileSync(ROT + 'js/prioriteringar.js', 'utf8');
 const DATA = new Function(KALLA + '; return JSON.parse(JSON.stringify(PRIORITERINGAR));')();
@@ -28,7 +26,7 @@ const ORD = ['', 'Mycket låg', 'Låg', 'Medel', 'Hög', 'Mycket hög'];
 const ADJ = ['', 'mycket låg', 'låg', 'medelhög', 'hög', 'mycket hög'];
 const L = ['a', 'b', 'c', 'd', 'e'];
 
-const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP * 127.0.0.1', '--ignore-certificate-errors'] });
+const browser = await webblasare();
 let fel = 0;
 const rad = (id, prov, utfall, ok) => { if (!ok) fel++; console.log(`${id.padEnd(4)} ${VARIANT.padEnd(5)} ${ok ? 'ok ' : 'FEL'} ${prov.padEnd(60)} ${utfall}`); };
 

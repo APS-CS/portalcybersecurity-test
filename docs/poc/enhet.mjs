@@ -2,9 +2,7 @@
 // mejlförberedaren (K03) och uppslagsobjekt med DOM-styrda nycklar (K04).
 // Funktionerna läses ur git, så provet kör exakt den kod som publicerades.
 //   node docs/poc/enhet.mjs
-import { execFileSync } from 'node:child_process';
-const ROT = new URL('../..', import.meta.url).pathname;
-const git = (ref, fil) => execFileSync('git', ['-C', ROT, 'show', `${ref}:${fil}`]).toString();
+import { REF, git } from './gemensamt.mjs';
 // Från och med K13 använder ren() två uttryck som definieras före funktionen.
 // De tas med när de finns, annars blir provet av den nya versionen fel.
 const hamtaRen = ref => {
@@ -12,7 +10,18 @@ const hamtaRen = ref => {
   const forspel = (kalla.match(/    var RADBRYT, OSYNLIGT;[\s\S]*?\n    \}\n(?=    function ren)/) || [''])[0];
   return (0, eval)(`(function () { ${forspel} return ${kalla.match(/function ren\(v\) \{[\s\S]*?\n    \}/)[0]}; })()`);
 };
-const rad = (id, variant, prov, utfall) => console.log(`${id.padEnd(4)} ${variant.padEnd(5)} ${prov.padEnd(46)} ${utfall}`);
+/* Raderna för "efter" ska visa att felet är åtgärdat. */
+const KRAV = {
+  K03: u => u.includes('?/&: 2 (2 väntat)') && !/KVAR|KASTAR/.test(u),
+  K04: u => u.includes('tjanst.constructor: undefined') && u.includes('tjanst.falsk: undefined'),
+};
+let fel = 0, antal = 0;
+const rad = (id, variant, prov, utfall) => {
+  antal++;
+  const brister = variant === 'efter' && !KRAV[id](utfall);
+  if (brister) fel++;
+  console.log(`${id.padEnd(4)} ${variant.padEnd(5)} ${prov.padEnd(46)} ${utfall}${brister ? '   <- FEL' : ''}`);
+};
 const synlig = s => JSON.stringify(s).replace(/[\u0080-\uFFFF]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 
 /* K03: samma sätt som main.js bygger mejllänken. */
@@ -31,7 +40,7 @@ const FALL = [
   ['119 tecken + emoji (kluvet par vid 120)', 'x'.repeat(119) + '\u{1F600}', 'AB'],
   ['å, ä, ö och +46 ska vara kvar', 'Åsa Öberg', 'Ängs AB +46'],
 ];
-for (const [variant, ref] of [['före', '814de48'], ['efter', 'HEAD']]) {
+for (const [variant, ref] of [['före', REF.FORE_HARDNING], ['efter', 'HEAD']]) {
   const ren = hamtaRen(ref);
   for (const [prov, namn, org] of FALL) {
     let utfall;
@@ -55,3 +64,5 @@ for (const [variant, skapa] of [['före', () => ({})], ['efter', () => Object.cr
   const arvd = tjanst['constructor'];
   rad('K04', variant, 'data-t="__proto__", sedan uppslag "constructor"', `egna nycklar: ${JSON.stringify(Object.keys(tjanst))} | tjanst.constructor: ${typeof arvd === 'function' ? arvd.name + ' (ärvd)' : String(arvd)} | tjanst.falsk: ${tjanst.falsk}`);
 }
+console.log(`enhet.mjs: ${antal} rader, ${fel} avvikelser från förväntat`);
+process.exit(fel ? 1 : 0);

@@ -9,7 +9,7 @@
 // Oraklet använder Unicode-kategorier och är oberoende av hur ren() är skriven.
 //   node docs/poc/fuzz_ren.mjs [REF] [ANTAL] [FRÖ]
 import { execFileSync } from 'node:child_process';
-const ROT = new URL('../..', import.meta.url).pathname;
+import { ROT } from './gemensamt.mjs';   // nätvakt
 const ref = process.argv[2] || 'HEAD', ANTAL = Number(process.argv[3] || 200000);
 let fro = Number(process.argv[4] || 20261116);
 const kalla = ref === 'DISK'

@@ -3,7 +3,7 @@
 
     python3 docs/poc/kvalitet.py [FÖRE-REF] [EFTER-REF]
 
-Standard: före = 5b90882 (innan kodstädningen), efter = HEAD. Skriptet läser
+Standard: före = FORE_STADNING i referenser.env (innan kodstädningen), efter = HEAD. Skriptet läser
 filer ur git och räknar. Det ändrar ingenting och ansluter inte till något.
 Varje rad är "ID variant prov utfall", som i de andra proven.
 """
@@ -14,7 +14,18 @@ import unicodedata
 
 ROT = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True,
                      cwd=__file__.rsplit('/', 1)[0]).stdout.strip()
-FORE = sys.argv[1] if len(sys.argv) > 1 else '5b90882'
+def referenser():
+    ut = {}
+    with open(__file__.rsplit('/', 1)[0] + '/referenser.env', encoding='utf-8') as f:
+        for rad in f:
+            rad = rad.split('#', 1)[0].strip()
+            if '=' in rad:
+                k, v = rad.split('=', 1)
+                ut[k] = v
+    return ut
+
+
+FORE = sys.argv[1] if len(sys.argv) > 1 else referenser()['FORE_STADNING']
 EFTER = sys.argv[2] if len(sys.argv) > 2 else 'HEAD'
 
 
@@ -30,8 +41,31 @@ def filer(ref, andelse):
     return [f for f in git('ls-tree', '-r', '--name-only', ref).split('\n') if f.endswith(andelse)]
 
 
+# Krav på raderna för "efter" och "prov": (id, del av provets namn, uttryck).
+# Antal som beror på Python-versionens Unicode-tabell (R10) eller på hur
+# mycket CSS som finns (K15, färgvärden) kontrolleras inte som tal.
+KRAV = [
+    ('R07', 'og:', r'^0 av \d+$'),
+    ('R08', '721', r'^påstås: False'), ('R08', '--navy', r'^påstås: False'), ('R08', '.githooks', r'^nämns: True'),
+    ('R09', '', r'^5 av 5'),
+    ('R10', 'osynliga', r'missar t\.ex\. -$'), ('R10', 'privat', r'^(\d+) av \1$'), ('R10', 'U+', r'efter: hittas$'),
+    ('R11', '', r'/ 0$'),
+    ('K15', 'egna', r'/ 0$'), ('K15', 'utanför', r'^0$'),
+    ('K16', 'CSS-regler', r'^0$'), ('K16', 'data-t i index', r'^0 / 0$'), ('K16', 'skript', r'^0$'),
+    ('K17', 'mindreRorelse', r'^1 / 1$'), ('K17', 'mailto', r'^1$'), ('K17', 'hänvisar', r'^0$'), ('K17', 'situationsväljaren', r'^False / False$'),
+]
+FEL, RADER = [], []
+
+
 def rad(id_, variant, prov, utfall):
-    print('%-4s %-5s %-58s %s' % (id_, variant, prov, utfall))
+    RADER.append((id_, variant, prov))
+    brister = False
+    if variant in ('efter', 'prov'):
+        krav = next((k for k in KRAV if k[0] == id_ and k[1] in prov), None)
+        brister = bool(krav) and not re.search(krav[2], utfall)
+        if brister:
+            FEL.append((id_, prov))
+    print('%-4s %-5s %-58s %s%s' % (id_, variant, prov, utfall, '   <- FEL' if brister else ''))
 
 
 def varianter():
@@ -129,3 +163,11 @@ for namn, ref in varianter():
     rad('K17', namn, 'kommentar som hänvisar till text som inte finns', str(main.count('Se kommentaren i början av blocket nedan')))
     rad('K17', namn, 'huvudkommentaren nämner situationsväljaren / koden finns',
         '%s / %s' % ('situationsväljaren' in rubrik, 'name="situation"' in main))
+
+# Varje krav ska ha träffat minst en rad, annars mäter det ingenting.
+for k in KRAV:
+    if not any(r[0] == k[0] and k[1] in r[2] and r[1] in ('efter', 'prov') for r in RADER):
+        FEL.append((k[0], k[1] + ' (raden saknas)'))
+        print('FEL  %s %s: ingen rad matchar kravet' % (k[0], k[1]))
+print('kvalitet.py: %d rader, %d avvikelser från förväntat' % (len(RADER), len(FEL)))
+sys.exit(1 if FEL else 0)

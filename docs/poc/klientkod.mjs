@@ -1,53 +1,18 @@
 // PoC för klientfynden. Varje prov körs två gånger i headless Chromium:
 // mot koden före åtgärd (filer ur git) och mot nuvarande kod.
 //
-//   PLAYWRIGHT_CORE=/sökväg/playwright-core/index.mjs node docs/poc/klient.mjs
+//   PLAYWRIGHT_CORE=/sökväg/playwright-core/index.mjs node docs/poc/klientkod.mjs
 //
 // Kräver en lokal Apache med TLS som svarar för portalcs.se på 127.0.0.1:443
 // med förrådet som DocumentRoot. Webbläsaren startas med en regel som pekar
 // ALLA värdnamn till 127.0.0.1. Externa värdar (ond.example, www.imy.se)
 // besvaras av Playwright-route.
 //
-// VIKTIGT: Playwrights route.fetch() och APIRequestContext hämtar från
-// Node-sidan och följer INTE webbläsarens --host-resolver-rules. De skulle
-// alltså nå den riktiga webbplatsen. Skriptet använder dem inte; allt som
-// hämtas från Node-sidan går genom lokal() nedan, som bara ansluter till
-// 127.0.0.1.
-import { execFileSync } from 'node:child_process';
-import https from 'node:https';
-const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+// Nätvakt, incheckningar, webbläsare och lokal() kommer från gemensamt.mjs.
+import { ROT, B, REF, git, lokal, webblasare } from './gemensamt.mjs';
+const FORE = REF.FORE_HARDNING, FORE_SAMMANSLAGNING = REF.FORE_SAMMANSLAGNING, FORE_KOD = REF.FORE_KODHARDNING;
 
-const ROT = new URL('../..', import.meta.url).pathname;
-const B = 'https://portalcs.se/';
-const git = (ref, fil) => execFileSync('git', ['-C', ROT, 'show', `${ref}:${fil}`]).toString();
-const FORE = '814de48', FORE_SAMMANSLAGNING = '29c7be1', FORE_KOD = 'b48f397';
-
-/* Hämtar en adress på portalcs.se från den lokala servern, aldrig från nätet. */
-function lokal(url, metod = 'GET') {
-  return new Promise((klar, fel) => {
-    const u = new URL(url);
-    if (u.hostname !== 'portalcs.se') return fel(new Error('lokal() hämtar bara portalcs.se: ' + url));
-    const r = https.request({
-      host: '127.0.0.1', port: 443, path: u.pathname + u.search, method: metod,
-      servername: 'portalcs.se', rejectUnauthorized: false,
-      headers: { host: 'portalcs.se', 'accept-encoding': 'identity' },
-    }, svar => {
-      const delar = [];
-      svar.on('data', d => delar.push(d));
-      svar.on('end', () => {
-        const headers = {};
-        for (const [k, v] of Object.entries(svar.headers)) headers[k] = Array.isArray(v) ? v.join(', ') : String(v);
-        klar({ status: svar.statusCode, headers, body: Buffer.concat(delar) });
-      });
-    });
-    r.on('error', fel);
-    r.end();
-  });
-}
-
-const browser = await chromium.launch({
-  args: ['--host-resolver-rules=MAP * 127.0.0.1', '--ignore-certificate-errors'],
-});
+const browser = await webblasare();
 
 /* Öppnar en sida med valfria ändringar:
      filer:  { '/js/main.js': innehåll }  ersätter filer i svaret
@@ -86,9 +51,15 @@ async function skriv(page) {
 }
 
 const resultat = [];
+/* Raderna för "före" ska visa felet. Alla andra (efter, bara rel, KTRL)
+   ska visa att det är åtgärdat; ett av orden nedan i utfallet är ett fel. */
+const AVVIKELSE = /DÖD|DÖTT|TILLÅTET|KÖRDES|SYNLIG|ofångat|policy skapad|"Omfattas inte"|portalcs\.se\/ \/ /;
+let fel = 0;
 function rad(id, variant, prov, utfall) {
   resultat.push({ id, variant, prov, utfall });
-  console.log(`${id.padEnd(4)} ${variant.padEnd(8)} ${prov.padEnd(58)} ${utfall}`);
+  const brister = variant !== 'före' && AVVIKELSE.test(utfall);
+  if (brister) fel++;
+  console.log(`${id.padEnd(4)} ${variant.padEnd(8)} ${prov.padEnd(58)} ${utfall}${brister ? '   <- FEL' : ''}`);
 }
 
 // Gör om CSP och referrer i svaret till läget före åtgärd.
@@ -264,3 +235,5 @@ for (const [variant, kalla] of [['före', 'index.html'], ['efter', 'bilder/logo.
 }
 
 await browser.close();
+console.log(`klientkod.mjs: ${resultat.length} rader, ${fel} avvikelser från förväntat`);
+process.exit(fel ? 1 : 0);

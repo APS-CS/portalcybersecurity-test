@@ -1,6 +1,6 @@
 #!/bin/sh
 # Lokal Apache med TLS för portalcs.se på 127.0.0.1:80 och :443, med förrådet
-# som DocumentRoot. Krävs av klient.mjs och av url_lokalt.py.
+# som DocumentRoot. Krävs av klientkod.mjs och av url_lokalt.py.
 #   sudo docs/poc/tls.sh start RIGGKATALOG [DOKUMENTROT]
 #   sudo docs/poc/tls.sh stop  RIGGKATALOG
 # DOKUMENTROT är förrådet om den utelämnas. Ange en utexporterad äldre version

@@ -1,15 +1,13 @@
 // Webbläsarprov för omgång 2 (F17–F22, K13, K14). Körs mot den lokala
 // TLS-servern (tls.sh) med arbetskopian som DocumentRoot.
 //
-//   PLAYWRIGHT_CORE=…/playwright-core/index.mjs node --import ./docs/poc/natvakt.mjs docs/poc/klient2.mjs
+//   PLAYWRIGHT_CORE=…/playwright-core/index.mjs node --import ./docs/poc/natvakt.mjs docs/poc/policy_och_guide.mjs
 //
 // Skriptet hämtar ingenting från Node-sidan: bara page.goto och
 // route.fulfill används. Alla värdnamn pekas till 127.0.0.1.
 import { execFileSync } from 'node:child_process';
-const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
-const ROT = new URL('../..', import.meta.url).pathname;
-const B = 'https://portalcs.se/';
-const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP * 127.0.0.1', '--ignore-certificate-errors'] });
+import { ROT, B, webblasare } from './gemensamt.mjs';
+const browser = await webblasare();
 let fel = 0;
 const rad = (id, prov, utfall, ok = true) => { if (!ok) fel++; console.log(`${id.padEnd(4)} ${ok ? 'ok ' : 'FEL'} ${prov.padEnd(56)} ${utfall}`); };
 

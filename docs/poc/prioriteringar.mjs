@@ -8,9 +8,9 @@
 // Kräver tls.sh (lokal Apache med TLS för portalcs.se). Utbytta filer
 // besvaras med route.fulfill, så ingenting hämtas från nätet. Med
 // BILDKATALOG sparas skärmbilder av lagexemplet i två bredder.
-const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+import { webblasare } from './gemensamt.mjs';   // nätvakt och webbläsare
 const [ut] = process.argv.slice(2);
-const b = await chromium.launch({ args: ['--host-resolver-rules=MAP * 127.0.0.1', '--ignore-certificate-errors'] });
+const b = await webblasare();
 let fel = 0;
 const prov = (namn, ok, info = '') => { if (!ok) fel++; console.log((ok ? 'OK   ' : 'FEL  ') + namn + (info ? '  [' + info + ']' : '')); };
 async function sida(byt) {

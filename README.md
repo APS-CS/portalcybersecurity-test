@@ -195,14 +195,14 @@ kolumnen; proven körs i Chromium.
 
 | Funktion | Används till | Utan stöd | Provat |
 |---|---|---|---|
-| JavaScript | Paneler, guide, skiss, mejlförberedare, filter | Panelerna är `<details>` och går att öppna; skissen visar standardexemplet ur HTML; mejlknappen är en vanlig `mailto:`; delar som kräver skript döljs (`.kraver-js`) | `prioriteringar2.mjs`, del 6 |
+| JavaScript | Paneler, guide, skiss, mejlförberedare, filter | Panelerna är `<details>` och går att öppna; skissen visar standardexemplet ur HTML; mejlknappen är en vanlig `mailto:`; delar som kräver skript döljs (`.kraver-js`) | `prioriteringar_tillstand.mjs`, del 6 |
 | HTTPS och HSTS | Krypterad förbindelse; webbläsaren går direkt till https | Första besöket kan gå över http och omdirigeras av servern | Med stöd: `server.sh` (F01, F16) och `--url`. Utan stöd: inte provat |
-| CSP nivå 3 och Trusted Types | Skydd mot inbäddad kod och HTML-skrivning | Skydden gäller inte, men inget i sajten beror på dem | Med stöd: `klient.mjs`, KTRL. Utan stöd: inte provat |
-| View Transitions | Rörelse när ordningen byts | Ändringen sker direkt, som vid reducerad rörelse; en avbruten övergång ger inget fel | `prioriteringar2.mjs`, del 4 och 5 |
+| CSP nivå 3 och Trusted Types | Skydd mot inbäddad kod och HTML-skrivning | Skydden gäller inte, men inget i sajten beror på dem | Med stöd: `klientkod.mjs`, KTRL. Utan stöd: inte provat |
+| View Transitions | Rörelse när ordningen byts | Ändringen sker direkt, som vid reducerad rörelse; en avbruten övergång ger inget fel | `prioriteringar_tillstand.mjs`, del 4 och 5 |
 | `IntersectionObserver` | Menyn markerar aktuell sektion; skissen byter exempel tyst när den inte syns | Ingen markering i menyn; skissen räknas som osynlig tills besökaren rör vid den | Inte provat |
 | Unicode-egenskaper i reguljära uttryck (`\p{…}`) | `ren()` i mejlförberedaren | En uppräknad lista för tecken i BMP | `fuzz_ren.mjs` med `RESERV=1` |
-| `<canvas>` 2D | Rullberättelsen | Bara texten visas | `klient.mjs`, K06 |
-| `prefers-reduced-motion` | Ingen rörelse | – | `prioriteringar2.mjs`, del 4 |
+| `<canvas>` 2D | Rullberättelsen | Bara texten visas | `klientkod.mjs`, K06 |
+| `prefers-reduced-motion` | Ingen rörelse | – | `prioriteringar_tillstand.mjs`, del 4 |
 
 Datafilerna (`js/situationer.js`, `js/nis2-regler.js`, `js/prioriteringar.js`)
 har sina formkrav i filhuvudet. Bryter en fil mot dem används HTML-texten i

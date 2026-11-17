@@ -10,15 +10,13 @@
 // inte pixel för pixel; dess storlek och stil ingår som för andra element.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-const { chromium } = await import(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+import { ROT, B, webblasare } from './gemensamt.mjs';
 const [lage, fil] = process.argv.slice(2);
 if (!['spara', 'jämför'].includes(lage) || !fil) { console.error('ange spara|jämför FIL'); process.exit(2); }
-const ROT = new URL('../..', import.meta.url).pathname;
-const B = 'https://portalcs.se/';
 const sidor = execFileSync('git', ['-C', ROT, 'ls-files', '*.html']).toString().trim().split('\n')
   .filter(f => f !== '404.html').concat('finns-inte');
 
-const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP * 127.0.0.1', '--ignore-certificate-errors'] });
+const browser = await webblasare();
 const avtryck = {};
 for (const schema of ['light', 'dark']) {
   for (const bredd of [390, 1280]) {

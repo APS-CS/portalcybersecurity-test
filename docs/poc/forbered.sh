@@ -1,7 +1,7 @@
 #!/bin/sh
 # Bygger dokumentrötterna som serverproven körs mot (rapporten avsnitt 2.1).
 #   docs/poc/forbered.sh RIGGKATALOG [FÖRE-REF] [EFTER-REF]
-# Standard: före = 814de48 (före härdning), efter = HEAD. EFTER-REF = DISK
+# Standard: före = FORE_HARDNING i referenser.env, efter = HEAD. EFTER-REF = DISK
 # använder arbetskopian som den är, även oincheckade ändringar.
 #
 # Skapar fore/, nu/, fore-idx/ och nu-idx/ i RIGGKATALOG och planterar samma
@@ -9,7 +9,8 @@
 # där, eftersom de då kan följa med vid uppladdning eller incheckning.
 set -e
 ROT="$(cd "$(dirname "$0")/../.." && pwd)"
-RIGG="$1"; FORE="${2:-814de48}"; EFTER="${3:-HEAD}"
+. "$ROT/docs/poc/referenser.env"
+RIGG="$1"; FORE="${2:-$FORE_HARDNING}"; EFTER="${3:-HEAD}"
 [ -n "$RIGG" ] || { echo "ange RIGGKATALOG" >&2; exit 2; }
 case "$(cd "$(dirname "$RIGG")" 2>/dev/null && pwd)/" in
   "$ROT"/*) echo "RIGGKATALOG får inte ligga i förrådet" >&2; exit 2 ;;

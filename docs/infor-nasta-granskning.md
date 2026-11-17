@@ -12,14 +12,14 @@ Där rapporten redan beskriver något hänvisas dit i stället för att det uppr
 |---|---|---|---|---|
 | Spärrar, metoder, felsidor, headrar | F01–F23 | `.htaccess` | `server.sh`, `fuzz_sokvag.py` mot alla tre lager, `mutation.py` | `.htaccess` ändras |
 | CSP och referrer i alla sidor | F07, F10, K01 | `.htaccess` + meta i varje sida | `verktyg/kontrollera_publicering.py --lokalt` | Före varje uppladdning (tar en sekund) |
-| Ramskydd, fältrensning, felisolering | K02–K08, K13 | `js/main.js` | `klient.mjs`, `enhet.mjs`, `fuzz_ren.mjs` | `main.js` ändras |
-| NIS2-guidens svar | K14 (kontroll) | `js/nis2-regler.js`, `js/main.js` | `klient2.mjs` | Reglerna eller guiden ändras |
+| Ramskydd, fältrensning, felisolering | K02–K08, K13 | `js/main.js` | `klientkod.mjs`, `enhet.mjs`, `fuzz_ren.mjs` | `main.js` ändras |
+| NIS2-guidens svar | K14 (kontroll) | `js/nis2-regler.js`, `js/main.js` | `policy_och_guide.mjs` | Reglerna eller guiden ändras |
 | Utseende efter ändring av CSS eller markup | K15, K16, K17 | `css/style.css`, alla HTML-filer | `stilavtryck.mjs`: grundavtryck före, jämförelse efter. Kör också med en negativ kontroll (en färg ändrad en enhet) så att "0 skillnader" betyder något. | Före varje omstrukturering |
 | Det som står på flera ställen | R07–R10 | Spärrlistorna, paletten, panelernas text, prioriteringsexemplen, sidhuvud och sidfot, metadata | `--lokalt` (sex kontroller) | Automatiskt vid varje körning |
 
-| Prioriteringsskissen: val av exempel, låsning, tysta byten, trasig datafil, signal, snabba byten, utan JavaScript | K18–K22 | `js/prioriteringar.js`, skissen och guiden i `js/main.js` | `prioriteringar.mjs`, `prioriteringar2.mjs` (både `före` och `efter`, egenskapsprovet med minst två frön) | Exemplen, skissen eller guiden ändras |
+| Prioriteringsskissen: val av exempel, låsning, tysta byten, trasig datafil, signal, snabba byten, utan JavaScript | K18–K22 | `js/prioriteringar.js`, skissen och guiden i `js/main.js` | `prioriteringar.mjs`, `prioriteringar_tillstand.mjs` (både `före` och `efter`, egenskapsprovet med minst två frön) | Exemplen, skissen eller guiden ändras |
 | `id` och `name` mot de namn skripten läser | K23 | Alla HTML-filer, alla skript | `--lokalt` (`dom_clobbering`) | Automatiskt vid varje körning |
-| Regeldata och lagtext | K07, K09 | `js/nis2-regler.js`, `js/situationer.js`, `js/prioriteringar.js` | `klient.mjs` | Datafilerna ändras |
+| Regeldata och lagtext | K07, K09 | `js/nis2-regler.js`, `js/situationer.js`, `js/prioriteringar.js` | `klientkod.mjs` | Datafilerna ändras |
 | Påståenden i text | R03, R04 | `integritetspolicy.html`, `README.md` | `innehall.sh` och läsning | Texterna ändras eller en funktion läggs till |
 | Kommentarer, externa länkar | K11, K12 | Alla sidor | `innehall.sh`, `--lokalt` | Ny sida eller artikel |
 | SVG, CSS, dolda tecken, sitemap, `security.txt` | Rapport 5.1 | `bilder/`, `css/`, alla spårade filer | `--lokalt` | Automatiskt vid varje körning |
@@ -45,7 +45,7 @@ git config core.hooksPath .githooks
 | `docs/poc/rigg.sh start\|stop RIGG` | Åtta Apache-instanser på 127.0.0.1, med och utan mod_rewrite |
 | `sudo docs/poc/tls.sh start\|stop RIGG [DOKUMENTROT]` | Apache med TLS för portalcs.se på 127.0.0.1:443. Dokumentroten är förrådet, eller en utexporterad äldre version (`git archive REF \| tar -x -C KATALOG`) när något ska jämföras mot den. |
 | `docs/poc/server.sh` | Serverproven F01–F16 |
-| `docs/poc/klient.mjs` | Webbläsarproven, före och efter |
+| `docs/poc/klientkod.mjs` | Webbläsarproven, före och efter |
 | `docs/poc/enhet.mjs` | `ren()` och uppslagsobjekt utan webbläsare |
 | `docs/poc/innehall.sh` | Markup, text och förråd |
 | `docs/poc/verktyg.sh` | Visar att publiceringskontrollen larmar |
@@ -54,10 +54,10 @@ git config core.hooksPath .githooks
 | `docs/poc/fuzz_sokvag.py VÄRD:PORT ROT` | Begär varje planterad hemlig fil i drygt tusen varianter; kör mot alla tre lager (879x, 889x, 899x) |
 | `docs/poc/fuzz_ren.mjs [REF] [ANTAL] [FRÖ]` | Egenskapsprov av `ren()`; `RESERV=1` provar reservgrenen |
 | `docs/poc/mutation.py RIGG` | Tar bort varje direktiv i `.htaccess` och ser om proven märker det |
-| `docs/poc/klient2.mjs` | Webbläsarprov för andra omgången, bland annat guidens alla kombinationer |
+| `docs/poc/policy_och_guide.mjs` | Webbläsarprov för andra omgången, bland annat guidens alla kombinationer |
 | `docs/poc/stilavtryck.mjs spara\|jämför FIL` | Beräknad stil för varje element på alla sidor, ljust och mörkt, två bredder. Ta ett avtryck före en omstrukturering av CSS eller markup och jämför efteråt: 0 skillnader betyder att inget som ritas har ändrats. |
 | `docs/poc/kvalitet.py [FÖRE] [EFTER]` | Räknar block, färgvärden, attribut, deklarationer och påståenden ur två incheckningar (standard `5b90882` och `HEAD`). Ändrar ingenting och ansluter inte till något. |
-| `docs/poc/prioriteringar2.mjs VARIANT [ANTAL] [FRÖ]` | Prioriteringsskissen: hela tillståndsrummet, förfalskad signal, saknad markup, luckor och fel typer i alla tre datafilerna, egenskapsprov med förvanskad datafil, snabba byten och sidan utan JavaScript. `VARIANT` är `före` (`main.js` ur `a712134`) eller `efter`. |
+| `docs/poc/prioriteringar_tillstand.mjs VARIANT [ANTAL] [FRÖ]` | Prioriteringsskissen: hela tillståndsrummet, förfalskad signal, saknad markup, luckor och fel typer i alla tre datafilerna, egenskapsprov med förvanskad datafil, snabba byten och sidan utan JavaScript. `VARIANT` är `före` (`main.js` ur `a712134`) eller `efter`. |
 
 Ordningen för en fullständig körning står i rapportens [Bilaga A](sakerhetsrapport.md#bilaga-a-reproducera).
 
@@ -67,7 +67,7 @@ Nya prov läggs i `docs/poc/`. Node-skript körs alltid med `natvakt.mjs`; Pytho
 
 | # | Gör inte | Varför | Gör i stället | I rapporten |
 |---|---|---|---|---|
-| 1 | Playwrights `route.fetch()`, `context.request` eller `page.request` | Hämtar från Node och följer inte webbläsarens `--host-resolver-rules`. Når den riktiga portalcs.se. | `route.continue()`, eller funktionen `lokal()` i `klient.mjs` | Avsnitt 6 |
+| 1 | Playwrights `route.fetch()`, `context.request` eller `page.request` | Hämtar från Node och följer inte webbläsarens `--host-resolver-rules`. Når den riktiga portalcs.se. | `route.continue()`, eller funktionen `lokal()` i `klientkod.mjs` | Avsnitt 6 |
 | 2 | Prov mot den riktiga portalcs.se utan att ägaren har beslutat det | Delat webbhotell; avtalet med värden gäller | Lokal rigg. `--url` mot produktion bara efter beslut. | 2.3 (produktion ingår inte) |
 | 3 | Prova `eval` med `page.evaluate` | Playwright kör det utanför sidans CSP; provet blir falskt TILLÅTET | Kör provet i `setTimeout` inne i sidan | 5.2 |
 | 4 | Lita på returvärdet från `navigator.sendBeacon` | Returnerar `true` även när CSP blockerar | Lyssna på `securitypolicyviolation` och nätverket | 5.2 |
@@ -143,9 +143,9 @@ Kvar med avsikt:
 | Datum | Version (före → efter) | Omfattning | Miljö och verktyg | Fynd | Avvikelser |
 |---|---|---|---|---|---|
 | 2026-11-16 | `814de48` → `b851352` | `.htaccess`, all HTML, CSS och JavaScript, innehållspåståenden, förråd | `docs/poc/`; lokal Apache 2.4.58, headless Chromium, Node 24, Python 3 | F01–F16, K01–K12, R02–R05, Ö1–Ö3 | Oavsiktliga GET-anrop mot produktion (rapport avsnitt 6) |
-| 2026-11-16 | `214a46e` → arbetskopian efter andra omgången | `.htaccess`, `ren()` i `main.js`, publiceringskontrollen | Som ovan, plus `fuzz_sokvag.py`, `fuzz_ren.mjs`, `mutation.py`, `klient2.mjs`; rigg med tre lager | F17–F23, K13, R06 | Inga. 0 nätvaktsträffar. |
+| 2026-11-16 | `214a46e` → arbetskopian efter andra omgången | `.htaccess`, `ren()` i `main.js`, publiceringskontrollen | Som ovan, plus `fuzz_sokvag.py`, `fuzz_ren.mjs`, `mutation.py`, `policy_och_guide.mjs`; rigg med tre lager | F17–F23, K13, R06 | Inga. 0 nätvaktsträffar. |
 | 2026-11-16 | `5b90882` → `c2327bd` | Struktur, dubbletter och död kod i `main.js`, `style.css`, publiceringskontrollen, metadata och README | `kvalitet.py`, `stilavtryck.mjs` (0 skillnader i 9 644 element; negativ kontroll 1 300), `verktyg.sh` med både gamla och nya verktygsversionen, hela provsviten igen | K15–K17, R07–R11 | Inga anrop mot produktion. Fyra fel i proven (rapport avsnitt 6). |
-| 2026-11-17 | `a712134` → incheckningen med rapportens avsnitt 9 | Prioriteringsskissen och dess datafil, formkontroll i alla tre datafilerna, ramverkskartläggning mot ASVS 5.0 (V2, V3, V16) och Top 10:2025 | `prioriteringar2.mjs` (198 lägen, 370 förvanskade datafiler med två frön, riktade fel, utan JavaScript), `stilavtryck.mjs` (0 skillnader mot `a712134`; negativ kontroll 1 300), hela tidigare sviten | K18–K20, K22, K23, R12, Ö4 | Inga anrop mot produktion. Fyra fel i proven (rapport avsnitt 6). |
+| 2026-11-17 | `a712134` → incheckningen med rapportens avsnitt 9 | Prioriteringsskissen och dess datafil, formkontroll i alla tre datafilerna, ramverkskartläggning mot ASVS 5.0 (V2, V3, V16) och Top 10:2025 | `prioriteringar_tillstand.mjs` (198 lägen, 370 förvanskade datafiler med två frön, riktade fel, utan JavaScript), `stilavtryck.mjs` (0 skillnader mot `a712134`; negativ kontroll 1 300), hela tidigare sviten | K18–K20, K22, K23, R12, Ö4 | Inga anrop mot produktion. Fyra fel i proven (rapport avsnitt 6). |
 | | | | | | |
 | | | | | | |
 

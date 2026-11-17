@@ -320,7 +320,7 @@ RedirectMatch 404 "(?i)(^|/)(_mall\.html|README\.md|SECURITY\.md|test|docs|verkt
 
 **Beskrivning.** Policyn hade `default-src 'self'` och `base-uri 'self'`. Alla resurstyper som sajten använder har egna direktiv, så `'self'` som standard gjorde ingen nytta. Det släppte däremot igenom resurstyper som inte räknats upp. Ingen sida har `<base>`. `trusted-types portal-html` behandlas i K01.
 
-**PoC.** `docs/poc/server.sh`, rad F07, samt kontrollproven i `klient.mjs` (avsnitt 5.2).
+**PoC.** `docs/poc/server.sh`, rad F07, samt kontrollproven i `klientkod.mjs` (avsnitt 5.2).
 
 ```
 före   F07  default-src 'self'  base-uri 'self'  trusted-types portal-html
@@ -380,7 +380,7 @@ efter  F08  GET /security.txt   301 https://portalcs.se/.well-known/security.txt
 
 **Beskrivning.** Med `strict-origin-when-cross-origin` får varje extern webbplats som besökaren går vidare till veta att besöket kom från portalcs.se. Sajten har ingen besöksstatistik och ingen användning för hänvisningsadressen.
 
-**PoC.** `docs/poc/server.sh` rad F10 (headern) och `docs/poc/klient.mjs` rad F10 (webbläsaren). Webbläsarprovet klickar på en länk till `www.imy.se` i en artikel. Mottagaren besvaras av Playwright, som registrerar `Referer`-headern; mottagarsidan läser dessutom `document.referrer`. Varianten "bara rel" har den gamla policyn men länkarnas nya `rel="noopener noreferrer"` (K12).
+**PoC.** `docs/poc/server.sh` rad F10 (headern) och `docs/poc/klientkod.mjs` rad F10 (webbläsaren). Webbläsarprovet klickar på en länk till `www.imy.se` i en artikel. Mottagaren besvaras av Playwright, som registrerar `Referer`-headern; mottagarsidan läser dessutom `document.referrer`. Varianten "bara rel" har den gamla policyn men länkarnas nya `rel="noopener noreferrer"` (K12).
 
 ```
 F10  före     Referer / document.referrer hos imy.se   https://portalcs.se/ / https://portalcs.se/
@@ -472,7 +472,7 @@ Med PHP installerat hade filen körts i stället för att visas.
 
 **Scenario.** Förutsätter att angriparen kan placera en fil i dokumentroten. Den som kan det kan oftast även byta `index.html`, så åtgärden skyddar främst mot delvis skrivåtkomst, till exempel en uppladdningsväg som bara tar emot bilder. Allvaret är satt därefter.
 
-**PoC.** `docs/poc/klient.mjs`, rad F15. En planterad `bilder/planterad.svg` med `<script href="/js/planterad.js"/>` öppnas direkt. Skriptet sätter ett attribut på SVG-roten. Headrarna hämtas från den lokala servern: före = headrarna för `index.html`, efter = headrarna för `bilder/logo.svg`.
+**PoC.** `docs/poc/klientkod.mjs`, rad F15. En planterad `bilder/planterad.svg` med `<script href="/js/planterad.js"/>` öppnas direkt. Skriptet sätter ett attribut på SVG-roten. Headrarna hämtas från den lokala servern: före = headrarna för `index.html`, efter = headrarna för `bilder/logo.svg`.
 
 ```
 F15  före   SVG med <script href="/js/…"> öppnad direkt   skriptet KÖRDES i portalcs.se:s ursprung
@@ -532,7 +532,7 @@ RewriteRule ^ https://portalcs.se%{REQUEST_URI} [QSD,R=301,L]
 
 **Scenario.** Förutsätter kodkörning i sidan, till exempel en utbytt egen skriptfil eller en framtida egen fil med en sårbarhet. Trusted Types ska då fortfarande stoppa DOM-skrivning av HTML. Med ett ledigt policynamn gör det inte det.
 
-**PoC.** `docs/poc/klient.mjs`, rad K01. Före-varianten återställer `trusted-types portal-html` i både header och meta.
+**PoC.** `docs/poc/klientkod.mjs`, rad K01. Före-varianten återställer `trusted-types portal-html` i både header och meta.
 
 ```js
 const p = trustedTypes.createPolicy('portal-html', { createHTML: s => s });
@@ -569,7 +569,7 @@ Chromium blockerar navigering av toppfönstret från en ram från ett annat ursp
 
 **Scenario.** Clickjacking: `ond.example` ramar in portalcs.se osynligt och lägger egna element ovanpå.
 
-**PoC.** `docs/poc/klient.mjs`, rad K02. `ond.example` ramar in startsidan. Serverns ramheadrar tas bort i svaret, så att bara skriptets skydd prövas. `main.js` byts mot versionen ur `814de48` respektive HEAD.
+**PoC.** `docs/poc/klientkod.mjs`, rad K02. `ond.example` ramar in startsidan. Serverns ramheadrar tas bort i svaret, så att bara skriptets skydd prövas. `main.js` byts mot versionen ur `814de48` respektive HEAD.
 
 ```
 K02  före   inramad utan sandbox                          topp: kvar på ond.example, ram: SYNLIG och klickbar
@@ -683,7 +683,7 @@ var s = document.querySelector('#' + id + ' .panel-val');   // id = a.dataset.bo
 
 Ett värde som inte är en giltig selektor ger `SyntaxError`. Skriptet saknade då felisolering (K08), så hela `main.js` stannade. Värdet kommer från sajtens egen markup; konsekvensen är avbrott, inte injektion.
 
-**PoC.** `docs/poc/klient.mjs`, rad K05. En länk med `data-boka="saknas)"` läggs i sidan. `main.js` från `29c7be1` respektive HEAD.
+**PoC.** `docs/poc/klientkod.mjs`, rad K05. En länk med `data-boka="saknas)"` läggs i sidan. `main.js` från `29c7be1` respektive HEAD.
 
 ```
 K05  före   undantag: '#saknas) .panel-val' is not a valid selector | guide 0/3, mejl DÖD, årtal DÖTT
@@ -709,7 +709,7 @@ var s = panel && panel.querySelector('.panel-val');
 
 **Beskrivning.** `getContext('2d')` returnerar `null` när ritytan inte kan skapas (spärrad av integritetstillägg eller policy, slut på minne). Kontrollen infördes i `js/poc.js` men försvann när rullberättelsen flyttades in i `main.js` vid sammanslagningen (regression).
 
-**PoC.** `docs/poc/klient.mjs`, rad K06. `HTMLCanvasElement.prototype.getContext` returnerar `null`. Årtalet i sidfoten nollställs i HTML före provet, så att det bara kan bli rätt om skriptet sätter det.
+**PoC.** `docs/poc/klientkod.mjs`, rad K06. `HTMLCanvasElement.prototype.getContext` returnerar `null`. Årtalet i sidfoten nollställs i HTML före provet, så att det bara kan bli rätt om skriptet sätter det.
 
 ```
 K06  före   ofångat: Cannot read properties of null (reading 'clearRect') | guide 3/3, mejl ok, årtal DÖTT
@@ -730,7 +730,7 @@ K06  efter  inget                                                         | guid
 
 **Beskrivning.** NIS2-guiden läste `NIS2_REGLER` utan att kontrollera formen. En regelfil med saknad eller felaktig lista kastade ett fel, eller kunde ge ett svar utan förbehållstext.
 
-**PoC.** `docs/poc/klient.mjs`, rad K07. `js/nis2-regler.js` byts mot `const NIS2_REGLER = { verifierad: true, sektorer: null };`.
+**PoC.** `docs/poc/klientkod.mjs`, rad K07. `js/nis2-regler.js` byts mot `const NIS2_REGLER = { verifierad: true, sektorer: null };`.
 
 ```
 K07  före   ofångat: Cannot read properties of null (reading 'forEach') | guide 0/3, mejl DÖD, årtal DÖTT
@@ -751,7 +751,7 @@ K07  efter  inget                                                      | guide 0
 
 **Beskrivning.** `main.js` bestod av sju delar i en gemensam funktion. Ett ofångat fel i en del stoppade alla efterföljande. K05, K06 och K07 visar tre konkreta utlösare.
 
-**PoC.** `docs/poc/klient.mjs`, rad K08. `document.querySelectorAll('details.panel')` kastar ett fel, så att den första delen fallerar.
+**PoC.** `docs/poc/klientkod.mjs`, rad K08. `document.querySelectorAll('details.panel')` kastar ett fel, så att den första delen fallerar.
 
 ```
 K08  före   ofångat: injicerat         | guide 0/3, mejl DÖD, årtal DÖTT
@@ -781,7 +781,7 @@ function modul(del) {
 
 **Scenario.** Förutsätter annan kod i sidan, till exempel ett webbläsartillägg eller en utbytt egen fil. Den koden kan få guiden att svara "Omfattas inte" och byta förbehållstexten, utan att något syns i källkoden.
 
-**PoC.** `docs/poc/klient.mjs`, rad K09. Efter laddning:
+**PoC.** `docs/poc/klientkod.mjs`, rad K09. Efter laddning:
 
 ```js
 NIS2_REGLER.utfall.unshift({ om: {}, status: 'Omfattas inte' });
@@ -840,7 +840,7 @@ K11  efter  HTML-kommentarer med TODO eller länk   0
 
 **Beskrivning.** Sidfotens externa länkar hade `rel="noopener noreferrer"`, men 20 länkar i artiklarna saknade det. Ingen av dem har `target="_blank"`, så `window.opener` sätts inte och CWE-1022 gäller inte. Värdet är ett andra lager mot hänvisningsadressen (F10).
 
-**PoC.** `docs/poc/innehall.sh`, rad K12 (20 före, 0 efter, ingen med `target`), och `klient.mjs` rad F10, varianten "bara rel".
+**PoC.** `docs/poc/innehall.sh`, rad K12 (20 före, 0 efter, ingen med `target`), och `klientkod.mjs` rad F10, varianten "bara rel".
 
 ---
 
@@ -1000,7 +1000,7 @@ Alla nio planterade fel hittas. Ordet `innerHTML` i en kommentar ger inget falsk
 | NIS2-guiden, situationspanelerna, mejlförberedaren, artikelfiltret | Fungerar |
 | Inramning från annat ursprung med serverns headrar | Blockerad |
 
-Angrepp inifrån sidan (`docs/poc/klient.mjs`, rad KTRL). Proven körs i en vanlig uppgift i sidan (`setTimeout`), eftersom Playwrights `page.evaluate` är undantaget från CSP för `eval`.
+Angrepp inifrån sidan (`docs/poc/klientkod.mjs`, rad KTRL). Proven körs i en vanlig uppgift i sidan (`setTimeout`), eftersom Playwrights `page.evaluate` är undantaget från CSP för `eval`.
 
 ```
 KTRL efter innerHTML                      stoppat (TypeError)       require-trusted-types-for
@@ -1035,7 +1035,7 @@ Under utvecklingen av klientproven användes Playwrights `route.fetch()`. Funkti
 Följder:
 
 - Utfallen från de körningarna används inte i rapporten.
-- `klient.mjs` hämtar nu allt från Node-sidan genom en egen funktion som bara ansluter till 127.0.0.1.
+- `klientkod.mjs` hämtar nu allt från Node-sidan genom en egen funktion som bara ansluter till 127.0.0.1.
 - Alla Node-körningar görs med `docs/poc/natvakt.mjs`, som stoppar anslutningar till annat än 127.0.0.1. Rapportens körning gav 0 träffar.
 
 ### Fel i proven under fjärde omgången
@@ -1207,7 +1207,7 @@ Fuzzningen mot samma instans gav 118 läckande varianter av 5 filer innan reserv
 
 **Beskrivning.** `script-src 'self'` tillåter skript från hela ursprunget. En skriptfil som hamnar bland bilderna eller i roten kan laddas av en sida.
 
-**PoC.** `klient2.mjs`, rad F20. En provsida med sajtens riktiga CSP-headrar laddar samma skript från tre platser.
+**PoC.** `policy_och_guide.mjs`, rad F20. En provsida med sajtens riktiga CSP-headrar laddar samma skript från tre platser.
 
 ```
 F20  före:  /bilder/planterad.js KÖRDES,  /planterad.js KÖRDES,  /js/planterad.js KÖRDES
@@ -1242,7 +1242,7 @@ före   F21  Set-Cookie från värdlagret kvar i svaret   2 st
 efter  F21  Set-Cookie från värdlagret kvar i svaret   0 st
 ```
 
-`klient2.mjs`: 0 kakor i webbläsaren efter besök.
+`policy_och_guide.mjs`: 0 kakor i webbläsaren efter besök.
 
 **Åtgärd.** `Header always unset Set-Cookie` och `Header unset Set-Cookie`. `--url` larmar om ett svar ändå sätter en kaka. En kaka som läggs till av en proxy framför Apache går inte att ta bort härifrån, men den upptäcks.
 
@@ -1304,7 +1304,7 @@ Cache-Control på startsidan               max-age=0   max-age=0
 
 Funktionen var inte heller idempotent: 793 av 300 000 strängar gav ett annat resultat vid en andra rensning, eftersom kapningen vid 120 tecken kunde lämna ett avslutande mellanslag.
 
-**PoC.** `fuzz_ren.mjs REF 300000`. Se sammandraget ovan. `klient2.mjs`, rad K13, visar samma sak i den riktiga sidan: taggtecken och formattecken i organisationsfältet är borta ur mejllänken, och "AB Öst" är kvar.
+**PoC.** `fuzz_ren.mjs REF 300000`. Se sammandraget ovan. `policy_och_guide.mjs`, rad K13, visar samma sak i den riktiga sidan: taggtecken och formattecken i organisationsfältet är borta ur mejllänken, och "AB Öst" är kvar.
 
 **Åtgärd.** Rensningen går på Unicode-kategori: `Cc`, `Zl` och `Zp` blir mellanslag; `Cf` och `Cs` tas bort, utom U+200C och U+200D. Uttrycken byggs med `new RegExp`, så att en webbläsare utan stöd för `\p{…}` faller tillbaka på en uppräknad lista i stället för att sluta läsa hela filen. Reservgrenen täcker BMP och är provad för sig (`RESERV=1`).
 
@@ -1333,7 +1333,7 @@ LÄNK      bilder/ny.png -> /etc/passwd
 
 | Prov | Resultat |
 |---|---|
-| NIS2-guidens alla 171 svarskombinationer (`klient2.mjs`, K14) | Varje svar är ett av de fyra tillåtna och har förbehållstexten. Inget svar är tomt. Fördelning: Behöver bedömas 59, Sannolikt viktig 66, Sannolikt väsentlig 24, Sannolikt inte direkt omfattad 22. |
+| NIS2-guidens alla 171 svarskombinationer (`policy_och_guide.mjs`, K14) | Varje svar är ett av de fyra tillåtna och har förbehållstexten. Inget svar är tomt. Fördelning: Behöver bedömas 59, Sannolikt viktig 66, Sannolikt väsentlig 24, Sannolikt inte direkt omfattad 22. |
 | Innehållsförhandling (MultiViews) påslagen | Kringgår inte spärrarna: `/x`, `/nyckel`, `/conf` och `/README` ger 404. |
 | De ordinarie proven F01–F16 och klientproven | Oförändrade utfall efter ändringarna. |
 | `--url` mot den lokala servern | Rapporterar endast F03 och den lokala serverns versionssträng. |
@@ -1484,7 +1484,7 @@ K17  efter kommentar som hänvisar till text som inte finns            0
 K17  efter huvudkommentaren nämner situationsväljaren / koden finns   False / False
 ```
 
-**Åtgärd.** En deklaration, en funktion `mejllank(amne, rader)` som bygger länken från en gemensam adress, rullberättelsens beskrivning flyttad in i dess egen kommentar, och ett filhuvud som räknar upp de tio delarna i ordning. Verifierat med `klient.mjs` (K05–K09), `klient2.mjs`, `fuzz_ren.mjs` och stilavtrycket.
+**Åtgärd.** En deklaration, en funktion `mejllank(amne, rader)` som bygger länken från en gemensam adress, rullberättelsens beskrivning flyttad in i dess egen kommentar, och ett filhuvud som räknar upp de tio delarna i ordning. Verifierat med `klientkod.mjs` (K05–K09), `policy_och_guide.mjs`, `fuzz_ren.mjs` och stilavtrycket.
 
 ---
 
@@ -1698,7 +1698,7 @@ jämfört: 56 vyer, 9644 element, 1300 skillnader
 | CSS-klasser som ingen HTML eller skript använder | Inga |
 | `!important` | Sex förekomster på fem rader: `[hidden]`, `scripting: none`, smal skärm (`.prio .borja`), `prefers-reduced-motion` (två) och utskrift. Alla åsidosätter avsiktligt andra regler. |
 | NIS2-guiden, alla 171 svarskombinationer | Oförändrat resultat (K14, avsnitt 7) |
-| Hela provsviten mot `c2327bd` | `klient.mjs`: 30 rader, 0 avvikande efter-rader, 0 nätvaktsträffar. `klient2.mjs`: allt gick igenom. `fuzz_ren.mjs`, 300 000 strängar vardera i huvudgrenen och reservgrenen: 0 brott av de fyra egenskaperna. `enhet.mjs`: alla åtta K03-fall rena efter åtgärd. |
+| Hela provsviten mot `c2327bd` | `klientkod.mjs`: 30 rader, 0 avvikande efter-rader, 0 nätvaktsträffar. `policy_och_guide.mjs`: allt gick igenom. `fuzz_ren.mjs`, 300 000 strängar vardera i huvudgrenen och reservgrenen: 0 brott av de fyra egenskaperna. `enhet.mjs`: alla åtta K03-fall rena efter åtgärd. |
 
 ### Lämnat avsiktligt
 
@@ -1717,10 +1717,10 @@ Samma omgång kartlade sajten mot två nyare utgåvor: OWASP ASVS 5.0.0 och OWAS
 
 | Metod | Skript | Vad den gör |
 |---|---|---|
-| Hela tillståndsrummet | `prioriteringar2.mjs`, del 1 | Varje exempel i båda sorteringarna, alla paneler och ärenden, alla 171 svar i NIS2-guiden, med och utan låst val. Bokstävernas placering i kartan kontrolleras mot varandra och mot punkterna. |
-| Riktade fel | `prioriteringar2.mjs`, del 2, 3 och 6 | Förfalskad och avlyssnad signal, markup som saknar en rad, luckor och fel typer i alla tre datafilerna, och sidan utan JavaScript. |
-| Egenskapsprov | `prioriteringar2.mjs`, del 4 | Slumpade förvanskningar av `js/prioriteringar.js` (fel typer, borttagna fält, dubbla id, fel antal åtgärder, okända mål, `__proto__`). Fem invarianter ska alltid hålla: inga fel i konsolen, det som visas är ett helt exempel, ingen text som avslöjar ett typfel, inga dubbletter i listan, och övriga delar fungerar. |
-| Snabba byten | `prioriteringar2.mjs`, del 5 | Arton byten utan väntan, med övergångar påslagna. |
+| Hela tillståndsrummet | `prioriteringar_tillstand.mjs`, del 1 | Varje exempel i båda sorteringarna, alla paneler och ärenden, alla 171 svar i NIS2-guiden, med och utan låst val. Bokstävernas placering i kartan kontrolleras mot varandra och mot punkterna. |
+| Riktade fel | `prioriteringar_tillstand.mjs`, del 2, 3 och 6 | Förfalskad och avlyssnad signal, markup som saknar en rad, luckor och fel typer i alla tre datafilerna, och sidan utan JavaScript. |
+| Egenskapsprov | `prioriteringar_tillstand.mjs`, del 4 | Slumpade förvanskningar av `js/prioriteringar.js` (fel typer, borttagna fält, dubbla id, fel antal åtgärder, okända mål, `__proto__`). Fem invarianter ska alltid hålla: inga fel i konsolen, det som visas är ett helt exempel, ingen text som avslöjar ett typfel, inga dubbletter i listan, och övriga delar fungerar. |
+| Snabba byten | `prioriteringar_tillstand.mjs`, del 5 | Arton byten utan väntan, med övergångar påslagna. |
 
 Proven körs mot `main.js` ur `a712134` (före) och mot arbetskopian (efter). Egenskapsprovet är kört med två frön: 120 fall med frö 20261117 och 250 fall med frö 7.
 
@@ -1763,7 +1763,7 @@ Proven körs mot `main.js` ur `a712134` (före) och mot arbetskopian (efter). Eg
 
 **Scenario.** Förutsätter annan kod i sidan, till exempel ett webbläsartillägg eller en utbytt egen fil, samma hotbild som i K09. Koden lägger en falsk uppmaning i skissen ("Myndigheten kräver att ni anlitar oss före fredag"), eller läser vad besökaren svarat om sin verksamhet.
 
-**PoC.** `prioriteringar2.mjs`, del 2. Från sidans egen kontext skickas en händelse med egen text, och en lyssnare läggs på `document` innan guiden besvaras. Den sista raden prövar samma sak utan händelsen: läsa svaret och skriva i skissen direkt.
+**PoC.** `prioriteringar_tillstand.mjs`, del 2. Från sidans egen kontext skickas en händelse med egen text, och en lyssnare läggs på `document` innan guiden besvaras. Den sista raden prövar samma sak utan händelsen: läsa svaret och skriva i skissen direkt.
 
 ```
 K18  före  ok  förfalskad händelse med egen text från annan kod             TEXTEN VISAS som sajtens egen, exempel grund -> nis2
@@ -1797,7 +1797,7 @@ K18  efter ok  begränsning: kod i sidan läser och skriver sidan direkt      l�
 - **NIS2-guiden, en utfallspost som är en sträng:** guiden svarade med en tom status, i strid mot regeln "hellre ingen guide än en som svarar fel".
 - **Situationer, lucka i listan:** delen avbröts, och bokningslänkarna förlorade sitt förifyllda innehåll i stället för att falla tillbaka på HTML.
 
-**PoC.** `prioriteringar2.mjs`, del 3b, 3c och 4.
+**PoC.** `prioriteringar_tillstand.mjs`, del 3b, 3c och 4.
 
 ```
 K19  före  ok  gles lista: en åtgärd saknas i nis2 (dubbelt kommatecken)    HALVT UTBYTT: ABCDE, rad B står kvar från standardexemplet
@@ -1832,7 +1832,7 @@ Med frö 7 och 250 fall höll alla invarianter i den rättade koden.
 
 **Beskrivning.** `skrivIn()` hoppade över en rad som saknades i HTML och fortsatte med nästa. Exemplet blev då inskrivet i fyra rader, medan den femte raden och dess punkt i kartan stod kvar från föregående exempel. Modulens egen kommentar säger "Hellre det fasta exemplet i HTML än ett som är halvt utbytt". ASVS 5.0 2.3.3 kräver att en operation antingen lyckas helt eller återgår till föregående tillstånd.
 
-**PoC.** `prioriteringar2.mjs`, del 3. HTML serveras utan raden C, under sajtens CSP, och panel 4 öppnas.
+**PoC.** `prioriteringar_tillstand.mjs`, del 3. HTML serveras utan raden C, under sajtens CSP, och panel 4 öppnas.
 
 ```
 K20  före  ok  raden C saknas i HTML, panel 4 öppnas                        HALVT UTBYTT: raderna ABDE är incidentexemplet, punkt C står kvar från standardexemplet
@@ -1853,7 +1853,7 @@ K20  efter ok  raden C saknas i HTML, panel 4 öppnas                        HTM
 
 **Beskrivning.** När ett nytt byte startar en övergång medan den förra pågår, hoppar webbläsaren över den förra, och dess löften avvisas med `AbortError`. Ingen kod tog hand om dem, så varje snabbt byte gav ett ohanterat fel i konsolen. Funktionen påverkades inte, men felen döljer verkliga fel och syns som undantag i proven. Antalet varierar med tidtagningen; körningarna gav 5 och 6.
 
-**PoC.** `prioriteringar2.mjs`, del 5 och 5b. Arton byten mellan paneler, sorteringar och exempel utan väntan; därefter ett injicerat fel inuti själva ändringen under en övergång.
+**PoC.** `prioriteringar_tillstand.mjs`, del 5 och 5b. Arton byten mellan paneler, sorteringar och exempel utan väntan; därefter ett injicerat fel inuti själva ändringen under en övergång.
 
 ```
 K22  före  ok  arton snabba byten med övergångar                            ohanterade fel: 6 (undantag: Transition was skipped. New ViewTransition started); slutläget rätt
@@ -1979,7 +1979,7 @@ Kategorin A10:2025 Mishandling of Exceptional Conditions fanns inte i 2021 års 
 | Datafilerna fryses | `PRIORITERINGAR` är djupfryst som de två andra (K09) |
 | Ditt prov `prioriteringar.mjs` | Alla prov gick igenom, före och efter rättningarna |
 | Kontrollen `prioriteringar_lika` från `a712134` | Larmar på en planterad avvikelse mellan datafilen och HTML, med fem rader (se K23) |
-| Hela provsviten efter rättningarna | `klient.mjs`, `klient2.mjs`, `enhet.mjs`, `fuzz_ren.mjs` och `--lokalt` utan anmärkning; 0 nätvaktsträffar |
+| Hela provsviten efter rättningarna | `klientkod.mjs`, `policy_och_guide.mjs`, `enhet.mjs`, `fuzz_ren.mjs` och `--lokalt` utan anmärkning; 0 nätvaktsträffar |
 | Stilavtryck mot `a712134` | jämfört: 56 vyer, 9688 element, 0 skillnader. Negativ kontroll mot samma version: en färg ändrad en enhet gav 1 300 skillnader. |
 
 ---
@@ -2003,7 +2003,7 @@ sh docs/poc/rigg.sh stop $RIGG
 
 # 3. Klientprov och --url lokalt (Apache med TLS för portalcs.se på 127.0.0.1:443)
 sudo sh docs/poc/tls.sh start $RIGG
-PLAYWRIGHT_CORE=…/playwright-core/index.mjs node --import ./docs/poc/natvakt.mjs docs/poc/klient.mjs
+PLAYWRIGHT_CORE=…/playwright-core/index.mjs node --import ./docs/poc/natvakt.mjs docs/poc/klientkod.mjs
 SSL_CERT_FILE=$RIGG/cert.pem python3 docs/poc/url_lokalt.py verktyg/kontrollera_publicering.py --url https://portalcs.se
 sudo sh docs/poc/tls.sh stop $RIGG
 
@@ -2013,7 +2013,7 @@ python3 docs/poc/fuzz_sokvag.py 127.0.0.1:8891 $RIGG/nu      # bara mod_alias
 python3 docs/poc/fuzz_sokvag.py 127.0.0.1:8991 $RIGG/nu      # bara mod_rewrite
 python3 docs/poc/mutation.py $RIGG                            # cirka fem minuter
 node --import ./docs/poc/natvakt.mjs docs/poc/fuzz_ren.mjs HEAD 300000
-PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/klient2.mjs   # kräver tls.sh
+PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/policy_och_guide.mjs   # kräver tls.sh
 
 # 3c. Tredje omgången
 python3 docs/poc/kvalitet.py                 # före = 5b90882, efter = HEAD; läser bara git
@@ -2026,9 +2026,9 @@ PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/stilavtryck.mj
 sudo sh docs/poc/tls.sh stop $RIGG
 
 # 3d. Fjärde omgången (kräver tls.sh)
-PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/prioriteringar2.mjs före  120
-PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/prioriteringar2.mjs efter 120
-PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/prioriteringar2.mjs efter 250 7
+PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/prioriteringar_tillstand.mjs före  120
+PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/prioriteringar_tillstand.mjs efter 120
+PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/prioriteringar_tillstand.mjs efter 250 7
 PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/prioriteringar.mjs
 
 # 4. Enhetsprov, innehåll och verktyg
@@ -2046,12 +2046,12 @@ sh docs/poc/verktyg.sh /tmp/verktygsprov     # R05, R09 och R10
 | `docs/poc/fuzz_sokvag.py` | Sökvägsfuzzning: F17–F19 |
 | `docs/poc/fuzz_ren.mjs` | Egenskapsprov av `ren()`: K13 |
 | `docs/poc/mutation.py` | Mutationsprov av `.htaccess`: F19, F23 |
-| `docs/poc/klient2.mjs` | F20, F21, K13, K14 |
-| `docs/poc/klient.mjs` | K01, K02, K05–K09, F10, F15, KTRL |
+| `docs/poc/policy_och_guide.mjs` | F20, F21, K13, K14 |
+| `docs/poc/klientkod.mjs` | K01, K02, K05–K09, F10, F15, KTRL |
 | `docs/poc/enhet.mjs` | K03, K04 |
 | `docs/poc/innehall.sh` | K11, K12, R02–R04 |
 | `docs/poc/verktyg.sh` | R05, R09, R10, K23 |
-| `docs/poc/prioriteringar2.mjs` | K18–K22: tillståndsrum, signal, markup, datafiler, egenskapsprov, snabba byten, utan JavaScript |
+| `docs/poc/prioriteringar_tillstand.mjs` | K18–K22: tillståndsrum, signal, markup, datafiler, egenskapsprov, snabba byten, utan JavaScript |
 | `docs/poc/prioriteringar.mjs` | Ägarens prov av prioriteringsskissen |
 | `docs/poc/kvalitet.py` | R07–R11, K15–K17: räkning före och efter ur git |
 | `docs/poc/stilavtryck.mjs` | K15–K17: beräknad stil för varje element, före och efter |
