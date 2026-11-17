@@ -136,6 +136,7 @@ Det kontrollerar också det som står på flera ställen och måste hållas lika
 | Spärrlistorna i `.htaccess`, i mod_rewrite och som reserv i mod_alias | Listorna är identiska |
 | Färgerna i `css/style.css` | Varje färg står bara i paletten; varje tema sätter samma variabler |
 | Panelernas text i `js/situationer.js` och `index.html`, valet även i ärendelistan | Val, faktum, källa och beskrivning stämmer |
+| Åtagandena under Underlag i `index.html` och `leverantorsinfo.html` | Varje åtagande står ordagrant i leverantörsinformationen |
 | Standardexemplet i `js/prioriteringar.js` och skissen i `index.html` | Namn, värden, ord, kartans punkter och linjer och statusraden stämmer; varje exempel har fem åtgärder med värden 1–5 i ordning efter effekt och utan två på samma punkt |
 | Sidhuvud och sidfot på alla 14 sidor | Identiska, bortsett från sökvägar och startsidans ankarlänkar |
 | Delningsmetadata | Varje indexerbar sida har `og:title`, `og:description`, `og:type`, `og:image`, beskrivning och rätt canonical |
@@ -282,8 +283,12 @@ partner för akut hjälp ska en rad läggas överst i rutan: "Akut hjälp dygnet
 runt via vår partner [PARTNER], [KONTAKTVÄG]." Hänvisningarna till CERT-SE och
 IMY ska stå kvar under den.
 
-**Avsnittet Underlag (`index.html`).** När det finns uppdrag som får nämnas
-läggs en tredje del, "Referenser", till bredvid Ramverk och Dokument.
+**Avsnittet Underlag (`index.html`).** De tre åtagandena överst ("30 dagar",
+"Utan dröjsmål", "Era kanaler") är ordagranna meningar ur
+`leverantorsinfo.html`, och `--lokalt` kontrollerar att de fortfarande står
+där. Ändras en text ska den andra följa med. Porträttplatshållaren till höger
+väntar på foto, namn, roll och en mening om bakgrund. När det finns uppdrag
+som får nämnas läggs en del "Referenser" till bredvid Ramverk och Dokument.
 
 Planerat: en egen incidentsida (`incident.html`). När den finns läggs en länk
 sist i rutan: "Mer om vad ni gör vid en incident".

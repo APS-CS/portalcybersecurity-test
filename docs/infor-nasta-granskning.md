@@ -15,7 +15,7 @@ Där rapporten redan beskriver något hänvisas dit i stället för att det uppr
 | Ramskydd, fältrensning, felisolering | K02–K08, K13 | `js/main.js` | `klientkod.mjs`, `enhet.mjs`, `fuzz_ren.mjs` | `main.js` ändras |
 | NIS2-guidens svar | K14 (kontroll) | `js/nis2-regler.js`, `js/main.js` | `policy_och_guide.mjs` | Reglerna eller guiden ändras |
 | Utseende efter ändring av CSS eller markup | K15, K16, K17 | `css/style.css`, alla HTML-filer | `stilavtryck.mjs`: grundavtryck före, jämförelse efter. Kör också med en negativ kontroll (en färg ändrad en enhet) så att "0 skillnader" betyder något. | Före varje omstrukturering |
-| Det som står på flera ställen | R07–R10 | Spärrlistorna, paletten, panelernas text, prioriteringsexemplen, sidhuvud och sidfot, metadata | `--lokalt` (sex kontroller) | Automatiskt vid varje körning |
+| Det som står på flera ställen | R07–R10 | Spärrlistorna, paletten, panelernas text, prioriteringsexemplen, åtagandena under Underlag, sidhuvud och sidfot, metadata | `--lokalt` (sju kontroller) | Automatiskt vid varje körning |
 
 | Prioriteringsskissen: val av exempel, låsning, tysta byten, trasig datafil, signal, snabba byten, utan JavaScript | K18–K22 | `js/prioriteringar.js`, skissen och guiden i `js/main.js` | `prioriteringar.mjs`, `prioriteringar_tillstand.mjs` (både `före` och `efter`, egenskapsprovet med minst två frön) | Exemplen, skissen eller guiden ändras |
 | `id` och `name` mot de namn skripten läser | K23 | Alla HTML-filer, alla skript | `--lokalt` (`dom_clobbering`) | Automatiskt vid varje körning |

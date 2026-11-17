@@ -428,7 +428,14 @@ section { padding: var(--section) 0; }
 .filter-btn[aria-pressed="true"]::before { content: "✓ "; }
 
 /* ===================== UNDERLAG (trovärdighet) ===================== */
-.underlag { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem clamp(2.5rem, 6vw, 5.5rem); }
+.underlag-rutnat { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 3rem clamp(2.5rem, 6vw, 5.5rem); align-items: start; }
+.underlag-rutnat .bildplats--portratt { margin-top: 0; max-width: none; width: 100%; }
+.aatagande-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.75rem; }
+.aatagande { border-top: 2px solid var(--ink); padding-top: 1rem; }
+.aatagande p { margin: 0; color: var(--ink-2); font-size: .98rem; }
+.aatagande .aatagande-stor { font-family: var(--font-display); font-size: clamp(1.7rem, 1.2rem + 1.4vw, 2.3rem); line-height: 1.08; letter-spacing: -.02em; color: var(--ink); margin: 0 0 .75rem; }
+.aatagande-mer { margin: 1.5rem 0 3rem; }
+.underlag { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.75rem; }
 .underlag-del { border-top: 2px solid var(--ink); padding-top: 1rem; }
 .underlag-del h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; letter-spacing: 0; margin-bottom: .6rem; }
 .underlag-del p, .underlag-del li { color: var(--ink-2); font-size: .98rem; }
@@ -436,7 +443,12 @@ section { padding: var(--section) 0; }
 .underlag-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
 .underlag-lista a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .underlag-lista span { display: block; }
-@media (max-width: 900px) { .underlag { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1100px) { .aatagande-lista { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) {
+  .underlag-rutnat { grid-template-columns: minmax(0, 1fr); }
+  .underlag-rutnat .bildplats--portratt { max-width: 300px; }
+}
+@media (max-width: 640px) { .underlag { grid-template-columns: minmax(0, 1fr); } }
 
 /* Platshållare: innehåll som saknas och väntar på beslut. Ska inte
    följa med till produktion. */
@@ -449,6 +461,7 @@ section { padding: var(--section) 0; }
 /* ===================== KONTAKT ===================== */
 .kontakt h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3rem); }
 .kontakt-spalt { max-width: 46rem; }
+.kontakt-logo { height: 46px; width: auto; margin-top: 3rem; }
 
 .falt-grupp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.5rem; margin-bottom: 1.5rem; }
 .falt label { display: block; font-weight: 600; margin-bottom: .35rem; }
@@ -909,7 +922,7 @@ h2.stor-rubrik { margin-bottom: 0; }
 .bildplats strong { color: var(--accent); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
 .bildplats-format { font-size: .85rem; font-variant-numeric: tabular-nums; }
 .bildplats--bred { aspect-ratio: 21 / 9; margin-bottom: clamp(2.5rem, 6vw, 5rem); }
-.bildplats--portratt { aspect-ratio: 4 / 5; max-width: 300px; margin-top: 3rem; }
+.bildplats--portratt { aspect-ratio: 4 / 5; max-width: 300px; }
 .bildplats--portal { width: calc(var(--rx) * 2); height: calc(var(--ry) * 2); border-radius: 50%; margin: 2.5rem auto 0; }
 .bildplats--portal figcaption { padding: 0 2.2rem; font-size: .85rem; }
 

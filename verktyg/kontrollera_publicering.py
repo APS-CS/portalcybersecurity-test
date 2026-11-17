@@ -643,6 +643,25 @@ def dom_clobbering(lok):
     return fel
 
 
+def atagandena_lika(lok):
+    """Åtagandena under "Det ni kan räkna med" på startsidan är återgivna
+    ordagrant ur leverantorsinfo.html. Står de på två ställen får de inte
+    skilja sig åt: en leverantörsbedömning läser båda."""
+    fel = []
+    html, lev = las('index.html'), las('leverantorsinfo.html')
+
+    def text(s):
+        return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', s)).strip()
+    kalla = text(lev)
+    poster = re.findall(r'<li class="aatagande">\s*<p class="aatagande-stor">([^<]*)</p>\s*<p>([^<]*)</p>', html)
+    if len(poster) != 3:
+        return ['DUBBLETT  index.html har %d åtaganden under Underlag, väntade 3' % len(poster)]
+    for rubrik, mening in poster:
+        if text(mening) not in kalla:
+            fel.append('DUBBLETT  åtagandet "%s" på startsidan står inte ordagrant i leverantorsinfo.html' % rubrik)
+    return fel
+
+
 def gemensamma_delar(lok):
     """Sidhuvud och sidfot står på varje sida. Utöver relativa sökvägar,
     aktuell sida och startsidans egna ankarlänkar ska de vara identiska."""
@@ -694,8 +713,8 @@ def metadata(lok):
 LOKALA_KONTROLLER = (
     csp_och_referrer, farlig_kod, dolda_tecken, sitemap, security_txt,
     sparrade_andelser, kataloglasning,
-    lager_lika, tema_lika, situationer_lika, prioriteringar_lika, gemensamma_delar,
-    metadata, dom_clobbering,
+    lager_lika, tema_lika, situationer_lika, prioriteringar_lika, atagandena_lika,
+    gemensamma_delar, metadata, dom_clobbering,
 )
 
 
