@@ -229,19 +229,6 @@ section { padding: var(--section) 0; }
   margin: 0 0 1.1rem;
 }
 
-/* ===================== RUTNÄT ===================== */
-/* Tolv spalter. Rubriken står i en smal vänsterspalt (4) och innehållet
-   i en bred högerspalt (8), som i en rapport. Under 900 px en spalt. */
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: 2.5rem clamp(2.5rem, 6vw, 5.5rem);
-  align-items: start;
-}
-@media (max-width: 900px) {
-  .split { grid-template-columns: minmax(0, 1fr); }
-}
-
 /* ===================== KNAPPAR OCH LÄNKAR ===================== */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .5em;
@@ -461,10 +448,7 @@ section { padding: var(--section) 0; }
 
 /* ===================== KONTAKT ===================== */
 .kontakt h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3rem); }
-.fakta { margin: 2rem 0 0; display: grid; gap: 0; border-top: 1px solid var(--rule); }
-.fakta div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--rule); }
-.fakta dt { font-weight: 700; }
-.fakta dd { margin: 0; color: var(--ink-2); }
+.kontakt-spalt { max-width: 46rem; }
 
 .falt-grupp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.5rem; margin-bottom: 1.5rem; }
 .falt label { display: block; font-weight: 600; margin-bottom: .35rem; }
@@ -903,7 +887,6 @@ h2.stor-rubrik { margin-bottom: 0; }
 /* Artiklar till vänster, det som styrker arbetssättet till höger. */
 
 /* Kontakt. */
-.kontakt .split > div > .fakta { margin-top: 0; }
 
 /* Rutan "Pågår det just nu?" över hela bredden, med stegen till höger.
    Ordningen i koden är oförändrad: rubrik, inledning, steg, avslutning. */
@@ -926,7 +909,7 @@ h2.stor-rubrik { margin-bottom: 0; }
 .bildplats strong { color: var(--accent); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
 .bildplats-format { font-size: .85rem; font-variant-numeric: tabular-nums; }
 .bildplats--bred { aspect-ratio: 21 / 9; margin-bottom: clamp(2.5rem, 6vw, 5rem); }
-.bildplats--portratt { aspect-ratio: 4 / 5; max-width: 300px; margin-top: 2rem; }
+.bildplats--portratt { aspect-ratio: 4 / 5; max-width: 300px; margin-top: 3rem; }
 .bildplats--portal { width: calc(var(--rx) * 2); height: calc(var(--ry) * 2); border-radius: 50%; margin: 2.5rem auto 0; }
 .bildplats--portal figcaption { padding: 0 2.2rem; font-size: .85rem; }
 

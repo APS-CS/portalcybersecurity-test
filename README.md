@@ -277,7 +277,7 @@ händelse på `document`; det kan inte förfalskas eller avlyssnas som händelse
 men kod som redan körs i sidan når sidan direkt) eller listan
 "Exempel för", som låser valet. Ingenting sparas eller skickas.
 
-**Rutan "Pågår det just nu?" (`index.html`).** När det finns ett avtal med en
+**Rutan "Pågående incident?" (`index.html`).** När det finns ett avtal med en
 partner för akut hjälp ska en rad läggas överst i rutan: "Akut hjälp dygnet
 runt via vår partner [PARTNER], [KONTAKTVÄG]." Hänvisningarna till CERT-SE och
 IMY ska stå kvar under den.
