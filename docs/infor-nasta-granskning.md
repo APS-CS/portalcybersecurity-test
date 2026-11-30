@@ -10,7 +10,11 @@ Där rapporten redan beskriver något hänvisas dit i stället för att det uppr
 
 | Område | Fynd | Avgörs av | Prov | Kör om när |
 |---|---|---|---|---|
-| Spärrar, metoder, felsidor, headrar | F01–F23 | `.htaccess` | `server.sh`, `fuzz_sokvag.py` mot alla tre lager, `mutation.py` | `.htaccess` ändras |
+| Spärrar, metoder, felsidor, headrar | F01–F24 | `.htaccess` | `server.sh`, `fuzz_sokvag.py` och `wstg.py` mot alla tre lager, `mutation.py` | `.htaccess` ändras |
+| Tvetydiga anrop, Content-Type och CORS för varje publik fil, tillåtna ändelser | F25, F26, W7–W9 | `.htaccess`, planterade filer i `forbered.sh` | `wstg.py`, `mutation.py` (anrop med kropp till alla tre lagren) | `.htaccess` eller filtyperna ändras |
+| Alla ramverk punkt för punkt | – | Hela sajten | `docs/ramverkskarta.md`; uppdatera vid varje granskning | Vid varje granskning |
+| Host-header, öppen omdirigering, headerinjektion, sökvägsförväxling, cacheförgiftning, katalogvandring (WSTG, CAPEC) | F24, W1–W6 | `.htaccess` och riggens `AcceptPathInfo On` | `wstg.py`; varje grupp har en mutation som ska ge larm (rapport 10.3) | `.htaccess` ändras |
+| DNS och e-post: DNSSEC, SPF, DKIM, DMARC, CAA, MTA-STS | Ö5–Ö7 | Loopias DNS | Passiv uppslagning via publik resolver, inga anrop mot servern (rapport 10.2) | DNS ändras, och minst en gång per granskning |
 | CSP och referrer i alla sidor | F07, F10, K01 | `.htaccess` + meta i varje sida | `verktyg/kontrollera_publicering.py --lokalt` | Före varje uppladdning (tar en sekund) |
 | Ramskydd, fältrensning, felisolering | K02–K08, K13 | `js/main.js` | `klientkod.mjs`, `enhet.mjs`, `fuzz_ren.mjs` | `main.js` ändras |
 | NIS2-guidens svar | K14 (kontroll) | `js/nis2-regler.js`, `js/main.js` | `policy_och_guide.mjs` | Reglerna eller guiden ändras |
@@ -61,6 +65,7 @@ Ett prov som bara skriver ut, utan att kunna misslyckas, är inget prov.
 | `docs/poc/forbered.sh RIGG [FÖRE] [EFTER]` | Bygger före/efter-rötter med planterade provfiler utanför förrådet |
 | `docs/poc/rigg.sh start\|stop RIGG` | Åtta Apache-instanser på 127.0.0.1, med och utan mod_rewrite |
 | `sudo docs/poc/tls.sh start\|stop RIGG [DOKUMENTROT]` | Apache med TLS för portalcs.se på 127.0.0.1:443. Dokumentroten är förrådet, eller en utexporterad äldre version (`git archive REF \| tar -x -C KATALOG`) när något ska jämföras mot den. |
+| `docs/poc/wstg.py` | Prov ur OWASP WSTG, ASVS och CAPEC (W1–W9): Host-header, öppen omdirigering, headerinjektion, sökvägsförväxling, cacheförgiftning, katalogvandring, tvetydiga anrop, Content-Type och CORS för varje publik fil, tillåtna ändelser. Råa anrop över socket, bara 127.0.0.1. Kör även mot 8790 (före) som kontroll. |
 | `docs/poc/server.sh` | Serverproven F01–F22. Med `VANTA=efter` jämförs varje rad med det som ska gälla och skriptet ger felkod vid avvikelse. Vägrar andra mål än 127.0.0.1. |
 | `docs/poc/klientkod.mjs` | Webbläsarproven, före och efter |
 | `docs/poc/enhet.mjs` | `ren()` och uppslagsobjekt utan webbläsare |
@@ -96,7 +101,7 @@ Nya prov läggs i `docs/poc/`, får namn efter vad de provar, och läggs till i 
 | 10 | Webbläsarprov över http | `upgrade-insecure-requests` skriver om underresurser till https och de laddas inte | `tls.sh` | – |
 | 11 | Filtrera bort alla konsolvarningar | Döljer verkliga fel | Filtrera bara Permissions-Policy-varningarna för de sju kända namnen | F11 |
 | 12 | Tolka visad PHP-källkod som läckage i produktion | Provmiljön har inte PHP; i produktion körs filen | Bedöm som kodkörning | 2.3 |
-| 13 | Återanvända fynd-ID | Nummer i tidigare utkast och borttagna ID:n förväxlas | Nästa lediga: **F24, K24, R13, Ö5**. K10 och R01 är uttagna (ingår i F15 och F10). | 1 |
+| 13 | Återanvända fynd-ID | Nummer i tidigare utkast och borttagna ID:n förväxlas | Nästa lediga: **F27, K24, R13, Ö9**. K10 och R01 är uttagna (ingår i F15 och F10). | 1 |
 | 14 | Dra slutsatsen "åtgärdat" av utvalda exempel | F04, F06 och K03 rapporterades som åtgärdade och hade ändå luckor. Proven begärde bara det åtgärden var skriven för. | Fuzzning och egenskapsprov efter varje ändring av spärrar eller `ren()` | 7 |
 | 15 | Prova två skyddslager i samma instans | mod_rewrite och mod_alias gör samma sak och döljer varandras luckor | Instanserna 889x (bara mod_alias) och 899x (bara mod_rewrite) | 7 |
 | 16 | Lägga till en skyddsrad utan att visa att den gör något | Tre `ErrorDocument`-rader från första omgången kunde aldrig ge effekt (F23) | `mutation.py`: en ny rad ska märkas av proven eller få ett skäl i listan `KANDA` | 7 |
@@ -117,6 +122,7 @@ Nya prov läggs i `docs/poc/`, får namn efter vad de provar, och läggs till i 
 | 31 | Lita på att nätvakten täcker allt för att den täcker `net.connect` | Den första vakten släppte igenom `net.createConnection`, `new net.Socket().connect` och vanlig `http`. Provat mot dokumentationsadressen 192.0.2.1. | Vakten sitter nu på `net.Socket.prototype.connect`, som all TCP passerar | 6 |
 | 32 | Starta Apache direkt efter `apache2 -k stop` | `stop` återvänder innan porten är släppt; nästa start misslyckas tyst och alla webbläsarprov ger följdfel | `tls.sh` och `rigg.sh` väntar tills processen är borta, och `tls.sh start` tills servern svarar | – |
 | 33 | Räkna ett prov som godkänt för att det körde klart | Fem av proven skrev bara ut och kunde inte misslyckas | Krav i varje prov; `kor_alla.sh` läser felkoden | – |
+| 34 | Lita på crt.sh ensam för Certificate Transparency | Svaret 2026-11-30 saknade alla certifikat efter augusti, så ett giltigt certifikat såg ut att ha gått ut tre veckor tidigare | Cert Spotter (`api.certspotter.com/v1/issuances`), och jämför två källor innan slutsatsen dras. Båda är passiva och når inte servern. | 10.2 |
 
 ---
 
@@ -150,7 +156,9 @@ Kvar med avsikt:
 
 | Punkt | Var |
 |---|---|
-| F03 (TRACE), Ö1 (signering av `security.txt`), Ö2 (PGP-nyckelns utgångsdatum), Ö4 (utkastmarkering av prioriteringsexemplen). Ö3 (HSTS ett år) är åtgärdad 2026-11-30. | Rapport avsnitt 4 |
+| F03 (TRACE), Ö1 (signering av `security.txt`), Ö2 (PGP-nyckelns utgångsdatum), Ö4 (utkastmarkering av prioriteringsexemplen), Ö5 (DMARC `p=none`), Ö6 (CAA saknas; posterna står i rapporten 10.4), Ö7 (MTA-STS, avvaktar). Ö3 (HSTS ett år) är åtgärdad 2026-11-30. | Rapport avsnitt 4 och 10.4 |
+| Inte gjort: TLS-skanning och `--url` mot produktion (ägaren avböjde 2026-11-30), request smuggling genom Loopias proxy | Rapport 10.6 och 11 |
+| Ö8 (`portalcs.com` registrerad av annan), larm när innehållet på servern ändras (Top 10 A09) | Ramverkskarta avsnitt 8 |
 | Frågorna i `docs/beroenden.md` avsnitt 2.3 (certifikat, tvåfaktorsinloggning, DNS, e-post, `TraceEnable`, loggar) är obesvarade | Ägaren och Loopia |
 | Den gamla lokala `test/` (`site_test.py`, `browser_check.mjs`) är ersatt av `test/kor.sh` i förrådet sedan 2026-11-30 och kan tas bort hos ägaren | `test/README.md` |
 | Pre-commit-kroken är påslagen i Codespace-miljön sedan 2026-11-30 (`core.hooksPath`), men måste slås på i varje ny arbetskopia. GitHub Actions kör snabbsviten vid varje push. Grenskydd och signerade incheckningar är inte inställda. | README, Drift |
@@ -167,6 +175,8 @@ Kvar med avsikt:
 | 2026-11-16 | `5b90882` → `c2327bd` | Struktur, dubbletter och död kod i `main.js`, `style.css`, publiceringskontrollen, metadata och README | `kvalitet.py`, `stilavtryck.mjs` (0 skillnader i 9 644 element; negativ kontroll 1 300), `verktyg.sh` med både gamla och nya verktygsversionen, hela provsviten igen | K15–K17, R07–R11 | Inga anrop mot produktion. Fyra fel i proven (rapport avsnitt 6). |
 | 2026-11-17 | `a712134` → incheckningen med rapportens avsnitt 9 | Prioriteringsskissen och dess datafil, formkontroll i alla tre datafilerna, ramverkskartläggning mot ASVS 5.0 (V2, V3, V16) och Top 10:2025 | `prioriteringar_tillstand.mjs` (198 lägen, 370 förvanskade datafiler med två frön, riktade fel, utan JavaScript), `stilavtryck.mjs` (0 skillnader mot `a712134`; negativ kontroll 1 300), hela tidigare sviten | K18–K20, K22, K23, R12, Ö4 | Inga anrop mot produktion. Fyra fel i proven (rapport avsnitt 6). |
 | 2026-11-30 | `7a80bb4` → incheckningen efter | Kartläggning mot OWASP Top 10:2025, ASVS 5.0.0, NIST SSDF 1.1 (1.2 är fortfarande utkast), SP 800-218A och CRA. HSTS ett år, beroendeförteckning, testsvit i förrådet, låst `playwright-core` | `sh test/kor.sh` och `sh test/kor.sh --allt` | Inga nya fynd-ID; Ö3 åtgärdad | Inga anrop mot produktion. `prioriteringar_tillstand.mjs` hade inte följt med ändringen av skissen i `5ea9e7b`; rättat (rapport avsnitt 6) |
+| 2026-11-30 | `98d51e2` → incheckningen efter | Femte omgången: sjutton angrepps- och testramverk (WSTG, CAPEC, ATT&CK 20.1, ATLAS, kill chain-modellerna, Diamond, PTES, OSSTMM, SP 800-115 m.fl.), passiv DNS, hotmodell | `wstg.py` (291 fall, fyra mutationer som negativ kontroll), hela sviten | F24, Ö5–Ö7 | Inga anrop mot webbservern. DNS lästes via Cloudflares publika resolver. Ett första utkast hade ATT&CK T1656, som är återkallad i 20.1; ersatt med T1684.002 efter kontroll mot källan. |
+| 2026-11-30 | arbetskopian efter femte omgången → incheckningen efter | Sjätte omgången: alla ramverk punkt för punkt, med Top 10:2025, alla kapitel i ASVS 5.0.0, SSDF 1.1 (läst ur NIST:s PDF), SP 800-218A, CRA och alla 109 prov i WSTG 4.2; liknande domäner; `npm audit`; PGP-nyckeln | `wstg.py` W7–W9, `mutation.py` med anrop med kropp, hela sviten | F25, F26, Ö8 | Inga anrop mot produktion (ägarens beslut). Första mutationskörningen visade att reserven i `<If>` dolde regeln i `mod_rewrite`; anrop till lagret med bara `mod_rewrite` lades till (2.2 punkt 15). |
 | | | | | | |
 
 ### Mall

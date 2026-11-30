@@ -46,6 +46,7 @@ MITRE ATT&CK som utgångspunkt:
 | `Referrer-Policy: no-referrer` + clickjacking-spärr | Externa webbplatser får ingen hänvisningsadress; sajten kan inte ramas in |
 | Publiceringskontroll (`verktyg/kontrollera_publicering.py`) | Granskar filerna före uppladdning, jämför sedan servern med git fil för fil med SHA-256 och prövar att spärrarna i `.htaccess` verkligen fungerar på servern |
 | Låst CSP för allt som inte är en sida | En bild, textfil eller ett skript som öppnas direkt får `default-src 'none'` och `sandbox`. En utbytt SVG kan då inte köra kod i sajtens namn |
+| Bara tillåtna filtyper | En fil som finns men inte är en av sajtens nio filtyper (html, css, js, svg, png, ico, txt, xml, webmanifest) ger 404. En kvarglömd `config.json` eller privat nyckel serveras alltså inte, även om spärrlistorna inte känner till den |
 | Inga frågesträngar | Sajten läser dem aldrig. De tas bort med en omdirigering, så att spårningsparametrar inte blir kvar i adressfält och historik |
 | `.htaccess` | HTTP-säkerhetsheaders (HSTS, `frame-ancestors`, `nosniff` m.m.), endast GET och HEAD, blockering av interna filer, säkerhetskopior och nyckelmaterial samt avstängd kataloglistning — aktiv i produktion på Loopia (Apache 2.4) |
 | `.well-known/security.txt` + `SECURITY.md` | Tydlig kanal för att rapportera sårbarheter (RFC 9116) |
@@ -98,7 +99,8 @@ webbservern. I `docs/` ligger säkerhetsrapporten
 (`docs/sakerhetsrapport.md`), PoC-skripten som rapportens utfall kommer
 från (`docs/poc/`) och `docs/infor-nasta-granskning.md`: vad som redan är
 provat, vilka metoder som inte ska användas igen och en logg att fylla i vid
-nästa granskning.
+nästa granskning. `docs/ramverkskarta.md` visar hur sajten står sig mot varje
+ramverk (OWASP, NIST, MITRE m.fl.), punkt för punkt.
 
 Vid uppdatering: kör först testsviten.
 

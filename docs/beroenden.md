@@ -61,9 +61,11 @@ hur det kontrolleras.
 | `AllowOverride` som tillåter `Options`, `FileInfo` och `Indexes` | Att `.htaccess` läses alls | Läses inte: inga headrar eller spärrar. Är ett direktiv förbjudet svarar hela sajten 500. | `--url` |
 | PCRE med blickframåt (`(?!…)`, `(?i)`) | Spärren för dolda filer utom `.well-known` | Spärren fungerar inte | `--url`, `fuzz_sokvag.py` |
 | `mod_headers` | CSP, HSTS, ramskydd, COOP/COEP/CORP, Permissions-Policy, borttagning av `Set-Cookie` och `X-Loopia-Node` | **Faller öppet.** Allt står i `<IfModule>`, så sajten fortsätter utan headrarna. CSP i sidornas meta-tagg finns kvar, men inte `frame-ancestors`, HSTS eller de andra. | `--url` jämför varje header med `.htaccess` |
-| `mod_rewrite` | Endast GET och HEAD, https, kanoniskt värdnamn, borttagning av frågesträngar, spärrar | Spärrarna tas över av reserven i `mod_alias`. Metodspärren, https-tvånget och borttagningen av frågesträngar har ingen reserv. | `--url`; riggen provar varje lager för sig (`rigg.sh`) |
+| `mod_rewrite` | Endast GET och HEAD, ingen kropp i GET (F26), https, kanoniskt värdnamn, borttagning av frågesträngar, spärrar, lista över tillåtna ändelser (F25) | Spärrarna tas över av reserven i `mod_alias` och regeln mot kropp av `<If>`. Metodspärren, https-tvånget, borttagningen av frågesträngar och listan över tillåtna ändelser har ingen reserv. | `--url`; riggen provar varje lager för sig (`rigg.sh`) |
 | `mod_alias` | Rotfallback (favicon m.fl.), reservspärrar | Rotadresserna ger 404; reserven försvinner | `--url` |
 | `mod_mime` | `text/plain` för `.txt`, typ för `.webmanifest` | Fel innehållstyp; med `nosniff` kan manifestet då vägras | `--url` |
+| Kärnan: `<If>` med uttrycksfunktionerna `req()` och `reqenv()` | Reserv för 400 på GET och HEAD med kropp (F26) när `mod_rewrite` saknas | Är `<If>` förbjudet svarar hela sajten 500 | `wstg.py` W7 mot lagret utan `mod_rewrite`, `mutation.py` |
+| Kärnan: `AcceptPathInfo` | Avstängt i `.htaccess`, så att `/index.html/x.css` ger 404 (F24) | Är direktivet förbjudet svarar hela sajten 500; tas raden bort beror skyddet på Loopias standardvärde | `wstg.py` W4, `mutation.py` |
 | `mod_dir` | Bara `index.html` som startsida (F13) | En inplanterad `index.php` kan ta över roten | `server.sh` F13 |
 | `mod_expires` | HTML, CSS, JS och textfiler kontrolleras mot servern vid varje besök | Längre cachning; gamla versioner kan visas | `server.sh` F14 |
 | Komprimering (gzip/Brotli) | Påslagen av Loopia, inte av oss | Större svar, ingen säkerhetspåverkan | – |
@@ -88,10 +90,10 @@ Det här går inte att se i koden. Fyll i när det är kontrollerat.
 
 | Fråga | Svar |
 |---|---|
-| Vem utfärdar certifikatet, och förnyas det automatiskt? | |
+| Vem utfärdar certifikatet, och förnyas det automatiskt? | Let's Encrypt (bekräftat av ägaren 2026-11-30). Separata certifikat för `portalcs.se` och `www.portalcs.se`, senast förnyade 2026-10-24, giltiga till 2027-01-22 (Certificate Transparency). CAA-posterna står i rapporten Ö6. |
 | Är tvåfaktorsinloggning påslagen för Loopia-kontot (kundzon och SFTP)? | |
-| Är domänen portalcs.se registrerad hos Loopia, och är DNS och registrarlås hanterade där? | |
-| Vilken tjänst tar emot e-post till info@portalcs.se? | |
+| Är domänen portalcs.se registrerad hos Loopia, och är DNS och registrarlås hanterade där? | DNS ligger hos Loopia (`ns1`/`ns2.loopia.se`) med DNSSEC påslaget (läst 2026-11-30). Registrar och registrarlås: att bekräfta. |
+| Vilken tjänst tar emot e-post till info@portalcs.se? | Proton Mail (MX), med SPF `-all` och DKIM. DMARC är `p=none` (rapporten Ö5). |
 | Kan Loopia stänga av `TraceEnable` (F03)? | |
 | Hur länge sparas serverloggarna? | |
 
@@ -124,6 +126,24 @@ bara Python 3:s standardbibliotek och git. Inga paket installeras.
 Proven ansluter bara till 127.0.0.1. Nätvakten (`docs/poc/natvakt.mjs`)
 stoppar annan trafik från Node.
 
+### Tidsgränser för sårbara beroenden (ASVS 5.0 15.1.1)
+
+Sajten har inga körtidsberoenden. Gränserna gäller provmiljön och
+GitHub Actions, som kan påverka vad som checkas in.
+
+| Allvar enligt rådgivningen (GitHub Advisory, npm audit) | Åtgärdat inom |
+|---|---|
+| Kritisk eller hög, och sårbarheten nås i vår användning | 7 dagar |
+| Kritisk eller hög, men nås inte | 30 dagar |
+| Medel eller låg | Vid nästa granskning, dock inom 90 dagar |
+| Ingen känd sårbarhet, men ny version finns | Vid nästa granskning |
+
+Dependabot (`.github/dependabot.yml`) föreslår uppdateringar av
+`playwright-core` och de tre actions varje vecka, med en veckas fördröjning
+efter att en version släppts. `npm audit` körs i GitHub Actions vid varje
+push och stoppar vid en känd sårbarhet. Sårbarheter i Loopias plattform
+åtgärdar Loopia.
+
 ### Byta version av `playwright-core`
 
 1. Vänta minst en vecka efter att en version släppts. Ett kapat paket
@@ -150,3 +170,21 @@ stoppar annan trafik från Node.
 | Ubuntus paketförråd | `apache2` för provriggen | Påverkar provmiljön, inte sajten |
 | GitHub Codespaces | Utvecklings- och provmiljö | Samma som GitHub ovan |
 | PGP-nyckeln (`pgp-key.txt`) | Krypterade sårbarhetsrapporter | Den hemliga nyckeln finns bara hos ägaren. Saknar utgångsdatum (Ö2). |
+
+
+## 6. Hemligheter och byte (ASVS 5.0 13.1.4)
+
+Sajten har inga hemligheter i koden eller på servern. Säkerheten vilar i
+stället på kontona som styr den. Byte sker alltid vid misstanke om
+läcka, när någon med åtkomst slutar, och enligt tabellen.
+
+| Hemlighet | Vad den styr | Skydd | Byte |
+|---|---|---|---|
+| Inloggning till Loopias kundzon | Webbhotell, DNS (DNSSEC, CAA, DMARC), domän | Lösenordshanterare; tvåfaktorsinloggning att bekräfta (2.3) | Vid misstanke |
+| SFTP-uppgifter hos Loopia | Allt i `public_html/` | Lösenordshanterare. Ligger aldrig i förrådet (`.gitignore`: `sftp.json`, `.ftpconfig`) | Årligen och vid misstanke |
+| GitHub-kontot | Koden och GitHub Actions | Tvåfaktorsinloggning; grenskydd ej inställt | Vid misstanke |
+| Proton-kontot | E-post till info@portalcs.se, DKIM-nycklarna | Tvåfaktorsinloggning att bekräfta | Vid misstanke. DKIM-nycklarna byter Proton. |
+| Hemlig PGP-nyckel (Ed25519, `E116 9327 … BB13 7563`) | Krypterade rapporter, signering av `security.txt` | Bara hos ägaren | Saknar utgångsdatum (Ö2). Sätt två år och förläng före utgång. |
+
+Ingen av dem finns i förrådet. `--lokalt` och `.gitignore` stoppar de
+vanligaste filtyperna för nyckelmaterial.

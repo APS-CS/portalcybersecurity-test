@@ -27,7 +27,7 @@ Granskningen gjordes i tre omgångar:
 
 Andra omgången hittade luckor i åtgärder som första omgången rapporterat som klara (F18, F19, K13). Tredje omgången hittade framför allt sådant som står på flera ställen utan att något jämför det (R09), och en kontroll som byggde på en lista (R10), samma svaghet som i K13. Fjärde omgången granskade ny kod och fann en signal som annan kod kunde förfalska och avlyssna som händelse (K18), och formkontroller som släppte igenom luckor i listor (K19) och kunde lämna ett halvt utbytt exempel (K20).
 
-54 fynd: 0 hög, 4 medel, 27 låg, 23 info. 53 är åtgärdade, och åtgärden är verifierad med PoC eller headerkontroll. F03 är öppet, liksom tre punkter utanför koden (Ö1, Ö2 och Ö4; Ö3 är åtgärdad 2026-11-30). De kräver åtgärd hos värden, med den hemliga PGP-nyckeln eller ett beslut av ägaren.
+57 fynd: 0 hög, 5 medel, 29 låg, 23 info. 56 är åtgärdade, och åtgärden är verifierad med PoC eller headerkontroll. F03 är öppet, liksom sju punkter utanför koden (Ö1, Ö2 och Ö4–Ö8; Ö3 är åtgärdad 2026-11-30). Den femte omgången (avsnitt 10) prövade sajten mot sjutton angrepps- och testramverk; det viktigaste öppna är att DMARC släpper igenom förfalskad e-post i sajtens namn (Ö5). Den sjätte omgången (avsnitt 11) gick igenom alla ramverk punkt för punkt; resultatet står i [Ramverkskarta](ramverkskarta.md). Punkterna utanför koden kräver åtgärd hos värden, med den hemliga PGP-nyckeln eller ett beslut av ägaren.
 
 ### Fyndöversikt
 
@@ -67,7 +67,9 @@ Andra omgången hittade luckor i åtgärder som första omgången rapporterat so
 | [F17–F23, K13, R06](#7-tillägg-andra-omgången) | Andra omgången: fuzzning, egenskapsprov och mutationsprov | 1 medel, 4 låg, 4 info | Åtgärdat |
 | [K15–K17, R07–R11](#8-tillägg-tredje-omgången-kodkvalitet) | Tredje omgången: kodkvalitet | 3 låg, 5 info | Åtgärdat |
 | [K18–K20, K22, K23, R12](#9-tillägg-fjärde-omgången-ny-kod-och-nyare-ramverk) | Fjärde omgången: ny kod och nyare ramverk | 2 låg, 4 info | Åtgärdat |
-| [Ö1–Ö4](#4-öppna-punkter-utanför-koden) | Signering av security.txt, PGP-nyckelns giltighet, HSTS-nivå, utkastmarkering i skissen | – | **Öppet** |
+| [F24, Ö5–Ö7](#10-tillägg-femte-omgången-angrepps--och-testramverk) | Femte omgången: angrepps- och testramverk (WSTG, CAPEC, ATT&CK, ATLAS m.fl.) | 1 låg | F24 åtgärdat, Ö5–Ö7 **öppna** |
+| [F25, F26, Ö8](#11-tillägg-sjätte-omgången-fullständig-genomgång) | Sjätte omgången: tillåtna ändelser, tvetydiga anrop, liknande domän | 1 medel, 1 låg | F25 och F26 åtgärdade, Ö8 **öppen** |
+| [Ö1–Ö8](#4-öppna-punkter-utanför-koden) | Signering av security.txt, PGP-nyckelns giltighet, HSTS-nivå (åtgärdad), utkastmarkering i skissen, DMARC, CAA, MTA-STS, liknande domän | – | **Öppet** utom Ö3 |
 
 K10 och R01 finns inte som egna fynd: deras webbläsarprov ingår i F15 respektive F10.
 
@@ -972,6 +974,10 @@ Alla nio planterade fel hittas. Ordet `innerHTML` i en kommentar ger inget falsk
 | Ö1 | `security.txt` är inte signerad | Kräver den hemliga PGP-nyckeln | `gpg --clearsign` med nyckeln `E116 9327 18DC 50CE 1086 4F70 05A6 7A35 BB13 7563`; signera om vid varje ändring av `Expires` (RFC 9116 §2.3) |
 | Ö2 | PGP-nyckeln saknar utgångsdatum | Kräver den hemliga nyckeln | `gpg --quick-set-expire … 2y` för primär- och undernyckel, exportera om |
 | Ö3 | ~~HSTS 30 dagar i stället för ett år~~ | **Åtgärdad 2026-11-30:** `max-age=31536000`. ASVS 5.0 3.4.1 (L1) är uppfyllt för portalcs.se. | `includeSubDomains` först när varje subdomän har giltigt certifikat; krävs från L2 |
+| Ö5 | DMARC `p=none`: förfalskad e-post från portalcs.se levereras | DNS hos Loopia, inte kod (avsnitt 10.4) | Läs `rua`-rapporterna, höj till `p=quarantine` och sedan `p=reject`; lägg till `sp=reject` |
+| Ö6 | CAA-post saknas | DNS hos Loopia. Utfärdaren är bekräftad: Let's Encrypt. | `0 issue "letsencrypt.org"`, `0 issuewild ";"`, `0 iodef "mailto:info@portalcs.se"` (avsnitt 10.4) |
+| Ö7 | MTA-STS och TLS-RPT saknas (info) | Ägaren avvaktar (2026-11-30). Kräver subdomän och stöd hos Proton. | Tas upp igen när subdomänerna finns |
+| Ö8 | `portalcs.com` är registrerad av någon annan | Inte kod (avsnitt 11) | Bevaka DNS och Certificate Transparency; överväg att registrera närliggande lediga domäner |
 | Ö4 | Prioriteringsexemplen visas utan utkastmarkering | Alla rader i `js/prioriteringar.js` har `verifierad: false`, och README säger att exemplen inte är godkända. NIS2-guiden visar en utkastrad när dess regler inte är verifierade; skissen gör det inte. Exemplet för cybersäkerhetslagen säger vad lagen kräver. | Ägarens beslut: gå igenom raderna och sätt `verifierad: true`, eller låt skissen visa en utkastrad på samma sätt som guiden |
 
 ---
@@ -2000,6 +2006,275 @@ Kategorin A10:2025 Mishandling of Exceptional Conditions fanns inte i 2021 års 
 
 ---
 
+## 10. Tillägg: femte omgången, angrepps- och testramverk
+
+2026-11-30 granskades sajten mot sjutton ramverk för angrepp, hotmodellering och penetrationstest. De flesta ramverken beskriver en metod och inte krav på en webbplats. Därför används de på tre sätt: som checklista för nya prov (OWASP WSTG, CAPEC), som karta över angriparens steg mot just den här sajten (ATT&CK, ATLAS, de två kill chain-modellerna och Diamond-modellen) och som mall för hur granskningen görs (PTES, OSSTMM, NIST SP 800-115, ISSAF). Varje nummer nedan är kontrollerat mot källan samma dag: ATT&CK 20.1 (`enterprise-attack.json`), ATLAS-data 2026.07, CAPEC:s förteckning 1000 och OWASP WSTG 4.2 i förrådet `OWASP/wstg`.
+
+### 10.1 Ramverken och hur de används
+
+| Ramverk | Vad det är | Tillämpning här |
+|---|---|---|
+| OWASP WSTG | Testguide för webbapplikationer | **Används.** Sex nya provgrupper (W1–W6, avsnitt 10.3). Kapitlen om autentisering, sessioner, behörighet och affärslogik gäller inte: sajten har inga konton, kakor eller formulär som skickas. Kryptering (TLS) avgörs av Loopia och är inte provad (10.6). |
+| MITRE CAPEC | Katalog över angreppsmönster | **Används.** Varje provgrupp är märkt med sitt mönster. |
+| MITRE ATT&CK | Angriparens taktiker och tekniker | **Används** för hotmodellen (10.5). De relevanta teknikerna ligger före och vid första åtkomst: rekognosering, resursutveckling och initial åtkomst. |
+| MITRE ATLAS | Angrepp mot och med AI-system | **Delvis.** Sajten har ingen AI-komponent. Utvecklingen görs med en AI-assistent, och där gäller AML.T0051 (LLM Prompt Injection) och AML.T0010 (AI Supply Chain Compromise), se 10.5. |
+| Cyber Kill Chain (Lockheed Martin) | Sju steg från rekognosering till mål | **Används** för scenarierna i 10.5: var kedjan bryts. |
+| Unified Kill Chain | Arton faser i tre cykler (in, igenom, ut) | **Används** som komplement: sajten berörs bara av cykeln "in". Det finns inget att röra sig vidare till på servern. |
+| Diamond-modellen | Angripare, förmåga, infrastruktur, offer | **Används** för scenariot som är öppet (S1). |
+| PTES | Penetrationstestets sju faser | **Används som mall.** Förberedelse och regler: produktion ingår inte utan ägarens beslut. Kunskapsinhämtning: passiv (10.2). Hotmodell: 10.5. Sårbarhetsanalys och utnyttjande: lokalt (10.3). Rapport: det här avsnittet. |
+| OSSTMM 3 | Metod för säkerhetstest i fem kanaler | **Delvis.** Datakanalen (webb, DNS, e-post) är provad. Mänsklig kanal (social manipulation), fysisk kanal, trådlöst och telefoni ingår inte. Den mänskliga kanalen är ändå där scenario S1 slår till. |
+| NIST SP 800-115 | Teknisk vägledning för säkerhetstest | **Används som mall.** Granskning (kod och konfiguration), målidentifiering (passiv DNS), sårbarhetsvalidering (lokala prov med negativ kontroll). Det som kräver den riktiga servern är inte gjort (10.6). |
+| ISSAF | Äldre bedömningsmetod (OISSG) | **Används inte.** Den underhålls inte längre, och stegen täcks av PTES och SP 800-115. |
+| OWASP MASVS och MASTG | Krav och testguide för mobilappar | **Ej tillämpliga.** Det finns ingen mobilapp. `site.webmanifest` gör inte sajten till en app, och CSP:n har `worker-src 'none'`, så ingen service worker kan registreras. |
+| TIBER-EU | EU:s ramverk för hotunderrättelsestyrd red teaming (TLPT) | **Ej tillämpligt.** Gäller finansiella entiteter som myndigheten pekar ut, i dag kopplat till DORA:s krav på TLPT. Idén om scenarier styrda av verkliga hot är lånad till 10.5. |
+| TIBER-SE | Riksbankens svenska tillämpning av TIBER-EU | **Ej tillämpligt**, av samma skäl. |
+| CBEST | Bank of Englands motsvarighet | **Ej tillämpligt.** |
+| iCAST | Hongkongs centralbanks (HKMA) motsvarighet | **Ej tillämpligt.** |
+| CREST | Ackreditering av testföretag och certifiering av testare | **Ej tillämpligt på koden.** Köps ett externt penetrationstest kan CREST-ackreditering vara ett urvalskrav. |
+
+### 10.2 Passiv kunskapsinhämtning (PTES fas 2, ATT&CK T1596)
+
+Inga anrop gjordes mot webbservern. DNS lästes via Cloudflares publika resolver (DNS över HTTPS). Förrådet kontrollerades med `gh`.
+
+| Vad | Utfall | Bedömning |
+|---|---|---|
+| Förrådet på GitHub (T1593.003 Code Repositories) | Privat. Alla 137 incheckningar har GitHubs noreply-adress som författare. | Rapporten, PoC-skripten och de obesvarade frågorna om Loopia i `docs/beroenden.md` är inte publika. Blir förrådet publikt får en angripare hela kartan. |
+| DNSSEC (T1584.002 DNS Server) | Påslaget och validerat (AD-flaggan satt, DS i `.se`) | Bra. Förfalskade DNS-svar avvisas av validerande resolvrar. |
+| Namnservrar | `ns1.loopia.se`, `ns2.loopia.se` | DNS ligger hos Loopia. Kontot där styr alltså både webb och DNS (S2). |
+| E-post (MX) | Proton Mail | – |
+| SPF | `v=spf1 include:_spf.protonmail.ch -all` | Bra: strikt. |
+| DKIM | `protonmail`, `protonmail2`, `protonmail3` pekar på Proton | Bra. |
+| DMARC | `p=none; adkim=s; aspf=s; rua=…; ruf=…` | **Ö5.** Policyn säger åt mottagarna att leverera förfalskad e-post ändå. |
+| CAA | Saknas | **Ö6.** Varje certifikatutfärdare får utfärda certifikat för portalcs.se. |
+| MTA-STS och TLS-RPT | Saknas | **Ö7** (info). |
+| Certificate Transparency (T1596.003 Digital Certificates) | Cert Spotter: sex certifikat sedan 2026-10-09, alla från Let's Encrypt, ett för `portalcs.se` och ett för `www.portalcs.se` per förnyelse. Giltiga till 2027-01-22. Inga wildcard-certifikat och inga andra subdomäner. crt.sh visade bara äldre poster och är ofullständig. | Bra. Inga subdomäner som kan tas över (WSTG-CONF-10). Utfärdaren är bekräftad för CAA (Ö6). |
+
+### 10.3 Nya prov: `docs/poc/wstg.py`
+
+Skriptet skickar råa anrop till riggen, så att Host, sökväg och styrtecken går fram precis som en angripare skriver dem. Det körs mot alla tre lagren (alla moduler, utan `mod_rewrite`, utan `mod_alias`) och ingår i `kor_alla.sh`. Riggen har fått `AcceptPathInfo On` i sin katalogkonfiguration, på samma sätt som den redan har `Options Indexes FollowSymLinks`: den efterliknar ett tillåtande webbhotell, och `.htaccess` ska stänga av det.
+
+| Grupp | WSTG | CAPEC / CWE | Vad som provas | Fall per lager |
+|---|---|---|---|---|
+| W1 | WSTG-INPV-17 | CAPEC-141 | Främmande `Host`, `X-Forwarded-Host`, absolut adress i anropsraden, saknad `Host`: inget omdirigeringsmål pekar någon annanstans än `https://portalcs.se/` | 21 |
+| W2 | WSTG-CLNT-04 | CWE-601 | `//evil.example/`, `/%2F%2F…`, `/\…`, `/%09/…`, `/@…` m.fl., både via frågesträng och via http | 22 |
+| W3 | WSTG-INPV-15 | CAPEC-34 | CR, LF, NUL och UTF-8-varianter av CR/LF i sökvägen: inga nya headrar, inga styrtecken i `Location` | 10 |
+| W4 | Path Confusion (finns i nästa utgåva av WSTG, inte i 4.2) | CAPEC-141 | `/index.html/x.css`, `;x.css`, `%3B`, `%2F`, `%00`, `/js/main.js/x.html` m.fl.: ingen sida svarar 200 | 10 |
+| W5 | – | CAPEC-141 | Nio headrar som en cache inte brukar ha i sin nyckel (`X-Original-URL`, `X-Rewrite-URL`, `Forwarded` m.fl.): svaret ska vara identiskt med grundsvaret | 27 |
+| W6 | WSTG-ATHZ-01 | CAPEC-126 | Katalogvandring med åtta kodningar, även överlång UTF-8 | 7 |
+
+```
+                                       före (814de48)   efter, alla tre lagren
+  W1 Host-headern                      0 av 21          0 av 21 × 3
+  W2 Öppen omdirigering                0 av 22          0 av 22 × 3
+  W3 Headerinjektion                   0 av 10          0 av 10 × 3
+  W4 Sökvägsförväxling (F24)           5 av 10          0 av 10 × 3
+  W5 Cacheförgiftning                  0 av 27          0 av 27 × 3
+  W6 Katalogvandring                   0 av 7           0 av 7 × 3
+  Totalt brutna krav                   5                0 av 291
+```
+
+**Negativ kontroll.** Ett prov som aldrig kan slå larm bevisar inget (2.2 punkt 25). Varje grupp provades därför mot en avsiktligt försvagad `.htaccess` i riggens kopia:
+
+| Mutation | Larm |
+|---|---|
+| Omdirigeringsmålen byggs av `%{HTTP_HOST}` | W1: 10 |
+| Målet byggs av sökvägen med flaggan `[NE]` (ingen kodning) | W2 och W3: 14 |
+| `AcceptPathInfo On` | W4: 5 |
+| Målet byggs av `X-Forwarded-Host` | W5 med flera: 17 |
+
+W6 har ingen mutation: katalogvandring stoppas av Apaches kärna innan `.htaccess` läses, och ingen rad där kan öppna för den. Gruppen visar bara att det fortfarande gäller.
+
+Mutationsprovet (`mutation.py`) har fått två nya anrop, `/index.html/x.css` och `/js/main.js/x.html`, så att raden `AcceptPathInfo Off` märks när den tas bort.
+
+### 10.4 Fynd
+
+| ID | Fynd | Allvar | Status |
+|---|---|---|---|
+| F24 | Extra sökväg efter ett filnamn tas emot om webbhotellet tillåter det | Låg | Åtgärdat |
+| Ö5 | DMARC-policyn släpper igenom förfalskad e-post från portalcs.se | – | **Öppet**, ägarens DNS |
+| Ö6 | CAA-post saknas | – | **Öppet**, ägarens DNS |
+| Ö7 | MTA-STS och TLS-RPT saknas | – | Avvaktar, ägarens beslut 2026-11-30 (info) |
+
+#### F24 Extra sökväg efter ett filnamn tas emot om webbhotellet tillåter det
+
+| | |
+|---|---|
+| Allvar | Låg |
+| Plats | `.htaccess`, avsnitt 1 |
+| Ramverk | Path Confusion (WSTG, nästa utgåva) · CAPEC-141 Cache Poisoning · CWE-436 |
+| Status | Åtgärdat |
+
+**Beskrivning.** Med `AcceptPathInfo On` svarar Apache på `/index.html/x.css` med sidan. Apache har `Off` som standard för statiska filer, så i dag beror skyddet på en inställning hos Loopia som sajten inte styr.
+
+**Scenario.** Ligger en cache framför servern som avgör vad som får lagras utifrån ändelsen, kan en angripare få sidan lagrad som stilmall under en ny adress (web cache deception). På en sajt utan inloggning läcker det inget, men det ger angriparen ett sätt att styra vad cachen innehåller. Förutsättningen, ett tillåtande värdlager och en cache som går på ändelsen, styr angriparen inte. Därför låg.
+
+**PoC.** `docs/poc/wstg.py`, grupp W4.
+
+```
+före   W4  /index.html/x.css                 200 text/html; charset=UTF-8
+före   W4  /js/main.js/x.html                200 text/javascript
+efter  W4  /index.html/x.css                 404
+```
+
+**Åtgärd.** `AcceptPathInfo Off` i `.htaccess`. Direktivet är tillåtet i `.htaccess` (`AllowOverride FileInfo`).
+
+#### Ö5 DMARC-policyn släpper igenom förfalskad e-post
+
+`_dmarc.portalcs.se` har `p=none`. Mottagarna gör då kontrollen och skickar rapport, men levererar e-post som inte klarar SPF eller DKIM ändå. En angripare kan alltså skicka e-post med avsändaren info@portalcs.se till era kunder (ATT&CK T1566 Phishing och T1684.002 Email Spoofing, CAPEC-98 Phishing). För en säkerhetskonsult är det den mest trovärdiga vägen in hos kunderna, och den går inte att stänga i koden.
+
+**Åtgärd hos ägaren, i Loopias DNS.** Läs först rapporterna som kommer till `rua`-adressen i några veckor och se efter att all legitim e-post kommer från Proton. Höj sedan till `p=quarantine` och därefter `p=reject`. `adkim=s` och `aspf=s` kan stå kvar. Lägg gärna till `sp=reject`, så att subdomäner som inte skickar e-post inte heller kan förfalskas.
+
+#### Ö6 CAA-post saknas
+
+Utan CAA får vilken utfärdare som helst utfärda ett certifikat för portalcs.se. Ett felutfärdat certifikat, efter social manipulation av en utfärdare eller ett kapat konto, kan användas för att avlyssna trafiken (ATT&CK T1608.003 Install Digital Certificate, T1557 Adversary-in-the-Middle). HSTS och DNSSEC skyddar inte mot ett certifikat som webbläsaren litar på.
+
+**Åtgärd hos ägaren, i Loopias DNS.** Utfärdaren är bekräftad: Loopia använder Let's Encrypt (ägaren 2026-11-30, och Certificate Transparency visar bara Let's Encrypt). Inga wildcard-certifikat har utfärdats. Lägg till tre poster på `portalcs.se`:
+
+```
+portalcs.se.  CAA  0 issue     "letsencrypt.org"
+portalcs.se.  CAA  0 issuewild ";"
+portalcs.se.  CAA  0 iodef     "mailto:info@portalcs.se"
+```
+
+`issue` gäller även `www.portalcs.se` och framtida subdomäner, eftersom CAA ärvs uppåt i namnträdet. `issuewild ";"` förbjuder wildcard-certifikat helt. Byter Loopia utfärdare slutar förnyelsen att fungera, och med HSTS i ett år blir sajten då oåtkomlig när certifikatet går ut. Kontrollera därför efter nästa förnyelse (de nuvarande certifikaten gäller till 2027-01-22) att ett nytt certifikat har kommit, till exempel i Cert Spotter. Behöver en subdomän längre fram en annan utfärdare, får den en egen CAA-post.
+
+#### Ö7 MTA-STS och TLS-RPT saknas (info)
+
+Utan MTA-STS kan en angripare i nätet mellan en avsändare och Proton ta bort STARTTLS, så att e-post till info@portalcs.se går okrypterad (T1557). Proton har sin egen transportkryptering, men policyn är det som får avsändarna att vägra okrypterad leverans. Ta reda på om Proton stöder MTA-STS för egna domäner. MTA-STS kräver en policyfil över HTTPS på `mta-sts.portalcs.se`, alltså en subdomän. **Ägaren har beslutat att avvakta (2026-11-30).**
+
+### 10.5 Hotmodell
+
+Scenarierna är valda så som TIBER-EU gör: utifrån vad en verklig angripare skulle vilja åstadkomma mot en liten säkerhetskonsult, och inte utifrån vilka prov som är lätta att göra. Kolumnen "bryts vid" anger det första steget i Lockheed Martins Cyber Kill Chain där kedjan bryts.
+
+| Scenario | Angriparens mål | ATT&CK / ATLAS / CAPEC | Skydd | Bryts vid | Status |
+|---|---|---|---|---|---|
+| S1 Förfalskad e-post i ert namn | Lura kunder att öppna en länk eller betala en faktura | T1566, T1684.002, T1583.001 Domains, CAPEC-98 | SPF `-all`, DKIM | **Bryts inte.** DMARC `p=none` (Ö5). Liknande domäner bevakas inte. | **Öppet** |
+| S2 Kapat konto hos Loopia eller GitHub | Byta sajtens innehåll, plantera skadlig kod för besökare | T1078 Valid Accounts, T1584.004 Server, T1491.002 External Defacement, T1608.004 Drive-by Target, T1189 Drive-by Compromise | `--url` och `--katalog` jämför servern med git, CSP begränsar vad utbytt kod når, `connect-src 'none'` | Handlingar på målet, och då bara om jämförelsen görs. Den körs för hand. | Delvis. Tvåfaktorsinloggning är obekräftad (`docs/beroenden.md` 2.3). |
+| S3 Angrepp mot besökare via sajten | Köra kod i sajtens namn, rama in den, styra om till falsk sida | T1189, T1190, CAPEC-63, CAPEC-103, CAPEC-141, CWE-601 | CSP med Trusted Types, `frame-ancestors`, W1–W5, inga formulär | Leverans | Skyddat |
+| S4 Avlyssning eller falsk sajt via DNS eller certifikat | Visa en förfalskad sida med annan kontaktadress eller PGP-nyckel | T1584.002 DNS Server, T1608.003, T1557, CAPEC-89 Pharming | DNSSEC, HSTS ett år | Leverans, utom vid felutfärdat certifikat | Delvis: CAA saknas (Ö6), registrarlås obekräftat |
+| S5 Leveranskedjan i utvecklingen | Få in kod via ett paket, en action eller AI-assistenten | T1195.002, AML.T0010 AI Supply Chain Compromise, AML.T0051 LLM Prompt Injection | Låsfil med kontrollsumma, actions låsta till SHA, kontroll av dolda tecken (stoppar osynliga instruktioner i källkoden), krok och GitHub Actions, att text från webben och artefakter behandlas som data och inte instruktioner | Installation | Skyddat. Grenskydd och signerade incheckningar är inte inställda. |
+| S6 Överbelastning | Göra sajten oåtkomlig | T1498, T1499, CAPEC-125, CAPEC-469 | Statiska filer, inga tunga svar | – | Loopias ansvar |
+
+**Unified Kill Chain.** Alla scenarier ligger i cykeln "in": rekognosering, resursutveckling, leverans, social manipulation och utnyttjande. Det finns inget att röra sig vidare till ("igenom") och inget att föra ut ("ut") från servern. Sajten har inga hemligheter och ingen databas. Det enda en angripare vinner är sajtens trovärdighet, och den används mot kunderna. Därför väger S1 och S2 tyngst, trots att de inte är tekniska fel i koden.
+
+**Diamond-modellen för S1.**
+
+```
+                    Angripare
+           bedragare som utger sig för
+              att vara Portal Cybersecurity
+                    /           \
+   Förmåga                         Infrastruktur
+   förfalskad avsändare             egen e-postserver eller
+   info@portalcs.se,                tjänst; liknande domän
+   trovärdig text om NIS2           (portalcs.com, portal-cs.se)
+                    \           /
+                      Offer
+         era kunder och presumtiva kunder,
+         som litar på avsändaren
+```
+
+Kanten mellan förmåga och offer är den som går att påverka: med `p=reject` stoppar mottagarnas e-posttjänster den förfalskade avsändaren. Infrastrukturkanten (liknande domäner) går bara att bevaka, inte stänga.
+
+### 10.6 Inte gjort, och varför
+
+| Vad | Ramverk | Varför | Förslag |
+|---|---|---|---|
+| TLS-konfigurationen (protokoll, chiffer, certifikatkedja) | WSTG-CRYP-01, SP 800-115 | Avgörs av Loopia och går bara att prova mot den riktiga servern | Ägarens beslut: en skanning med `testssl.sh` mot portalcs.se, en gång |
+| Serverns versionssträng (`Server: Apache`) | WSTG-INFO-02 | Styrs av `ServerTokens`, som inte är tillåtet i `.htaccess` | Fråga Loopia, samtidigt som `TraceEnable` (F03) |
+| HTTP request smuggling | WSTG-INPV-15, CAPEC-33 | Kräver Loopias proxy framför Apache. Riggen har ingen proxy, och ett prov mot produktion kan påverka andra kunder på servern. | Inget. Ligger hos Loopia. |
+| Social manipulation, fysisk åtkomst | OSSTMM | Utanför uppdraget | – |
+| Liknande domäner | T1583.001 | Bevakning är en tjänst, inte kod | Överväg att registrera de närmaste varianterna |
+
+---
+
+## 11. Tillägg: sjätte omgången, fullständig genomgång
+
+2026-11-30 gicks alla ramverk från omgång fyra och fem igenom igen, punkt för punkt. Det gällde OWASP Top 10:2025, alla sjutton kapitel i ASVS 5.0.0, NIST SSDF 1.1 och SP 800-218A, CRA och alla 109 prov i WSTG 4.2, och därtill de angrepps- och testramverk som togs upp i avsnitt 10. Resultatet för varje punkt står i [Ramverkskarta](ramverkskarta.md). Det här avsnittet beskriver det som hittades och åtgärdades.
+
+Ägaren beslutade samma dag att inga anrop görs mot produktionen. TLS-inställningarna och `--url` är därför inte provade.
+
+### Resultat i sammandrag
+
+```
+                                                    före (814de48)   efter, alla tre lagren
+  W7 Tvetydiga anrop (F26)                          1 av 10          0 av 10 × 3
+  W8 Content-Type, nosniff, CORP, CORS              –                0 av 34 × 3
+  W9 Ändelser utanför listan (F25)                  4 av 6           0 av 6 × 2 (lagret utan mod_rewrite har ingen reserv)
+  W1–W6 (avsnitt 10)                                5 av 97          0 av 97 × 3
+  Mutationsprov av .htaccess                        –                97 direktiv, 0 oförklarade överlevare
+```
+
+W8 i versionen före bröt bara för att datafilerna inte fanns då. Det är inget fynd.
+
+| ID | Fynd | Allvar | Status |
+|---|---|---|---|
+| F25 | Filer med ändelser som ingen spärrlista känner till serveras | Medel | Åtgärdat |
+| F26 | Apache läser ett nytt anrop ur kroppen när Transfer-Encoding är vikt över två rader | Låg | Åtgärdat |
+| Ö8 | `portalcs.com` är registrerad av någon annan | – | **Öppet** (bevakning) |
+
+Utöver fynden tillkom dokumentation som ASVS kräver: tidsgränser för sårbara beroenden (15.1.1, L1) och hemligheter och byte (13.1.4, L3) i `beroenden.md`. Dessutom körs Dependabot med en veckas fördröjning, `npm audit` i GitHub Actions och kontrollen `tillatna_andelser` i `--lokalt`.
+
+### F25 Filer med ändelser som ingen spärrlista känner till serveras
+
+| | |
+|---|---|
+| Allvar | Medel |
+| Plats | `.htaccess`, avsnitt 7 |
+| Ramverk | ASVS 5.0 13.4.7 (L3) · WSTG-CONF-03 · OWASP Top 10:2025 A01 · CWE-552 · CAPEC-87 Forceful Browsing |
+| Status | Åtgärdat |
+
+**Beskrivning.** Spärrarna räknar upp det som är känt farligt: drygt fyrtio ändelser, skriptändelser och utvecklingsmappar. En fil som inte står där serveras. Det gäller `config.json`, `export.csv`, en privat nyckel utan ändelse (`id_rsa`) och `installningar.inc`.
+
+**Scenario.** Samma som F04: en fil som av misstag följer med vid uppladdning, till exempel en export eller en nyckel. Spärrlistan kan aldrig bli fullständig. Därför medel, som F04.
+
+**PoC.** `docs/poc/wstg.py`, grupp W9. Filerna planteras av `forbered.sh`.
+
+```
+före   W9  /config.json            200   (innehållet läcker)
+före   W9  /id_rsa                 200
+efter  W9  /config.json            404
+```
+
+**Åtgärd.** En lista över tillåtna ändelser i `mod_rewrite`: befintliga filer som inte slutar på `html`, `css`, `js`, `svg`, `png`, `ico`, `txt`, `xml` eller `webmanifest` ger 404. Spärrlistorna står kvar som eget lager. `--lokalt` kontrollerar att varje publik fil har en tillåten ändelse, så att en ny filtyp inte försvinner efter uppladdning. Listan har ingen reserv i `mod_alias`, eftersom `mod_alias` inte kan se om en fil finns. Utan `mod_rewrite` gäller bara spärrlistorna.
+
+### F26 Apache läser ett nytt anrop ur kroppen när Transfer-Encoding är vikt
+
+| | |
+|---|---|
+| Allvar | Låg |
+| Plats | `.htaccess`, avsnitt 7 och reserven i avsnitt 3 |
+| Ramverk | WSTG-INPV-15 · CAPEC-33 HTTP Request Smuggling · CWE-444 |
+| Status | Åtgärdat |
+
+**Beskrivning.** När `Transfer-Encoding: chunked` delas över två rader (obs-fold) slår Apache ihop raderna, läser kroppen som chunked och svarar därefter på nästa anrop i samma ström. Det följer RFC 9112. Men ett lager framför Apache som inte känner igen den vikta headern ser ingen kropp, och då tolkar de två lagren strömmen olika. De nio andra varianterna (CL.TE, TE.CL, dubbla `Content-Length`, `xchunked` m.fl.) besvarar Apache redan med 400 eller genom att stänga förbindelsen.
+
+**Scenario.** Kräver att Loopia har en proxy framför Apache som tolkar headern annorlunda. Det vet vi inte, och det går inte att prova utan att påverka andra kunder. Därför låg.
+
+**PoC.** `docs/poc/wstg.py`, grupp W7.
+
+```
+före   W7  TE vikt på två rader    200 200   (robots.txt besvarades ur kroppen)
+efter  W7  TE vikt på två rader    400
+```
+
+**Åtgärd.** GET och HEAD har aldrig en kropp. Ett anrop med `Transfer-Encoding` eller `Content-Length` över noll besvaras med 400, och vid 400 stänger Apache förbindelsen. Regeln står i `mod_rewrite`, och som reserv i ett `<If>`-block med `RedirectMatch 400`. `<If>` hör till Apaches kärna och fungerar utan `mod_rewrite`. Mutationsprovet skickar anrop med kropp till alla tre lagren.
+
+### Ö8 `portalcs.com` är registrerad av någon annan
+
+Av femton liknande domäner är `portalcs.com` registrerad, med namnservrar hos `dns-redirect.com`. Den ser parkerad ut. Den går att använda för e-post eller en falsk sajt i ert namn (ATT&CK T1583.001 Domains, scenario S1). `portalcybersecurity.se` ligger hos Loopia, och den förutsätts vara er. Övriga tretton är lediga: `.nu`, `.eu`, `.net`, `.org`, `.io`, `.dk`, `.no`, `.co`, `portal-cs.se`, `portalcybersecurity.com`, `portalcybersecurity.nu`, `portaics.se` och `porta1cs.se`. Åtgärd: bevaka `portalcs.com` (DNS och Certificate Transparency), och överväg att registrera de närmaste lediga.
+
+### Övriga kontroller utan anmärkning
+
+| Kontroll | Utfall |
+|---|---|
+| `npm audit` (ASVS 15.2.1) | 0 sårbarheter i `playwright-core` 1.65.1 |
+| PGP-nyckeln (ASVS V11) | Ed25519 med en Curve25519-undernyckel; saknar utgångsdatum (Ö2) |
+| Provpaketets namn (ASVS 15.2.4) | `portalcs-prov` finns inte i npm-registret och är märkt `private` |
+| Certifikat (ASVS 12.2.2) | Let's Encrypt, giltiga till 2027-01-22 |
+
+---
+
 ## Bilaga A: Reproducera
 
 Förutsättningar: `apache2` (Ubuntu-paketet), Python 3, Node 22 eller senare, `playwright-core` med `chromium-headless-shell`, och ett självsignerat certifikat för `portalcs.se`.
@@ -2068,6 +2343,7 @@ sh docs/poc/verktyg.sh /tmp/verktygsprov     # R05, R09 och R10
 | `docs/poc/rigg.sh` | Startar och stoppar de åtta Apache-instanserna |
 | `docs/poc/tls.sh` | Apache med TLS för portalcs.se på 127.0.0.1:443; valfri dokumentrot som tredje argument |
 | `docs/poc/server.sh` | F01–F22 |
+| `docs/poc/wstg.py` | F24–F26 och kontrollerna W1–W9 (avsnitt 10.3 och 11) |
 | `docs/poc/fuzz_sokvag.py` | Sökvägsfuzzning: F17–F19 |
 | `docs/poc/fuzz_ren.mjs` | Egenskapsprov av `ren()`: K13 |
 | `docs/poc/mutation.py` | Mutationsprov av `.htaccess`: F19, F23 |
@@ -2087,7 +2363,7 @@ sh docs/poc/verktyg.sh /tmp/verktygsprov     # R05, R09 och R10
 
 | Fil | Fynd |
 |---|---|
-| `.htaccess` | F01, F02, F04–F22, K01 |
+| `.htaccess` | F01, F02, F04–F22, F24–F26, K01 |
 | Alla 14 HTML-sidor | F07, F10, K01 (meta-CSP och referrer) |
 | `js/main.js` | K02–K08, K13, K17–K20, K22, R11 |
 | `js/nis2-regler.js`, `js/situationer.js`, `js/prioriteringar.js` | K09, R12 |
