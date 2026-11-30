@@ -1,0 +1,19 @@
+# Föreslår uppdateringar av provberoendet och GitHub Actions (ASVS 5.0 15.1.1,
+# docs/beroenden.md). Fördröjningen följer regeln att vänta minst en vecka
+# efter att en version släppts. Sajten själv har inga beroenden.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /test
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3

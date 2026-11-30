@@ -39,3 +39,5 @@ jobs:
           python-version: '3.14'
       - name: Testsviten
         run: sh test/kor.sh
+      - name: Kända sårbarheter i provberoendet (ASVS 15.2.1)
+        run: npm audit --prefix test --audit=true --audit-level=low
