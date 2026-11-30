@@ -95,10 +95,12 @@ AddDefaultCharset UTF-8
   # dela minne med huvudsajten via document.domain.
   Header always set Origin-Agent-Cluster "?1"
 
-  # HSTS. Se intern README-LOOPIA.md innan det höjs.
+  # HSTS i ett år (ASVS 5.0 3.4.1, nivå L1). Höjt från 30 dagar
+  # 2026-11-30. Värdet gäller bara portalcs.se, inte subdomänerna.
   # includeSubDomains och preload är MEDVETET utelämnade eftersom
-  # subdomäner planeras. Läs varningen innan de läggs till.
-  Header always set Strict-Transport-Security "max-age=2592000"
+  # subdomäner planeras: med includeSubDomains måste varje subdomän ha
+  # giltigt certifikat i ett år framåt, och preload går knappt att ångra.
+  Header always set Strict-Transport-Security "max-age=31536000"
 
   # Ta bort headers som avslöjar plattformsdetaljer.
   # Sajten sätter inga kakor. Skulle ett lager framför eller under den

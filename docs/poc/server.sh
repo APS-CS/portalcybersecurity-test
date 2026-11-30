@@ -78,7 +78,7 @@ rad KTRL 'legitima filer som inte svarar 200' "$fel"
 python3 - "$LOGG" <<'KRAV'
 import re, sys
 KRAV = [  # (id, del av provets namn, uttryck som utfallet ska matcha)
-    ('F01', '', r'^max-age=\d+$'),
+    ('F01', '', r'^max-age=31536000$'),  # ett år, ASVS 5.0 3.4.1 (Ö3)
     ('F02', '', r'^405$'),
     ('F04', 'källkoden', r'^0 träff$'), ('F04', 'GET /', r'^404$'),
     ('F05', 'status', r'^416$'), ('F05', 'felsida', r'^[1-9]\d* träff$'),
