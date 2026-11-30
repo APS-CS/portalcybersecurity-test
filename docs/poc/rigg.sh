@@ -44,6 +44,9 @@ for katalog in fore nu fore-idx nu-idx; do
         echo "<Directory \"$RIGG/$katalog\">"
         echo "  AllowOverride All"
         echo "  Options Indexes FollowSymLinks"
+        # Som ett tillåtande webbhotell: extra sökväg efter ett filnamn tas emot
+        # (W4). .htaccess ska stänga av det.
+        echo "  AcceptPathInfo On"
         echo "  Require all granted"
         # Efterliknar ett webbhotell som själv lägger till headrar, så att
         # det går att se att .htaccess tar bort dem.

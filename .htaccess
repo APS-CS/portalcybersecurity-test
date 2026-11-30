@@ -20,6 +20,12 @@ Options -Indexes -FollowSymLinks +SymLinksIfOwnerMatch
   DirectoryIndex index.html
 </IfModule>
 
+# Ingen extra sökväg efter ett filnamn. Med AcceptPathInfo On svarar
+# /index.html/x.css med sidan, och en cache framför servern kan spara den
+# som stilmall (sökvägsförväxling, WSTG "Path Confusion", CAPEC-141). Apache
+# har Off som standard för statiska filer, men webbhotellet kan ändra det.
+AcceptPathInfo Off
+
 # ---------- 2. Egen felsida ----------
 ErrorDocument 400 /404.html
 ErrorDocument 403 /404.html
@@ -59,6 +65,11 @@ ErrorDocument 503 /404.html
   RedirectMatch 404 "(?i)(^|/)(_mall\.html|README\.md|SECURITY\.md|_config\.yml|_headers|test|docs|verktyg|node_modules|__pycache__)(/|$)"
   RedirectMatch 404 "(?i)\.(php[0-9]*|phtml|phar|phps|pht|cgi|pl|py|sh|rb|asp|aspx|jsp|shtml)(\.|/|$)"
   RedirectMatch 404 "(?i)(\.(md|py|pyc|mjs|sh|bak|orig|old|save|tmp|temp|swp|swo|zip|tar|gz|tgz|bz2|xz|7z|rar|bundle|log|sql|sqlite|db|env|ini|conf|cfg|yml|yaml|toml|lock|pem|key|asc|gpg|kdbx|map|php|phps|phtml|phar)|~)$"
+  # Reserv för regeln mot kropp i GET och HEAD (avsnitt 7). Uttrycket i
+  # <If> hör till Apaches kärna och fungerar utan mod_rewrite.
+  <If "(-n req('Transfer-Encoding') || req('Content-Length') !~ /^0*$/) && -z reqenv('REDIRECT_STATUS')">
+    RedirectMatch 400 ^
+  </If>
 </IfModule>
 
 # ---------- 4. Teckenkodning ----------
@@ -166,6 +177,17 @@ AddDefaultCharset UTF-8
   RewriteCond %{ENV:REDIRECT_STATUS} ^$
   RewriteRule ^ - [R=405,L]
 
+  # GET och HEAD har ingen kropp. Ett anrop med Transfer-Encoding eller en
+  # Content-Length över noll kan bara vara ett försök att få ett lager
+  # framför servern och Apache att dela strömmen olika (request smuggling,
+  # CAPEC-33). Apache slår t.ex. ihop en Transfer-Encoding som är vikt över
+  # två rader och läser då nästa anrop ur kroppen. Svaret 400 får Apache att
+  # stänga förbindelsen, så att det som följer aldrig läses som ett anrop.
+  RewriteCond %{HTTP:Transfer-Encoding} . [OR]
+  RewriteCond %{HTTP:Content-Length} !^0*$
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteRule ^ - [R=400,L]
+
   # Tvinga HTTPS. Båda villkoren måste vara uppfyllda för omdirigering:
   # ligger TLS-avslutningen i en proxy framför Apache är HTTPS "off" men
   # X-Forwarded-Proto "https", och då får regeln inte slå till (annars
@@ -204,6 +226,17 @@ AddDefaultCharset UTF-8
   # Säkerhetskopior, arkiv, konfiguration, nyckelmaterial och PHP.
   # Ingen publik fil har någon av ändelserna.
   RewriteRule (\.(md|py|pyc|mjs|sh|bak|orig|old|save|tmp|temp|swp|swo|zip|tar|gz|tgz|bz2|xz|7z|rar|bundle|log|sql|sqlite|db|env|ini|conf|cfg|yml|yaml|toml|lock|pem|key|asc|gpg|kdbx|map|php|phps|phtml|phar)|~)$ - [NC,R=404,L]
+
+  # Tillåtna ändelser (ASVS 5.0 13.4.7). Spärrlistorna ovan räknar upp det
+  # som är känt farligt; den här regeln släpper bara igenom de filtyper
+  # sajten består av. En befintlig fil med annan ändelse eller utan ändelse
+  # (config.json, export.csv, id_rsa) ger 404. Regeln gäller bara filer som
+  # finns, så adresser som omdirigeras (avsnitt 3) och kataloger påverkas
+  # inte. Reserv i mod_alias saknas: mod_alias kan inte se om en fil finns.
+  # Ny filtyp på sajten kräver ny ändelse här; --lokalt larmar annars.
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteCond %{REQUEST_FILENAME} !\.(html|css|js|svg|png|ico|txt|xml|webmanifest)$ [NC]
+  RewriteRule ^ - [R=404,L]
 
   # artiklar bor i artiklar.html; mappen artiklar/ innehåller bara artiklarna.
   # Måste ligga före katalogregeln, annars fångar -d den och ger 404.

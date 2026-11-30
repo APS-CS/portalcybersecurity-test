@@ -89,6 +89,7 @@ steg server          env VANTA=efter sh "$POC/server.sh" http://127.0.0.1:8791 h
 for port in 8791 8891 8991; do
   steg "fuzz_sokvag_$port" python3 "$POC/fuzz_sokvag.py" "127.0.0.1:$port" "$T/rigg/nu"
 done
+steg wstg            python3 "$POC/wstg.py" 8791 8891 8991
 [ "$SNABB" = 1 ] || steg mutation python3 "$POC/mutation.py" "$T/rigg"
 sh "$POC/rigg.sh" stop "$T/rigg" >/dev/null 2>&1
 

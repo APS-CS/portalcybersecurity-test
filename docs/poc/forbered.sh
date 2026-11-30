@@ -45,6 +45,12 @@ for d in fore nu; do
   for m in test docs node_modules __pycache__; do mkdir -p "$D/$m"; echo "INTERN FIL i $m" > "$D/$m/hemlig.txt"; done
   echo 'INTERN MALL' > "$D/artiklar/_mall.html"
   echo 'INTERN KONFIG' > "$D/_config.yml.txt"; echo 'INTERN KONFIG' > "$D/_headers"
+  # Ändelser som ingen spärrlista känner till (F25): bara listan över
+  # tillåtna ändelser stoppar dem.
+  echo '{"losen": "HEMLIG-JSON"}'          > "$D/config.json"
+  echo 'namn;epost;HEMLIG-CSV'               > "$D/export.csv"
+  echo '-----BEGIN OPENSSH PRIVATE KEY----- HEMLIG-NYCKEL' > "$D/id_rsa"
+  echo 'HEMLIG-INC'                           > "$D/js/installningar.inc"
   # Symbolisk länk till en fil som ägs av någon annan (root).
   ln -sf /etc/hostname "$D/bilder/lank.png"
   [ -f "$D/verktyg/kontrollera_publicering.py" ] || echo 'x=1' > "$D/verktyg/kontrollera_publicering.py"

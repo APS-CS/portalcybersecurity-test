@@ -445,6 +445,18 @@ def sparrade_andelser(lok):
     return fel
 
 
+def tillatna_andelser(lok):
+    """Varje publik fil ska ha en ändelse som .htaccess tillåter (ASVS 5.0
+    13.4.7). Annars svarar servern 404 på den efter uppladdning."""
+    m = re.search(r'RewriteCond %\{REQUEST_FILENAME\} !\\\.\(([a-z|]+)\)\$ \[NC\]', lok.htaccess)
+    if not m:
+        return ['TILLÅTNA  listan över tillåtna ändelser hittades inte i .htaccess']
+    tillatna = set(m.group(1).split('|'))
+    return ['TILLÅTNA  %s har en ändelse som .htaccess inte tillåter (%s)' % (namn, ', '.join(sorted(tillatna)))
+            for namn in lok.filer
+            if namn != '.htaccess' and namn.rsplit('/', 1)[-1].rsplit('.', 1)[-1].lower() not in tillatna]
+
+
 def kataloglasning(lok):
     """Den andra CSP-policyn låser resurstyperna till sina kataloger."""
     fel = []
@@ -712,7 +724,7 @@ def metadata(lok):
 # Ordningen är den som utdata skrivs i.
 LOKALA_KONTROLLER = (
     csp_och_referrer, farlig_kod, dolda_tecken, sitemap, security_txt,
-    sparrade_andelser, kataloglasning,
+    sparrade_andelser, tillatna_andelser, kataloglasning,
     lager_lika, tema_lika, situationer_lika, prioriteringar_lika, atagandena_lika,
     gemensamma_delar, metadata, dom_clobbering,
 )

@@ -33,13 +33,21 @@ BEGARANDEN = [(MED, 'GET', p, {}) for p in (
     '/bilder/', '/.git/HEAD', '/README.md', '/SECURITY.md', '/artiklar/_mall.html', '/test/x', '/docs/x',
     '/verktyg/x', '/node_modules/x', '/__pycache__/x', '/x.php', '/x.php/a.html', '/x.php.jpg',
     '/index.html~', '/backup.tar.gz', '/bilder/lank.png', '/.well-known/', '/.well-known/acme-challenge/x',
-    '/.well-known/security.txt?a=1', '/test/hemlig.txt', '/_headers')]
+    '/.well-known/security.txt?a=1', '/test/hemlig.txt', '/_headers', '/index.html/x.css', '/js/main.js/x.html',
+    '/config.json', '/export.csv', '/id_rsa', '/js/installningar.inc')]
 BEGARANDEN += [
     (MED, 'POST', '/', {}), (MED, 'HEAD', '/', {}), (MED, 'OPTIONS', '/', {}),
     (MED, 'GET', '/css/style.css', {'Range': 'bytes=999999999-'}),
     (MED, 'GET', '/artiklar.html', {'X-Forwarded-Proto': None}),                    # okrypterat
     (MED, 'GET', '/.well-known/acme-challenge/x', {'X-Forwarded-Proto': None}),
     (MED, 'GET', '/artiklar.html', {'Host': 'www.portalcs.se'}),
+    # Kropp i GET (F26): ska ge 400 i båda lagren. _kropp skickas efter headrarna.
+    (MED, 'GET', '/', {'Content-Length': '5', '_kropp': 'hallo'}),
+    (MED, 'GET', '/', {'Transfer-Encoding': 'chunked', '_kropp': '0\r\n\r\n'}),
+    (UTAN, 'GET', '/', {'Content-Length': '5', '_kropp': 'hallo'}),
+    (UTAN, 'GET', '/', {'Transfer-Encoding': 'chunked', '_kropp': '0\r\n\r\n'}),
+    (UTANALIAS, 'GET', '/', {'Content-Length': '5', '_kropp': 'hallo'}),
+    (UTANALIAS, 'GET', '/', {'Transfer-Encoding': 'chunked', '_kropp': '0\r\n\r\n'}),
     (IDX, 'GET', '/', {}),
 ]
 BEGARANDEN += [(UTAN, 'GET', p, {}) for p in (
@@ -56,13 +64,14 @@ BEGARANDEN += [(UTANALIAS, 'GET', p, {}) for p in (
 def begar(port, metod, sokvag, extra):
     headrar = {'Host': 'portalcs.se', 'X-Forwarded-Proto': 'https'}
     headrar.update(extra)
+    kropp_ut = headrar.pop('_kropp', None)
     k = http.client.HTTPConnection('127.0.0.1', port, timeout=10)
     try:
         k.putrequest(metod, sokvag, skip_host=True, skip_accept_encoding=True)
         for namn, varde in headrar.items():
             if varde is not None:
                 k.putheader(namn, varde)
-        k.endheaders()
+        k.endheaders(kropp_ut.encode('ascii') if kropp_ut else None)
         svar = k.getresponse()
         kropp = svar.read()
         h = sorted((n.lower(), v) for n, v in svar.getheaders() if n.lower() not in FLYKTIGA)
@@ -128,6 +137,8 @@ KANDA = (
     (r'^Header always unset X-(Powered-By|Loopia-Node)$', 'riggen sätter headern i den andra tabellen'),
     (r'^RewriteCond %\{ENV:REDIRECT_STATUS\}', 'Apache byter själv metod till GET för felsidan; skyddsnät'),
     (r'^RewriteCond %\{HTTPS\} !=on$', 'riggen kör http, så villkoret är alltid sant'),
+    (r'^RewriteRule \(\\\.\(md\|py\|', 'befintliga filer stoppas även av listan över tillåtna ändelser (F25); '
+     'spärrlistan står kvar som eget lager och speglas i mod_alias'),
 )
 print('%d direktiv muterade: %d märktes av proven, %d överlevde' % (len(kandidater), dodade, len(overlevde)))
 nya = 0
