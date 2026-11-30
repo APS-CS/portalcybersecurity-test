@@ -40,7 +40,8 @@ MITRE ATT&CK som utgångspunkt:
 | Strikt Content-Security-Policy på varje sida | Utgångsläget är `default-src 'none'`; skript, stilar, bilder och manifest får bara laddas från egen domän och allt annat nekas. `connect-src 'none'` stänger fetch, XHR, WebSocket och beacon, alltså de vanliga vägarna att skicka ut data i bakgrunden. Navigering går inte att stänga med CSP, det finns inget direktiv för det som webbläsare implementerar. |
 | Trusted Types (`trusted-types 'none'`) | I webbläsare med stöd vägrar DOM ta emot HTML-strängar över huvud taget. Inga policyer får skapas, eftersom skripten aldrig skriver HTML till DOM. |
 | Ingen HTML-tolkning av data (`js/main.js`) | Sidhuvud, sidfot och artikellistor står direkt i HTML. Skripten ändrar bara med `textContent`, `setAttribute` och flytt av befintliga element. Fälten i mejlförberedaren rensas från styrtecken och kodas med `encodeURIComponent` innan de hamnar i `mailto:`-länken |
-| Automatiska kontroller (`test/site_test.py`) | Verifierar före uppladdning att CSP är identisk på alla sidor och i `.htaccess`, att ingen inbäddad kod eller tredjepartsresurs smugit in, att länkar, sitemap och artikelregister stämmer och att `security.txt` inte håller på att löpa ut |
+| Testsvit (`test/kor.sh`) | Kör publiceringskontrollen och proven i `docs/poc/`: filkontroller, fuzzning av mejlförberedaren, spärrarna mot en lokal Apache och angrepp mot sidorna i en riktig webbläsare. Slutar med felkod vid avvikelse |
+| Låsta beroenden (`test/package-lock.json`) | Sajten har inga. Det enda paketet utifrån, `playwright-core` för proven, är låst till exakt version och kontrollsumma och installeras utan installationsskript. Allt sajten är beroende av står i `docs/beroenden.md` |
 | Systemtypsnitt — inga typsnittsfiler | Besökaren laddar ingenting; CSP:n sätter `font-src 'none'` |
 | `Referrer-Policy: no-referrer` + clickjacking-spärr | Externa webbplatser får ingen hänvisningsadress; sajten kan inte ramas in |
 | Publiceringskontroll (`verktyg/kontrollera_publicering.py`) | Granskar filerna före uppladdning, jämför sedan servern med git fil för fil med SHA-256 och prövar att spärrarna i `.htaccess` verkligen fungerar på servern |
@@ -77,6 +78,9 @@ Hittar du ett säkerhetsproblem? Se [SECURITY.md](SECURITY.md).
 ├── robots.txt                     ← Indexeringsregler + pekare till sitemap
 ├── sitemap.xml                    ← De sidor som ska indexeras — inget annat
 ├── SECURITY.md                    ← Hur sårbarheter rapporteras (endast repo, laddas ej upp)
+├── docs/                          ← Säkerhetsrapport, PoC-skript och beroenden (endast repo)
+├── test/                          ← Testsviten: kor.sh och låsta provberoenden (endast repo)
+├── .github/workflows/kontroll.yml ← Kör testsviten på GitHub vid varje push (endast repo)
 └── verktyg/                       ← Publiceringskontroll (endast repo, laddas ej upp)
 ```
 
@@ -86,32 +90,34 @@ Sajten driftas på **Loopia** (UNIX-plattformen, Apache 2.4) under
 **portalcs.se**. Det här repot är enbart versionshantering — GitHub
 publicerar ingenting.
 
-Testerna ligger i `test/`, ett eget lokalt git-förråd utan fjärrförråd. Mappen
-ingår inte i det här kodförrådet (`.gitignore`) och pushas aldrig till GitHub.
+Vad sajten är beroende av hos Loopia, i webbläsaren och i proven står i
+`docs/beroenden.md`, tillsammans med frågor som ska bekräftas hos Loopia.
 
-`docs/` ingår i förrådet. Där ligger säkerhetsrapporten
+`docs/` och `test/` ingår i förrådet men laddas aldrig upp till
+webbservern. I `docs/` ligger säkerhetsrapporten
 (`docs/sakerhetsrapport.md`), PoC-skripten som rapportens utfall kommer
 från (`docs/poc/`) och `docs/infor-nasta-granskning.md`: vad som redan är
 provat, vilka metoder som inte ska användas igen och en logg att fylla i vid
-nästa granskning. Mappen laddas aldrig upp till webbservern.
+nästa granskning.
 
-Vid uppdatering: kör först testerna (kräver bara Python 3, inga paket):
+Vid uppdatering: kör först testsviten.
 
 ```
-python -m unittest discover -s . -p "*test.py" -v
-node test/browser_check.mjs
+sh test/kor.sh                  # sekunder; kräver git, Node 22+ och Python 3
+sh test/kor.sh --installera     # en gång per miljö: playwright-core och Chromium
+sh test/kor.sh --allt           # 10–20 min; även Apache, webbläsare och sudo
 ```
 
-Det första kommandot granskar filerna (CSP, länkar, sitemap och reglerna i
-`.htaccess`). Det andra öppnar varje sida i headless Chrome, klickar igenom
-meny, filter och tjänstebana och provar sedan angrepp mot sidan (HTML-injektion,
-`eval`, exfiltrering, inramning). Det kräver Node 22 eller senare och Chrome,
-inga paket. Lägg till `--external` för att även kontrollera externa länkar.
+Det första kommandot granskar filerna och provar mejlförberedaren och
+publiceringskontrollen. Det tredje provar dessutom spärrarna i `.htaccess`
+mot en lokal Apache och angrepp mot sidorna i headless Chromium
+(HTML-injektion, `eval`, exfiltrering, inramning). Inget prov ansluter till
+den riktiga portalcs.se. Mer i `test/README.md`.
 
 Ladda sedan upp ändrade filer till `public_html/` via Loopias
 filhanterare eller SFTP. Följande ska **inte**
 laddas upp: `README.md`, `SECURITY.md`, `.gitignore`, `.gitattributes`, `.editorconfig` och
-mapparna `test/`, `docs/`, `verktyg/` och `.githooks/` (`.htaccess` blockerar
+mapparna `test/`, `docs/`, `verktyg/`, `.githooks/` och `.github/` (`.htaccess` blockerar
 dem som skyddsnät om de ändå råkar följa med). Exakt vilka filer som ska upp
 skriver verktyget ut: `python3 verktyg/kontrollera_publicering.py --lista`.
 
@@ -143,7 +149,10 @@ Det kontrollerar också det som står på flera ställen och måste hållas lika
 | `id` och `name` i HTML mot de namn skripten läser | Inget element skuggar `window.x`, `document.x` eller en datafils globala konstant (DOM clobbering) |
 
 Med `git config core.hooksPath .githooks` körs det automatiskt före varje
-incheckning.
+incheckning. Kroken gäller bara den egna arbetskopian och kan kringgås, så
+GitHub kör dessutom `sh test/kor.sh` vid varje push och förfrågan om
+sammanslagning (`.github/workflows/kontroll.yml`). Gör kontrollen obligatorisk
+i grenskyddet för `main` på GitHub.
 
 `--url` körs efter uppladdning. Det hämtar varje publik fil över HTTPS,
 jämför med git och kontrollerar att säkerhetsheadrarna stämmer med
@@ -154,6 +163,21 @@ till https. Det är ett femtontal ofarliga anrop mot den egna webbplatsen.
 `--katalog` jämför en kopia av `public_html` som hämtats via SFTP och är det
 som upptäcker en fil som inte ska finnas där. Gör den första kontrollen även mellan uppdateringarna, till
 exempel en gång i månaden.
+
+### Märka det som är publicerat
+
+När uppladdningen är klar och `--url` har gett 0 avvikelser märks
+incheckningen med en tagg, så att det alltid går att se vilken version som
+ligger på servern (NIST SSDF PS.3):
+
+```
+git tag -a publicerad-ÅÅÅÅ-MM-DD -m "Publicerad på portalcs.se"
+git push origin publicerad-ÅÅÅÅ-MM-DD
+```
+
+Publiceras flera versioner samma dag får taggen ett löpnummer
+(`publicerad-2026-12-01-2`). Taggen sätts på incheckningen som laddades
+upp, inte på en senare. Arbetskopian ska alltså vara ren vid uppladdningen.
 
 ## Lägga till en artikel
 

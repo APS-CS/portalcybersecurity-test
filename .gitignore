@@ -2,9 +2,10 @@
 .DS_Store
 Thumbs.db
 *.zip
-# Testerna förs i ett eget lokalt förråd utan fjärrförråd och pushas aldrig.
-# docs/ ingår i förrådet: säkerhetsrapporten och dess PoC-skript.
-test/
+# test/ och docs/ ingår i förrådet. Det som installeras för proven gör det inte.
+test/node_modules/
+test/webblasare/
+node_modules/
 __pycache__/
 *.pyc
 # Hemligheter och nyckelmaterial ska aldrig checkas in.

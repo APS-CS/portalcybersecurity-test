@@ -2,11 +2,16 @@
 # Kör alla prov mot arbetskopian och slutar med felkod om något avviker.
 #
 #   PLAYWRIGHT_CORE=…/playwright-core/index.mjs PLAYWRIGHT_BROWSERS_PATH=…/pw \
-#     sh docs/poc/kor_alla.sh [--snabb] [BAS-REF]
+#     sh docs/poc/kor_alla.sh [--snabb | --utan-server] [BAS-REF]
+#
+# Vanligen startas skriptet av test/kor.sh, som sätter PLAYWRIGHT_CORE och
+# PLAYWRIGHT_BROWSERS_PATH från test/node_modules och test/webblasare.
 #
 # BAS-REF är den version stilavtrycket jämförs mot (standard HEAD): 0
 # skillnader betyder att inget som ritas har ändrats sedan den.
 # --snabb hoppar över mutationsprovet och kör färre slumpade fall.
+# --utan-server kör bara proven som inte behöver Apache, sudo eller
+# webbläsare (några minuter, kräver git, node 22+ och python3).
 #
 # Tar 10–20 minuter. Kräver apache2, curl, git, node 22+, python3,
 # playwright-core med chromium-headless-shell, och sudo (bara för tls.sh,
@@ -14,8 +19,8 @@
 # skapas i en tillfällig katalog utanför förrådet, som tas bort när
 # skriptet slutar, även vid fel.
 ROT="$(cd "$(dirname "$0")/../.." && pwd)"; POC="$ROT/docs/poc"
-SNABB=0; BAS=HEAD
-for a in "$@"; do case "$a" in --snabb) SNABB=1 ;; *) BAS="$a" ;; esac; done
+SNABB=0; UTAN_SERVER=0; BAS=HEAD
+for a in "$@"; do case "$a" in --snabb) SNABB=1 ;; --utan-server) UTAN_SERVER=1 ;; *) BAS="$a" ;; esac; done
 . "$POC/referenser.env"
 T=$(mktemp -d "${TMPDIR:-/tmp}/portalcs-prov.XXXXXX")
 RESULTAT="$T/resultat"; : > "$RESULTAT"
@@ -47,14 +52,17 @@ steg() {
 
 # ---------- Förutsättningar ----------
 saknas=''
-for p in apache2:/usr/sbin/apache2 curl git node python3; do
+if [ "$UTAN_SERVER" = 1 ]; then kravlista='git node python3'; else kravlista='apache2:/usr/sbin/apache2 curl git node python3'; fi
+for p in $kravlista; do
   namn=${p%%:*}; vag=${p#*:}; [ "$vag" = "$p" ] && vag=$namn
   command -v "$vag" >/dev/null 2>&1 || [ -x "$vag" ] || saknas="$saknas $namn"
 done
-[ -n "$PLAYWRIGHT_CORE" ] && [ -f "$PLAYWRIGHT_CORE" ] || saknas="$saknas PLAYWRIGHT_CORE"
-sudo -n true 2>/dev/null || saknas="$saknas sudo(utan lösenord)"
+if [ "$UTAN_SERVER" = 0 ]; then
+  [ -n "$PLAYWRIGHT_CORE" ] && [ -f "$PLAYWRIGHT_CORE" ] || saknas="$saknas PLAYWRIGHT_CORE"
+  sudo -n true 2>/dev/null || saknas="$saknas sudo(utan lösenord)"
+fi
 node -e 'process.exit(+process.versions.node.split(".")[0] >= 22 ? 0 : 1)' 2>/dev/null || saknas="$saknas node22+"
-if [ -n "$saknas" ]; then echo "Saknas:$saknas (se docs/infor-nasta-granskning.md, avsnitt 3)" >&2; exit 2; fi
+if [ -n "$saknas" ]; then echo "Saknas:$saknas (se test/README.md)" >&2; exit 2; fi
 export PLAYWRIGHT_CORE PLAYWRIGHT_BROWSERS_PATH
 cd "$ROT" || exit 2
 echo "Prov mot arbetskopian $(git rev-parse --short HEAD)$(git status --porcelain | grep -q . && echo ' med oincheckade ändringar'); stilavtryck mot $BAS"
@@ -67,6 +75,12 @@ steg fuzz_ren_reserv env RESERV=1 node "$POC/fuzz_ren.mjs" DISK 100000
 steg kvalitet        python3 "$POC/kvalitet.py"
 steg innehall        sh "$POC/innehall.sh"
 steg verktyg         sh "$POC/verktyg.sh" "$T/verktyg"
+
+if [ "$UTAN_SERVER" = 1 ]; then
+  fel=$(grep -c '^FEL' "$RESULTAT")
+  echo "$(grep -c . "$RESULTAT") steg, $fel med fel (utan server och webbläsare)"
+  [ "$fel" -eq 0 ]; exit
+fi
 
 # ---------- Server utan TLS (spärrar, fuzzning, mutation) ----------
 sh "$POC/forbered.sh" "$T/rigg" "$FORE_HARDNING" DISK > "$T/logg/forbered.txt" 2>&1

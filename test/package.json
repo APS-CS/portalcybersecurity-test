@@ -1,0 +1,8 @@
+{
+  "name": "portalcs-prov",
+  "private": true,
+  "description": "Beroenden för proven i docs/poc. Laddas aldrig upp. Installera med: npm ci --prefix test --ignore-scripts",
+  "dependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

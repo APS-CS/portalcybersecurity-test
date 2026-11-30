@@ -27,13 +27,13 @@ Granskningen gjordes i tre omgångar:
 
 Andra omgången hittade luckor i åtgärder som första omgången rapporterat som klara (F18, F19, K13). Tredje omgången hittade framför allt sådant som står på flera ställen utan att något jämför det (R09), och en kontroll som byggde på en lista (R10), samma svaghet som i K13. Fjärde omgången granskade ny kod och fann en signal som annan kod kunde förfalska och avlyssna som händelse (K18), och formkontroller som släppte igenom luckor i listor (K19) och kunde lämna ett halvt utbytt exempel (K20).
 
-54 fynd: 0 hög, 4 medel, 27 låg, 23 info. 53 är åtgärdade (F01 delvis), och åtgärden är verifierad med PoC eller headerkontroll. F03 är öppet, liksom fyra punkter utanför koden (Ö1–Ö4). De kräver åtgärd hos värden, med den hemliga PGP-nyckeln eller ett beslut av ägaren.
+54 fynd: 0 hög, 4 medel, 27 låg, 23 info. 53 är åtgärdade, och åtgärden är verifierad med PoC eller headerkontroll. F03 är öppet, liksom tre punkter utanför koden (Ö1, Ö2 och Ö4; Ö3 är åtgärdad 2026-11-30). De kräver åtgärd hos värden, med den hemliga PGP-nyckeln eller ett beslut av ägaren.
 
 ### Fyndöversikt
 
 | ID | Fynd | Allvar | Status |
 |---|---|---|---|
-| [F01](#f01-hsts-med-kort-giltighetstid) | HSTS med kort giltighetstid | Medel | Delvis åtgärdat |
+| [F01](#f01-hsts-med-kort-giltighetstid) | HSTS med kort giltighetstid | Medel | Åtgärdat |
 | [F02](#f02-http-metoder-begränsas-inte) | HTTP-metoder begränsas inte | Låg | Åtgärdat |
 | [F03](#f03-trace-besvaras-och-ekar-anropets-headrar) | TRACE besvaras och ekar anropets headrar | Låg | **Öppet** |
 | [F04](#f04-säkerhetskopior-arkiv-nycklar-och-php-serveras) | Säkerhetskopior, arkiv, nycklar och PHP serveras | Medel | Åtgärdat |
@@ -126,7 +126,7 @@ Se [avsnitt 6](#6-avvikelser-under-granskningen) för en avvikelse under utveckl
 | Allvar | Medel |
 | Plats | `.htaccess:95` |
 | Ramverk | ASVS 9.1.1, 14.4.5 · OWASP Top 10 A02 · CWE-319 · ATT&CK T1557 · RFC 6797 §11.2 |
-| Status | Delvis åtgärdat: 1 dygn → 30 dagar. Rekommenderat värde är ett år, se Ö3. |
+| Status | Åtgärdat: 1 dygn → 30 dagar (2026-11-16) → ett år (2026-11-30, Ö3). |
 
 **Beskrivning.** `Strict-Transport-Security: max-age=86400` ger skydd i 24 timmar efter senaste besöket. En besökare som återkommer senare och skriver `portalcs.se` utan schema gör först ett okrypterat anrop.
 
@@ -139,7 +139,9 @@ före   F01  Strict-Transport-Security   max-age=86400
 efter  F01  Strict-Transport-Security   max-age=2592000
 ```
 
-**Åtgärd.** `Header always set Strict-Transport-Security "max-age=2592000"`. `includeSubDomains` och `preload` är medvetet utelämnade eftersom subdomäner planeras.
+Från 2026-11-30 är värdet `max-age=31536000`. Provet kräver nu exakt det värdet.
+
+**Åtgärd.** `Header always set Strict-Transport-Security "max-age=31536000"` (först 30 dagar, ett år sedan 2026-11-30). `includeSubDomains` och `preload` är medvetet utelämnade eftersom subdomäner planeras.
 
 ---
 
@@ -969,7 +971,7 @@ Alla nio planterade fel hittas. Ordet `innerHTML` i en kommentar ger inget falsk
 | F03 | TRACE besvaras | Kan bara stängas i serverkonfigurationen | `TraceEnable Off` hos värden |
 | Ö1 | `security.txt` är inte signerad | Kräver den hemliga PGP-nyckeln | `gpg --clearsign` med nyckeln `E116 9327 18DC 50CE 1086 4F70 05A6 7A35 BB13 7563`; signera om vid varje ändring av `Expires` (RFC 9116 §2.3) |
 | Ö2 | PGP-nyckeln saknar utgångsdatum | Kräver den hemliga nyckeln | `gpg --quick-set-expire … 2y` för primär- och undernyckel, exportera om |
-| Ö3 | HSTS 30 dagar i stället för ett år | Medvetet val i väntan på subdomäner. ASVS 5.0 3.4.1 kräver minst ett år redan på nivå L1 (avsnitt 9). | Höj till `max-age=31536000` när subdomänerna är på plats |
+| Ö3 | ~~HSTS 30 dagar i stället för ett år~~ | **Åtgärdad 2026-11-30:** `max-age=31536000`. ASVS 5.0 3.4.1 (L1) är uppfyllt för portalcs.se. | `includeSubDomains` först när varje subdomän har giltigt certifikat; krävs från L2 |
 | Ö4 | Prioriteringsexemplen visas utan utkastmarkering | Alla rader i `js/prioriteringar.js` har `verifierad: false`, och README säger att exemplen inte är godkända. NIS2-guiden visar en utkastrad när dess regler inte är verifierade; skissen gör det inte. Exemplet för cybersäkerhetslagen säger vad lagen kräver. | Ägarens beslut: gå igenom raderna och sätt `verifierad: true`, eller låt skissen visa en utkastrad på samma sätt som guiden |
 
 ---
@@ -1037,6 +1039,12 @@ Följder:
 - Utfallen från de körningarna används inte i rapporten.
 - `klientkod.mjs` hämtar nu allt från Node-sidan genom en egen funktion som bara ansluter till 127.0.0.1.
 - Alla Node-körningar görs med `docs/poc/natvakt.mjs`, som stoppar anslutningar till annat än 127.0.0.1. Rapportens körning gav 0 träffar.
+
+### Fel i proven, hittade 2026-11-30
+
+| Fel | Följd | Rättat |
+|---|---|---|
+| `prioriteringar_tillstand.mjs` följde inte med när skissen ändrades i `5ea9e7b`. Bokstäverna vid kartans punkter och bokstaven före varje radnamn ("A. …") togs bort, och statusraden för "Dyrast först" fick en ny formulering. Provet läste fortfarande bokstäverna och kastade `TypeError` på `getBBox`. | Steget föll i `kor_alla.sh` från och med `5ea9e7b`. Själva skissen var rätt: `--lokalt` (`prioriteringar_lika`) och `prioriteringar.mjs` gick igenom. | Provet läser namnen utan bokstav och ordningen ur `data-a`, och statusraden har samma regel som `main.js`. Bokstavskontrollen är ersatt av en kontroll av punkterna: fem stycken, inom kartan och inte på varandra. Alla 14 delar går igenom. |
 
 ### Fel i proven, hittade vid kodstädningen (nivå 1)
 
@@ -1953,7 +1961,7 @@ Reservbeteendet utan `IntersectionObserver` är beskrivet men inte provat; det s
 | 3.2.2 Text skrivs med säkra textfunktioner | L1 | Uppfyllt: `textContent` och `trusted-types 'none'` (K01) |
 | 3.2.3 Skydd mot DOM clobbering | L3 | Uppfyllt; kontrolleras nu automatiskt (K23) |
 | 3.3.1–3.3.5 Kakor | L1–L3 | Ej tillämpligt: inga kakor (F21) |
-| 3.4.1 HSTS minst ett år; från L2 även för alla underdomäner | L1 | **Avvikelse:** 30 dagar och utan `includeSubDomains`, medvetet i väntan på subdomäner (Ö3) |
+| 3.4.1 HSTS minst ett år; från L2 även för alla underdomäner | L1 | Uppfyllt på L1 sedan 2026-11-30: ett år (Ö3). Utan `includeSubDomains`, medvetet i väntan på subdomäner, så L2 uppfylls inte |
 | 3.4.2 CORS | L1 | Ej tillämpligt: ingen CORS-header |
 | 3.4.3 CSP med `object-src` och `base-uri` | L2 | Uppfyllt (F07) |
 | 3.4.4 `nosniff` | L2 | Uppfyllt |
@@ -2001,7 +2009,8 @@ Fallgropar och vad som inte behöver göras om står i [Inför nästa granskning
 Sedan nivå 1 i kodstädningen (efter avsnitt 9) körs allt med ett kommando, som slutar med felkod om något prov avviker:
 
 ```sh
-PLAYWRIGHT_CORE=…/playwright-core/index.mjs PLAYWRIGHT_BROWSERS_PATH=…/pw sh docs/poc/kor_alla.sh
+sh test/kor.sh --installera   # en gång: låst playwright-core och Chromium
+sh test/kor.sh --allt         # sätter PLAYWRIGHT_CORE och startar docs/poc/kor_alla.sh
 ```
 
 Stegen nedan visar vad kommandot gör, och hur ett enskilt prov körs. `node --import ./docs/poc/natvakt.mjs` behövs inte längre; vakten laddas av skripten själva. Tre skript har bytt namn: `klient.mjs` heter `klientkod.mjs`, `klient2.mjs` heter `policy_och_guide.mjs` och `prioriteringar2.mjs` heter `prioriteringar_tillstand.mjs`; rapportens text använder de nya namnen.

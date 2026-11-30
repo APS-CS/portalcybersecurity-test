@@ -34,7 +34,9 @@ echo '== --lokalt: ren kopia av arbetskopian'
 git clone -q "$ROT" "$T/forrad"
 # Klonen ska spegla arbetskopian, även oincheckade ändringar. Annars provas
 # senaste incheckningen och dess version av verktyget.
-(cd "$ROT" && git ls-files -z | xargs -0 cp --parents -t "$T/forrad")
+# tar och inte cp --parents: cp 9.4 vägrar skriva över filer i klonen
+# ("File exists") när en ny, ännu inte incheckad mapp skapas i samma körning.
+(cd "$ROT" && git ls-files -z | tar --null -T - -cf -) | tar -xf - -C "$T/forrad"
 cd "$T/forrad"
 git add -A && git -c user.name=prov -c user.email=prov@example.invalid commit -qm arbetskopian --allow-empty
 kor 0 python3 verktyg/kontrollera_publicering.py --lokalt
@@ -95,6 +97,9 @@ kor 16 python3 verktyg/kontrollera_publicering.py --lokalt
 
 echo "== --lokalt med verktyget från $FORE_STADNING (före kodstädningen): samma planterade fel"
 git show "$FORE_STADNING":verktyg/kontrollera_publicering.py > verktyg/kontrollera_publicering.py
+# .github/ kom till efter den versionen, som därför räknar arbetsflödet som
+# publik fil med spärrad ändelse. Det hör inte till det som provas här.
+git rm -rq --ignore-unmatch .github
 kor 0 python3 verktyg/kontrollera_publicering.py --lokalt
 
 echo "verktyg.sh: $FEL avsnitt med annat antal avvikelser än väntat"

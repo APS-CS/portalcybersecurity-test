@@ -42,9 +42,13 @@ git config core.hooksPath .githooks
 Allt körs med ett kommando, som slutar med felkod om något prov avviker:
 
 ```sh
-PLAYWRIGHT_CORE=…/playwright-core/index.mjs PLAYWRIGHT_BROWSERS_PATH=…/pw \
-  sh docs/poc/kor_alla.sh            # 10–20 minuter; --snabb hoppar över mutationsprovet
+sh test/kor.sh --installera   # en gång per miljö (låst playwright-core och Chromium i test/)
+sh test/kor.sh --allt         # 10–20 minuter; --snabb hoppar över mutationsprovet
+sh test/kor.sh                # bara proven utan server och webbläsare, sekunder
 ```
+
+`test/kor.sh` sätter `PLAYWRIGHT_CORE` och `PLAYWRIGHT_BROWSERS_PATH` och
+startar `docs/poc/kor_alla.sh`. Se `test/README.md`.
 
 Varje prov kontrollerar själv att utfallet efter åtgärd är det väntade.
 Ett prov som bara skriver ut, utan att kunna misslyckas, är inget prov.
@@ -134,11 +138,10 @@ Nya prov läggs i `docs/poc/`, får namn efter vad de provar, och läggs till i 
 Kvar med avsikt:
 
 - **Paketet `apache2` i Codespace-miljön.** Det krävs av `rigg.sh` och `tls.sh` och körs inte. Standardplatsen `000-default` är aktiverad men nås bara om tjänsten startas. Ta bort med `sudo apt-get remove --purge apache2`; proven kräver då ny installation.
-- **`playwright-core` och Chromium i den tillfälliga arbetsmappen.** Försvinner med sessionen. Installera på nytt:
+- **`playwright-core` och Chromium i `test/node_modules/` och `test/webblasare/`.** Ignoreras av git och laddas aldrig upp. Sedan 2026-11-30 är versionen låst i `test/package-lock.json` med kontrollsumma; installera inte längre med `npm i playwright-core`, som tar senaste versionen utan kontroll. Installera på nytt:
 
   ```sh
-  npm i playwright-core
-  PLAYWRIGHT_BROWSERS_PATH=./pw npx playwright-core install chromium-headless-shell
+  sh test/kor.sh --installera
   ```
 
 ---
@@ -147,9 +150,10 @@ Kvar med avsikt:
 
 | Punkt | Var |
 |---|---|
-| F03 (TRACE), Ö1 (signering av `security.txt`), Ö2 (PGP-nyckelns utgångsdatum), Ö3 (HSTS ett år) | Rapport avsnitt 4 |
-| Testsviten i `test/` (`site_test.py`, `browser_check.mjs`) finns inte i den här miljön och är inte uppdaterad. Den behöver troligen hantera två CSP-rader i `.htaccess` (låst CSP för filer, F15), `no-referrer`, de nya spärrade ändelserna och att `docs/` nu spåras. | `test/` hos ägaren |
-| Pre-commit-kroken är inte påslagen | Avsnitt 1 |
+| F03 (TRACE), Ö1 (signering av `security.txt`), Ö2 (PGP-nyckelns utgångsdatum), Ö4 (utkastmarkering av prioriteringsexemplen). Ö3 (HSTS ett år) är åtgärdad 2026-11-30. | Rapport avsnitt 4 |
+| Frågorna i `docs/beroenden.md` avsnitt 2.3 (certifikat, tvåfaktorsinloggning, DNS, e-post, `TraceEnable`, loggar) är obesvarade | Ägaren och Loopia |
+| Den gamla lokala `test/` (`site_test.py`, `browser_check.mjs`) är ersatt av `test/kor.sh` i förrådet sedan 2026-11-30 och kan tas bort hos ägaren | `test/README.md` |
+| Pre-commit-kroken är påslagen i Codespace-miljön sedan 2026-11-30 (`core.hooksPath`), men måste slås på i varje ny arbetskopia. GitHub Actions kör snabbsviten vid varje push. Grenskydd och signerade incheckningar är inte inställda. | README, Drift |
 | Webbläsarproven är bara körda i Chromium | Rapport 2.3 |
 
 ---
@@ -162,7 +166,7 @@ Kvar med avsikt:
 | 2026-11-16 | `214a46e` → arbetskopian efter andra omgången | `.htaccess`, `ren()` i `main.js`, publiceringskontrollen | Som ovan, plus `fuzz_sokvag.py`, `fuzz_ren.mjs`, `mutation.py`, `policy_och_guide.mjs`; rigg med tre lager | F17–F23, K13, R06 | Inga. 0 nätvaktsträffar. |
 | 2026-11-16 | `5b90882` → `c2327bd` | Struktur, dubbletter och död kod i `main.js`, `style.css`, publiceringskontrollen, metadata och README | `kvalitet.py`, `stilavtryck.mjs` (0 skillnader i 9 644 element; negativ kontroll 1 300), `verktyg.sh` med både gamla och nya verktygsversionen, hela provsviten igen | K15–K17, R07–R11 | Inga anrop mot produktion. Fyra fel i proven (rapport avsnitt 6). |
 | 2026-11-17 | `a712134` → incheckningen med rapportens avsnitt 9 | Prioriteringsskissen och dess datafil, formkontroll i alla tre datafilerna, ramverkskartläggning mot ASVS 5.0 (V2, V3, V16) och Top 10:2025 | `prioriteringar_tillstand.mjs` (198 lägen, 370 förvanskade datafiler med två frön, riktade fel, utan JavaScript), `stilavtryck.mjs` (0 skillnader mot `a712134`; negativ kontroll 1 300), hela tidigare sviten | K18–K20, K22, K23, R12, Ö4 | Inga anrop mot produktion. Fyra fel i proven (rapport avsnitt 6). |
-| | | | | | |
+| 2026-11-30 | `7a80bb4` → incheckningen efter | Kartläggning mot OWASP Top 10:2025, ASVS 5.0.0, NIST SSDF 1.1 (1.2 är fortfarande utkast), SP 800-218A och CRA. HSTS ett år, beroendeförteckning, testsvit i förrådet, låst `playwright-core` | `sh test/kor.sh` och `sh test/kor.sh --allt` | Inga nya fynd-ID; Ö3 åtgärdad | Inga anrop mot produktion. `prioriteringar_tillstand.mjs` hade inte följt med ändringen av skissen i `5ea9e7b`; rättat (rapport avsnitt 6) |
 | | | | | | |
 
 ### Mall

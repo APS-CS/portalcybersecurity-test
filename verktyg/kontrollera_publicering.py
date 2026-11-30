@@ -50,7 +50,7 @@ ROT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Spåras i git men ska inte finnas på servern.
 EJ_PUBLICERAT = ('README.md', 'SECURITY.md', '.gitignore', '.gitattributes', '.editorconfig')
-EJ_PUBLICERADE_MAPPAR = ('verktyg/', 'test/', 'docs/', '.githooks/')
+EJ_PUBLICERADE_MAPPAR = ('verktyg/', 'test/', 'docs/', '.githooks/', '.github/')
 
 # Headrar som ska finnas i varje svar. Värdet jämförs mot .htaccess.
 HEADRAR = (
