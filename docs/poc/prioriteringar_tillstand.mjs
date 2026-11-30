@@ -78,16 +78,17 @@ const las = page => page.evaluate(() => {
     ar: document.querySelector('[data-year]').textContent === String(new Date().getFullYear()),
   };
 });
-// Bokstävernas rutor i kartan, i SVG-koordinater.
-const bokstaver = page => page.evaluate(() => [...document.querySelectorAll('.karta .karta-pkt')].map(g => {
-  const t = g.querySelector('text').getBBox(), c = g.querySelector('.karta-prick');
-  return { b: g.querySelector('text').textContent, r: [t.x, t.y, t.x + t.width, t.y + t.height], p: [Number(c.getAttribute('cx')), Number(c.getAttribute('cy'))] };
+// Punkterna i kartan, i SVG-koordinater. Bokstäverna vid punkterna togs
+// bort i 5ea9e7b; därför provas bara punkterna.
+const punkter = page => page.evaluate(() => [...document.querySelectorAll('.karta .karta-pkt')].map(g => {
+  const c = g.querySelector('.karta-prick');
+  return { b: (g.className.baseVal.match(/pkt-([a-e])/) || [])[1], p: [Number(c.getAttribute('cx')), Number(c.getAttribute('cy'))], r: Number(c.getAttribute('r')) };
 }));
 
 /* Kontrollerar att det som visas är ett helt exempel, rätt sorterat. */
 function konsekvent(s, ex, sort) {
   const brott = [];
-  const vantat = ex.åtgärder.map((x, i) => ({ a: L[i], namn: L[i].toUpperCase() + '. ' + x.namn, e: x.effekt, k: x.kostnad }));
+  const vantat = ex.åtgärder.map((x, i) => ({ a: L[i], namn: x.namn, e: x.effekt, k: x.kostnad }));
   const ordnat = vantat.map((x, i) => ({ x, i })).sort((p, q) => (q.x[sort === 'kostnad' ? 'k' : 'e'] - p.x[sort === 'kostnad' ? 'k' : 'e']) || p.i - q.i).map(p => p.x);
   if (s.rader.length !== 5) brott.push(`${s.rader.length} rader`);
   s.rader.forEach((r, i) => {
@@ -103,7 +104,7 @@ function konsekvent(s, ex, sort) {
   const forst = ordnat[0];
   if (forst && !s.punkter[forst.a]?.forst) brott.push('ringen sitter inte på den första');
   const status = sort === 'kostnad'
-    ? `Dyrast först: ${forst.namn} görs först. Den kostar mest men ger bara ${ADJ[forst.e]} effekt.`
+    ? `Dyrast först: ${forst.namn} görs först. Den kostar mest men ${forst.e <= 3 ? `ger bara ${ADJ[forst.e]} effekt.` : 'ger ändå inte störst effekt.'}`
     : `Störst effekt först: ${forst.namn} görs först. Den ger ${ADJ[forst.e]} effekt till ${ADJ[forst.k]} kostnad.`;
   if (s.status !== status) brott.push('statusraden stämmer inte');
   return brott;
@@ -121,19 +122,19 @@ function konsekvent(s, ex, sort) {
       const s = await las(page);
       antal++;
       konsekvent(s, ex, sort).forEach(b => brott.push(`${ex.id}/${sort}: ${b}`));
-      // Bokstäverna: inom kartan, inte på en annan bokstav eller punkt.
-      const bk = await bokstaver(page);
-      for (const x of bk) {
-        if (x.r[0] < 0 || x.r[2] > 264 || x.r[1] < -6 || x.r[3] > 220) brott.push(`${ex.id}/${sort}: bokstav ${x.b} utanför kartan`);
-        for (const y of bk) {
-          if (x === y) continue;
-          if (x.r[0] < y.r[2] && x.r[2] > y.r[0] && x.r[1] < y.r[3] && x.r[3] > y.r[1]) brott.push(`${ex.id}/${sort}: bokstav ${x.b} på bokstav ${y.b}`);
-          if (y.p[0] + 4.5 > x.r[0] && y.p[0] - 4.5 < x.r[2] && y.p[1] + 4.5 > x.r[1] && y.p[1] - 4.5 < x.r[3]) brott.push(`${ex.id}/${sort}: bokstav ${x.b} på punkt ${y.b}`);
+      // Punkterna: fem stycken, inom kartan och inte på varandra.
+      const pk = await punkter(page);
+      if (pk.length !== 5) brott.push(`${ex.id}/${sort}: ${pk.length} punkter i kartan`);
+      for (const x of pk) {
+        if (!x.b || !(x.r > 0)) brott.push(`${ex.id}/${sort}: punkt utan bokstavsklass eller radie`);
+        if (!(x.p[0] - x.r >= 0 && x.p[0] + x.r <= 264 && x.p[1] - x.r >= 0 && x.p[1] + x.r <= 220)) brott.push(`${ex.id}/${sort}: punkt ${x.b} utanför kartan`);
+        for (const y of pk) {
+          if (x !== y && x.b < y.b && Math.hypot(x.p[0] - y.p[0], x.p[1] - y.p[1]) < x.r + y.r) brott.push(`${ex.id}/${sort}: punkt ${x.b} på punkt ${y.b}`);
         }
       }
     }
   }
-  rad('K21', `exempel × sortering: ${antal} lägen`, brott.length ? brott.slice(0, 3).join(' | ') + (brott.length > 3 ? ` (+${brott.length - 3})` : '') : 'alla konsekventa, inga bokstäver krockar', brott.length === 0);
+  rad('K21', `exempel × sortering: ${antal} lägen`, brott.length ? brott.slice(0, 3).join(' | ') + (brott.length > 3 ? ` (+${brott.length - 3})` : '') : 'alla konsekventa, inga punkter krockar', brott.length === 0);
   await ctx.close();
 }
 {
@@ -214,8 +215,8 @@ function konsekvent(s, ex, sort) {
   await page.waitForTimeout(100);
   const s = await las(page);
   const fran = s.rader.map(r => r.namn);
-  const grund = DATA.exempel[0].åtgärder.map((x, i) => L[i].toUpperCase() + '. ' + x.namn);
-  const incident = DATA.exempel.find(e => e.id === 'incident').åtgärder.map((x, i) => L[i].toUpperCase() + '. ' + x.namn);
+  const grund = DATA.exempel[0].åtgärder.map((x, i) => x.namn);
+  const incident = DATA.exempel.find(e => e.id === 'incident').åtgärder.map((x, i) => x.namn);
   const blandat = fran.some(n => incident.includes(n)) && (s.punkter.c && s.punkter.c.x !== 8 + 46 * DATA.exempel.find(e => e.id === 'incident').åtgärder[2].kostnad);
   const helt = fran.every(n => grund.includes(n));
   rad('K20', 'raden C saknas i HTML, panel 4 öppnas', blandat ? `HALVT UTBYTT: raderna ${fran.map(n => n[0]).join('')} är incidentexemplet, punkt C står kvar från standardexemplet` : helt ? 'HTML står kvar som den är, listan dold: ' + !s.profilSyns : 'annat: ' + fran.join(' | ').slice(0, 80), VARIANT === 'före' || (!blandat && helt && logg.length === 0));
@@ -230,8 +231,8 @@ function konsekvent(s, ex, sort) {
   await page.click('#val-1 summary');
   await page.waitForTimeout(80);   // toggle på <details> skickas i en senare uppgift
   const s = await las(page);
-  const nis2 = DATA.exempel.find(e => e.id === 'nis2').åtgärder.map((x, i) => L[i].toUpperCase() + '. ' + x.namn);
-  const grund = DATA.exempel[0].åtgärder.map((x, i) => L[i].toUpperCase() + '. ' + x.namn);
+  const nis2 = DATA.exempel.find(e => e.id === 'nis2').åtgärder.map((x, i) => x.namn);
+  const grund = DATA.exempel[0].åtgärder.map((x, i) => x.namn);
   const namn = s.rader.map(r => r.namn);
   const blandat = namn.some(n => nis2.includes(n)) && namn.some(n => grund.includes(n));
   const helt = !s.profilSyns && namn.every(n => grund.includes(n));
@@ -401,8 +402,9 @@ for (const [b, exempel] of slag.slice(0, 8)) console.log(`          ${String(exe
     panel: document.getElementById('val-2').open,
     dolda: [...document.querySelectorAll('.kraver-js')].every(e => getComputedStyle(e).display === 'none'),
     antalDolda: document.querySelectorAll('.kraver-js').length,
-    rader: [...document.querySelectorAll('#prio-rader th')].map(t => t.firstChild.nodeValue.trim().slice(0, 1)).join(''),
-    status: document.getElementById('skiss-status').textContent.startsWith('Störst effekt först: A.'),
+    // Raderna har ingen bokstav i namnet sedan 5ea9e7b; ordningen läses ur data-a.
+    rader: [...document.querySelectorAll('#prio-rader tr')].map(tr => tr.dataset.a).join('').toUpperCase(),
+    status: document.getElementById('skiss-status').textContent.startsWith('Störst effekt först: ' + document.querySelector('#prio-rader th').firstChild.nodeValue.trim() + ' görs först.'),
     mejl: document.getElementById('k-skicka').getAttribute('href'),
   }));
   const ok = u.panel && u.dolda && u.rader === 'ABCDE' && u.status && u.mejl === 'mailto:info@portalcs.se' && logg.length === 0;
