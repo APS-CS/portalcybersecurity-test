@@ -65,7 +65,7 @@ rad F22 'Cache-Control på 405' "$(curl -s -D - -o /dev/null -X POST -H "$H1" -H
 rad F22 'Cache-Control på startsidan (ska inte vara no-store)' "$(header Cache-Control "$BAS/")"
 # Kontroll: legitima filer ska fortfarande svara 200.
 fel=0
-for f in index.html artiklar.html .well-known/security.txt pgp-key.txt robots.txt sitemap.xml site.webmanifest bilder/logo.svg js/main.js css/style.css; do
+for f in '' artiklar.html tjanster/nis2-cybersakerhetslagen.html .well-known/security.txt pgp-key.txt robots.txt sitemap.xml site.webmanifest bilder/logo.svg js/main.js css/style.css; do
   [ "$(kod "$BAS/$f")" = 200 ] || { fel=$((fel + 1)); rad KTRL "GET /$f" "$(kod "$BAS/$f")"; }
 done
 rad KTRL 'legitima filer som inte svarar 200' "$fel"

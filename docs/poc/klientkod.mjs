@@ -192,7 +192,7 @@ for (const [variant, ref] of [['före', FORE_KOD], ['efter', 'HEAD']]) {
 /* ---------- F15 Låst CSP för filer som öppnas direkt ----------
    En planterad SVG som laddar ett skript från egen domän. Headrarna
    hämtas från den riktiga servern: före = sidornas CSP, efter = låst CSP. */
-for (const [variant, kalla] of [['före', 'index.html'], ['efter', 'bilder/logo.svg']]) {
+for (const [variant, kalla] of [['före', ''], ['efter', 'bilder/logo.svg']]) {
   const ctx = await browser.newContext(); const page = await ctx.newPage();
   const csp = (await lokal(B + kalla)).headers['content-security-policy'];
   await page.route(B + 'bilder/planterad.svg', r => r.fulfill({

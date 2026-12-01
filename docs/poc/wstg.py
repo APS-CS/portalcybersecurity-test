@@ -220,7 +220,9 @@ def prova_mer(port):
     for namn in filer:
         if namn == '.htaccess':
             continue
-        status, hdr, _ = anrop(port, '/' + namn, ['X-Forwarded-Proto: https', 'Origin: https://evil.example'])
+        # Startsidan har bara adressen /; /index.html leds om dit.
+        sok = '/' if namn == 'index.html' else '/' + namn
+        status, hdr, _ = anrop(port, sok, ['X-Forwarded-Proto: https', 'Origin: https://evil.example'])
         typ = (header(hdr, 'content-type') or [''])[0]
         andelse = namn.rsplit('.', 1)[-1]
         brott = []

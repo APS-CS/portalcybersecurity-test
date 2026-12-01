@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'none'; media-src 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Kontinuitet och incidenthantering — Portal Cybersecurity</title>
+  <link rel="canonical" href="https://portalcs.se/tjanster/kontinuitet-incidenthantering.html">
+  <meta name="description" content="Frågan är inte om något går sönder, utan hur snabbt ni är igång igen. Vi tar fram kontinuitetsplan och incidentrutin och övar dem innan de behövs.">
+
+  <!-- Ikoner och mobilfärg -->
+  <link rel="icon" href="../bilder/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../bilder/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="../bilder/apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0d2d5e" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1524" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kontinuitet och incidenthantering">
+  <meta property="og:description" content="Kontinuitetsplan och incidentrutin som är prövade innan de behövs.">
+  <meta property="og:url" content="https://portalcs.se/tjanster/kontinuitet-incidenthantering.html">
+  <meta property="og:site_name" content="Portal Cybersecurity">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:image" content="https://portalcs.se/bilder/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Portal Cybersecurity">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-base="../">
+
+  <a class="skip-link" href="#innehall">Hoppa till innehållet</a>
+  <header class="site-header pa-marin">
+    <div class="container header-inner">
+      <a class="logo" href="../" aria-label="Portal Cybersecurity — startsida">
+        <img class="logo-img" src="../bilder/logo-dark.svg" alt="Portal Cybersecurity" width="98" height="32">
+      </a>
+      <nav class="site-nav" aria-label="Huvudmeny">
+        <ul class="nav-links">
+          <li><a href="../#tjanster">Tjänster</a></li>
+          <li><a href="../#arbetssatt">Arbetssätt</a></li>
+          <li><a href="../artiklar.html">Artiklar</a></li>
+          <li><a href="../#kontakt">Kontakt</a></li>
+        </ul>
+      </nav>
+      <a class="header-akut" href="../#pagar">Pågående incident?</a>
+      <a class="btn btn-primary header-cta" href="../#kontakt">Boka ett samtal</a>
+    </div>
+    <div class="framsteg" aria-hidden="true"></div>
+  </header>
+
+  <main id="innehall" tabindex="-1">
+    <article>
+      <div class="article-hero">
+        <div class="container">
+          <a class="back-link" href="../#tjanster">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+            Alla tjänster
+          </a>
+          <div class="article-meta">
+            <span class="tag">Tjänst</span>
+          </div>
+          <h1>Kontinuitet och incidenthantering</h1>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="prose">
+          <p>Frågan är inte om något går sönder, utan hur snabbt ni är igång igen. Vi tar fram planerna och testar dem innan de behövs. Har ni redan haft en incident eller ett tillbud är det det bästa underlaget för nästa steg.</p>
+
+          <div class="callout">
+            <p><strong>Pågår en incident just nu?</strong> Vi erbjuder inte akut hjälp i dag. Se <a href="../#pagar">vad ni kan göra direkt</a>: kontakta er it-leverantör, CERT-SE och vid behov Integritetsskyddsmyndigheten och polisen.</p>
+          </div>
+
+          <h2>Det planerna ska svara på</h2>
+          <ul>
+            <li><strong>Vem larmar vem?</strong> Och hur, om e-post, Teams eller internet ligger nere?</li>
+            <li><strong>Vem bedömer och vem beslutar?</strong> Beslutsvägarna ska finnas innan de behövs, även kvällstid och under semestrar.</li>
+            <li><strong>Vad är viktigast att få igång först?</strong> Vilka system och tjänster är mest verksamhetskritiska, och vad hänger de på?</li>
+            <li><strong>Går det att återställa?</strong> En säkerhetskopia som aldrig har prövats genom återläsning är bara en förhoppning.</li>
+            <li><strong>Vem ska informeras?</strong> Kunder, personal, leverantörer och myndigheter.</li>
+          </ul>
+
+          <h2>Rapporteringskrav för verksamhetsutövare</h2>
+          <p>Omfattas ni av cybersäkerhetslagen är rapporteringen tidsatt: tidig varning senast 24 timmar och incidentanmälan senast 72 timmar efter att incidenten bedömts som betydande, och en slutrapport senast en månad efter incidentanmälan (MCFFS 2026:8, 2 kap. 3–6 §§). Har personuppgifter röjts gäller dessutom dataskyddsförordningens krav på anmälan till Integritetsskyddsmyndigheten, om möjligt inom 72 timmar. Läs mer under <a href="nis2-cybersakerhetslagen.html">NIS2 och cybersäkerhetslagen</a>.</p>
+
+          <h2>Så går det till</h2>
+          <ol>
+            <li><strong>Nuläge.</strong> Vi går igenom vad som är verksamhetskritiskt, vilka beroenden som finns och vilka rutiner som redan fungerar.</li>
+            <li><strong>Planer.</strong> En kontinuitetsplan och en incidentrutin som är korta nog att använda under press. Kontaktlistan finns även på papper.</li>
+            <li><strong>Övning.</strong> Ett scenario som prövar planen, till exempel en dag utan e-post eller ett utpressningsangrepp. Övningen visar vad som saknas innan det är på riktigt.</li>
+            <li><strong>Uppföljning.</strong> Lärdomarna arbetas in i planerna. Efter en verklig incident gör vi samma sak med det som hände.</li>
+          </ol>
+
+          <h2>Det här får ni</h2>
+          <ul>
+            <li>en kontinuitetsplan för de viktigaste funktionerna,</li>
+            <li>en incidentrutin med roller, kontaktvägar och rapporteringstider,</li>
+            <li>en genomförd övning med lärdomar och åtgärder.</li>
+          </ul>
+
+          <h2>Läs vidare</h2>
+          <ul>
+            <li><a href="../artiklar/lagspelare-i-ett-stort-lag.html">Lagspelare i ett väldigt stort lag</a></li>
+            <li><a href="../artiklar/ai-drivna-cyberhot-iva-rapport.html">AI-drivna cyberhot: vad IVA:s rapport betyder för er</a></li>
+            <li><a href="../artiklar/cyberhygien-fem-vanor.html">5 cyberhygien-vanor som skyddar ert företag</a></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <section class="cta-band pa-marin" aria-label="Kontakt">
+      <div class="container">
+        <div class="cta-box">
+          <h2>Vet ni vad ni gör när något stör?</h2>
+          <p>Boka ett kostnadsfritt samtal så går vi igenom er beredskap och vad som är rimligt att börja med.</p>
+          <a class="btn btn-primary" href="../#kontakt">Boka ett samtal</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="logo footer-logo" href="../" aria-label="Portal Cybersecurity — startsida">
+        <picture><source srcset="../bilder/logo-dark.svg" media="(prefers-color-scheme: dark)"><img class="logo-img" src="../bilder/logo.svg" alt="Portal Cybersecurity" width="110" height="36"></picture>
+      </a>
+      <div class="footer-grid">
+        <p class="footer-about">Portal Cybersecurity är en oberoende konsultverksamhet inom informations- och cybersäkerhet med bas i Stockholm. Vi arbetar med styrning, regelefterlevnad och beredskap.</p>
+        <nav class="footer-col" aria-labelledby="footer-info">
+          <h2 class="footer-head" id="footer-info">Information</h2>
+          <ul class="footer-list">
+            <li><a href="../integritetspolicy.html">Integritetspolicy</a></li>
+            <li><a href="../sarbarhetsrapportering.html">Sårbarhetsrapportering</a></li>
+            <li><a href="../leverantorsinfo.html">Leverantörsinformation</a></li>
+          </ul>
+        </nav>
+        <div class="footer-col">
+          <h2 class="footer-head" id="footer-social">Följ oss</h2>
+          <ul class="footer-list footer-social" aria-labelledby="footer-social">
+            <li><a href="https://www.linkedin.com/company/portalcybersecurity/" target="_blank" rel="me noopener noreferrer"><span class="social-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.94 5.5a1.94 1.94 0 1 1-3.88 0 1.94 1.94 0 0 1 3.88 0zM3.4 8.9h3.1V21H3.4zm5.6 0h2.97v1.65h.04c.41-.78 1.42-1.6 2.93-1.6 3.13 0 3.71 2.06 3.71 4.74V21h-3.1v-5.66c0-1.35-.02-3.09-1.88-3.09-1.88 0-2.17 1.47-2.17 2.99V21H9z"/></svg></span>LinkedIn</a></li>
+            <li><a href="https://www.facebook.com/portalcybersecurity" target="_blank" rel="me noopener noreferrer"><span class="social-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.9 21v-8.2h2.75l.41-3.19H13.9V7.57c0-.92.26-1.55 1.58-1.55h1.69V3.17c-.29-.04-1.3-.13-2.47-.13-2.44 0-4.11 1.49-4.11 4.23v2.36H7.83v3.19h2.76V21z"/></svg></span>Facebook</a></li>
+            <li><a href="https://www.instagram.com/portalcybersecurity" target="_blank" rel="me noopener noreferrer"><span class="social-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.1" cy="6.9" r="1.1" fill="currentColor" stroke="none"/></svg></span>Instagram</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Portal Cybersecurity · Enskild firma, Sverige</span>
+        <span><a href="mailto:info@portalcs.se">info@portalcs.se</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>

@@ -34,7 +34,8 @@ BEGARANDEN = [(MED, 'GET', p, {}) for p in (
     '/verktyg/x', '/node_modules/x', '/__pycache__/x', '/x.php', '/x.php/a.html', '/x.php.jpg',
     '/index.html~', '/backup.tar.gz', '/bilder/lank.png', '/.well-known/', '/.well-known/acme-challenge/x',
     '/.well-known/security.txt?a=1', '/test/hemlig.txt', '/_headers', '/index.html/x.css', '/js/main.js/x.html',
-    '/config.json', '/export.csv', '/id_rsa', '/js/installningar.inc')]
+    '/config.json', '/export.csv', '/id_rsa', '/js/installningar.inc', '/index.html', '/index.html?a=1',
+    '/tjanster', '/tjanster/', '/tjanster/nis2-cybersakerhetslagen.html')]
 BEGARANDEN += [
     (MED, 'POST', '/', {}), (MED, 'HEAD', '/', {}), (MED, 'OPTIONS', '/', {}),
     (MED, 'GET', '/css/style.css', {'Range': 'bytes=999999999-'}),
@@ -53,12 +54,13 @@ BEGARANDEN += [
 BEGARANDEN += [(UTAN, 'GET', p, {}) for p in (
     '/', '/.git/HEAD', '/.env', '/README.md', '/test/x', '/docs/x', '/verktyg/x', '/x.php', '/x.php.jpg',
     '/index.html~', '/backup.tar.gz', '/security.txt', '/js/', '/favicon.ico', '/test/hemlig.txt', '/_headers',
-    '/artiklar/_mall.html', '/SECURITY.md')]
+    '/artiklar/_mall.html', '/SECURITY.md', '/index.html')]
 # Bara mod_rewrite: här syns varje rewrite-regel utan att reservskyddet täcker.
 BEGARANDEN += [(UTANALIAS, 'GET', p, {}) for p in (
     '/', '/.git/HEAD', '/.env', '/README.md', '/SECURITY.md', '/artiklar/_mall.html', '/_headers',
     '/test/hemlig.txt', '/docs/hemlig.txt', '/node_modules/hemlig.txt', '/x.php', '/x.php/a.html',
-    '/x.php.jpg', '/index.html~', '/backup.tar.gz', '/nyckel.asc', '/js/', '/bilder/', '/artiklar/')]
+    '/x.php.jpg', '/index.html~', '/backup.tar.gz', '/nyckel.asc', '/js/', '/bilder/', '/artiklar/',
+    '/index.html', '/tjanster/')]
 
 
 def begar(port, metod, sokvag, extra):
@@ -137,6 +139,8 @@ KANDA = (
     (r'^Header always unset X-(Powered-By|Loopia-Node)$', 'riggen sätter headern i den andra tabellen'),
     (r'^RewriteCond %\{ENV:REDIRECT_STATUS\}', 'Apache byter själv metod till GET för felsidan; skyddsnät'),
     (r'^RewriteCond %\{HTTPS\} !=on$', 'riggen kör http, så villkoret är alltid sant'),
+    (r'^RewriteCond %\{THE_REQUEST\} \^\[A-Z\]\+\\ /index', 'i riggen når DirectoryIndex uppslag av /index.html '
+     'inte regeln; skyddsnät mot slinga på servrar där det gör det'),
     (r'^RewriteRule \(\\\.\(md\|py\|', 'befintliga filer stoppas även av listan över tillåtna ändelser (F25); '
      'spärrlistan står kvar som eget lager och speglas i mod_alias'),
 )

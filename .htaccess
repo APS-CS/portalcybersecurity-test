@@ -201,6 +201,17 @@ AddDefaultCharset UTF-8
   RewriteCond %{HTTP_HOST} !^portalcs\.se$ [NC]
   RewriteRule ^ https://portalcs.se%{REQUEST_URI} [R=301,L]
 
+  # Startsidan har en enda adress: / (canonical). Villkoret läser
+  # anropsraden, inte sökvägen, eftersom DirectoryIndex gör ett internt
+  # uppslag av /index.html för / som annars skulle ledas om i en slinga.
+  # Reserv i mod_alias saknas med avsikt: en RedirectMatch där svarade 301
+  # på ett anrop med vikt Transfer-Encoding utan att läsa kroppen, som då
+  # tolkades som ett nytt anrop (wstg W7). Utan mod_rewrite serveras
+  # /index.html som förut, och canonical pekar på /. Står före regeln för
+  # frågesträngar, så att /index.html?x leds till / i ett enda steg.
+  RewriteCond %{THE_REQUEST} ^[A-Z]+\ /index\.html(\?\S*)?\s
+  RewriteRule ^index\.html$ https://portalcs.se/ [QSD,R=301,L]
+
   # Sajten läser aldrig frågesträngar. De tas bort, så att spårnings-
   # parametrar (fbclid, utm_...) inte blir kvar i adressfält, historik
   # och bokmärken, och så att samma sida inte går att begära under
@@ -241,6 +252,10 @@ AddDefaultCharset UTF-8
   # artiklar bor i artiklar.html; mappen artiklar/ innehåller bara artiklarna.
   # Måste ligga före katalogregeln, annars fångar -d den och ger 404.
   RewriteRule ^artiklar/?$ https://portalcs.se/artiklar.html [R=301,L]
+  # tjanster/ har ingen egen översikt; tjänsterna står på startsidan.
+  # NE behåller # som ankare i stället för att koda det som %23.
+  RewriteRule ^tjanster/?$ https://portalcs.se/#tjanster [NE,R=301,L]
+
 
   # Kataloger (även framtida) svarar 404 i stället för listning eller omdirigering.
   RewriteCond %{REQUEST_URI} !^/$

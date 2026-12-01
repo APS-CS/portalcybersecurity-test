@@ -156,8 +156,10 @@ def kontrollera_url(bas, filer):
     for namn in filer:
         if namn == '.htaccess':
             continue   # spärrad på servern, kontrolleras med --katalog
+        # Startsidan har bara adressen / (canonical); /index.html leds om dit.
+        sokvag = '' if namn == 'index.html' else namn
         try:
-            data, headrar = hamta(oppnare, bas + '/' + namn)
+            data, headrar = hamta(oppnare, bas + '/' + sokvag)
         except urllib.error.HTTPError as e:
             fel.append('HTTP %d  %s' % (e.code, namn))
             continue
@@ -236,6 +238,9 @@ def prova_sparrar(bas):
     # Frågesträngar tas bort, gamla sökvägen för security.txt pekas om.
     vanta('GET', '/?fbclid=prov', 301, bas + '/')
     vanta('GET', '/security.txt', 301, bas + '/.well-known/security.txt')
+    # Startsidan har en enda adress, och tjanster/ saknar egen översikt.
+    vanta('GET', '/index.html', 301, bas + '/')
+    vanta('GET', '/tjanster/', 301, bas + '/#tjanster')
     # Okrypterat besök leder till https.
     if bas.startswith('https://'):
         vanta('GET', '/', 301, bas + '/', grund='http://' + bas[len('https://'):])
@@ -302,6 +307,10 @@ METADATA = (
     ('og:image', r'<meta property="og:image" content="https://portalcs\.se/bilder/[^"]+">'),
     ('description', r'<meta name="description" content="[^"]+">'),
     ('canonical', r'<link rel="canonical" href="https://portalcs\.se/[^"]*">'),
+    ('og:url', r'<meta property="og:url" content="https://portalcs\.se/[^"]*">'),
+    ('og:site_name', r'<meta property="og:site_name" content="Portal Cybersecurity">'),
+    ('og:locale', r'<meta property="og:locale" content="sv_SE">'),
+    ('twitter:card', r'<meta name="twitter:card" content="summary_large_image">'),
 )
 
 
@@ -686,6 +695,7 @@ def gemensamma_delar(lok):
             if prefix:
                 text = text.replace('%s="%s' % (attr, prefix), '%s="' % attr)
             text = text.replace('%s="/' % attr, '%s="' % attr)          # 404.html är rotabsolut
+            text = text.replace('%s="./' % attr, '%s="' % attr)         # startsidan från roten
             text = text.replace('%s="#' % attr, '%s="index.html#' % attr)  # startsidans ankare
         text = re.sub(r'<span data-year>\d*</span>', '<span data-year></span>', text)
         return text.replace(' aria-current="page"', '')
@@ -718,6 +728,20 @@ def metadata(lok):
         vantad = 'https://portalcs.se/' + ('' if namn == 'index.html' else namn)
         if m and m.group(1) != vantad:
             fel.append('METADATA  %s har canonical %s' % (namn, m.group(1)))
+        m = re.search(r'<meta property="og:url" content="([^"]*)">', text)
+        if m and m.group(1) != vantad:
+            fel.append('METADATA  %s har og:url %s' % (namn, m.group(1)))
+        # En artikel ska ha publiceringsdag, och dagen ska stå synligt på sidan.
+        if '<meta property="og:type" content="article">' in text:
+            m = re.search(r'<meta property="article:published_time" content="(\d{4}-\d{2}-\d{2})">', text)
+            if not m:
+                fel.append('METADATA  %s saknar article:published_time' % namn)
+            elif '<time datetime="%s">' % m.group(1) not in text:
+                fel.append('METADATA  %s visar inte publiceringsdagen %s i <time>' % (namn, m.group(1)))
+        # Ingen intern länk ska gå till /index.html, som leds om till /.
+        for traff in re.finditer(r'href="(?:\.\./|/)?index\.html', text):
+            fel.append('LÄNK      %s:%d länkar till index.html i stället för /'
+                       % (namn, radnummer(text, traff.start())))
     return fel
 
 

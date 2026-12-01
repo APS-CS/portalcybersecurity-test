@@ -2,14 +2,44 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://portalcs.se/</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>1.0</priority>
   </url>
 
 
   <url>
     <loc>https://portalcs.se/artiklar.html</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://portalcs.se/tjanster/nis2-cybersakerhetslagen.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://portalcs.se/tjanster/sakerhetsgenomgang.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://portalcs.se/tjanster/informationsklassning.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://portalcs.se/tjanster/kontinuitet-incidenthantering.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://portalcs.se/tjanster/policyer-rutiner.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://portalcs.se/tjanster/sakerhetskrav-vid-inkop.html</loc>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
    <url>
@@ -21,12 +51,12 @@
 
    <url>
     <loc>https://portalcs.se/sarbarhetsrapportering.html</loc>
-    <lastmod>2026-08-18</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <priority>0.6</priority>
   </url>  
   <url>
     <loc>https://portalcs.se/integritetspolicy.html</loc>
-    <lastmod>2026-11-16</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <priority>0.6</priority>
   </url>
 
@@ -58,17 +88,17 @@
   </url>
   <url>
     <loc>https://portalcs.se/artiklar/miljodata-lackan-sa-skyddar-du-dig.html</loc>
-    <lastmod>2026-05-20</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://portalcs.se/artiklar/projektlogg-denna-sajt.html</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-11-15</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://portalcs.se/artiklar/cybersakerhetslagen-mellanperioden.html</loc>
-    <lastmod>2026-05-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.5</priority>
   </url>
 </urlset>

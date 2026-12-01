@@ -333,6 +333,7 @@ section { padding: var(--section) 0; }
 }
 .tjanst h3 { grid-column: 2; font-size: clamp(1.3rem, 1.1rem + .6vw, 1.55rem); margin-bottom: .35rem; }
 .tjanst p { grid-column: 2; color: var(--ink-2); margin: 0; max-width: 38em; }
+.tjanst .tjanst-mer { margin-top: .75rem; }
 
 /* ===================== ARBETSSÄTT ===================== */
 .princip { border-top: 2px solid var(--ink); padding-top: 1rem; }
@@ -667,7 +668,10 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
 .scen-ute { padding: clamp(48px, 7vw, 96px) 0; position: relative; }
 .scen-inne { padding: clamp(48px, 7vw, 88px) 0 0; position: relative; }
 .scen-text { max-width: 40rem; }
-.scen h1 { font-size: clamp(2.6rem, 1.4rem + 5.2vw, 5.5rem); letter-spacing: -.02em; line-height: 1.02; margin-bottom: .35em; }
+/* Slogan i rubrikens storlek. Sidans h1 är etiketten ovanför (.eyebrow),
+   som beskriver vad verksamheten gör. */
+.scen-rubrik { font-family: var(--font-display); font-weight: 500; color: var(--ink); text-wrap: balance; overflow-wrap: break-word;
+  font-size: clamp(2.6rem, 1.4rem + 5.2vw, 5.5rem); letter-spacing: -.02em; line-height: 1.02; margin: 0 0 .35em; }
 .scen .lead { font-size: clamp(1.15rem, 1rem + .6vw, 1.35rem); color: var(--ink-2); max-width: 30em; margin: 0 0 2rem; }
 .scen-ring, .scen-oga { display: none; }
 .scen-fraga { max-width: 36rem; }

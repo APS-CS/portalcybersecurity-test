@@ -70,6 +70,8 @@ Hittar du ett säkerhetsproblem? Se [SECURITY.md](SECURITY.md).
 │   └── main.js                    ← Paneler, NIS2-guide, skiss, mejlförberedare, artikelfilter
 ├── artiklar/
 │   └── *.html                     ← Publicerade artiklar
+├── tjanster/
+│   └── *.html                     ← En sida per tjänst (tjanster/ leds om till /#tjanster)
 ├── bilder/                        ← ALLA bilder: logotyper, favicon, ikoner, delningsbild
 ├── site.webmanifest               ← PWA-manifest (ikonsökvägar pekar in i bilder/)
 ├── .well-known/security.txt       ← Säkerhetskontakt (RFC 9116)
@@ -184,8 +186,15 @@ upp, inte på en senare. Arbetskopian ska alltså vara ren vid uppladdningen.
 ## Lägga till en artikel
 
 1. **Kopiera en befintlig artikel** i `artiklar/`, döp om filen och byt
-   innehåll, titel, beskrivning och `canonical`. Rör inte CSP-raden i
-   `<head>`; den ska vara identisk på alla sidor.
+   innehåll, titel, beskrivning, `canonical` och `og:url` (samma adress som
+   `canonical`). Sätt `article:published_time` och samma dag i
+   `<time datetime>` i artikelhuvudet; vid en större uppdatering även
+   `article:modified_time`. Rör inte CSP-raden i `<head>`; den ska vara
+   identisk på alla sidor.
+
+   Länka till startsidan med `./` (roten), `../` (artiklar och tjänster)
+   eller `/` (felsidan), aldrig till `index.html`: `/index.html` leds om
+   till `/`, som är den kanoniska adressen. Publiceringskontrollen larmar.
 
 2. **Lägg till en rad i listorna.** Kopiera ett `<a class="article-row">`-block
    överst i listan i `artiklar.html` och i `index.html` och fyll i länk,
@@ -193,6 +202,14 @@ upp, inte på en senare. Arbetskopian ska alltså vara ren vid uppladdningen.
    kategori behöver också en egen `filter-btn`-knapp i `artiklar.html`.
 
 3. **Lägg till adressen i `sitemap.xml`.**
+
+## Tjänstesidorna
+
+Varje tjänst på startsidan har en egen sida i `tjanster/` med samma
+sidhuvud, sidfot och delningsmetadata som artiklarna (`og:type` är
+`website`). Startsidans tjänstelista länkar dit, och panelernas länkar till
+`#tjanst-…` står kvar. En ny tjänst behöver en rad i listan på startsidan,
+en sida i `tjanster/` och en adress i `sitemap.xml`.
 
 ## Ändra meny eller sidfot
 
@@ -303,6 +320,14 @@ Vilket exempel som visas följer besökarens val på sidan: panel eller ärende
 händelse på `document`; det kan inte förfalskas eller avlyssnas som händelse,
 men kod som redan körs i sidan når sidan direkt) eller listan
 "Exempel för", som låser valet. Ingenting sparas eller skickas.
+
+**Tjänstesidorna (`tjanster/`).** Texterna skrevs av en AI-assistent
+2026-11-30 och är inte godkända av innehavaren. Fakta om lag och
+föreskrift är hämtade från det som redan står på sidan och i
+`js/situationer.js` och `js/nis2-regler.js`, inte lästa i original på nytt.
+Uppdateringsrutan i artikeln om cybersäkerhetslagen (samma dag) bygger på
+att MCFFS 2026:11 gäller säkerhetsåtgärder och att flera krav gäller från
+2026-10-01; ikraftträdandet är inte läst i föreskriftens originaltext.
 
 **Rutan "Pågående incident?" (`index.html`).** När det finns ett avtal med en
 partner för akut hjälp ska en rad läggas överst i rutan: "Akut hjälp dygnet
