@@ -101,7 +101,7 @@ Nya prov läggs i `docs/poc/`, får namn efter vad de provar, och läggs till i 
 | 10 | Webbläsarprov över http | `upgrade-insecure-requests` skriver om underresurser till https och de laddas inte | `tls.sh` | – |
 | 11 | Filtrera bort alla konsolvarningar | Döljer verkliga fel | Filtrera bara Permissions-Policy-varningarna för de sju kända namnen | F11 |
 | 12 | Tolka visad PHP-källkod som läckage i produktion | Provmiljön har inte PHP; i produktion körs filen | Bedöm som kodkörning | 2.3 |
-| 13 | Återanvända fynd-ID | Nummer i tidigare utkast och borttagna ID:n förväxlas | Nästa lediga: **F27, K24, R13, Ö9**. K10 och R01 är uttagna (ingår i F15 och F10). | 1 |
+| 13 | Återanvända fynd-ID | Nummer i tidigare utkast och borttagna ID:n förväxlas | Nästa lediga: **F27, K24, R13, Ö9**. K10 och R01 är uttagna (ingår i F15 och F10). Flera brister under ett ID numreras som delar (K17.1, K17.2 …) med en motivering, enligt "Fynd med flera delar" i rapportens Fyndtyper. | 1 |
 | 14 | Dra slutsatsen "åtgärdat" av utvalda exempel | F04, F06 och K03 rapporterades som åtgärdade och hade ändå luckor. Proven begärde bara det åtgärden var skriven för. | Fuzzning och egenskapsprov efter varje ändring av spärrar eller `ren()` | 7 |
 | 15 | Prova två skyddslager i samma instans | mod_rewrite och mod_alias gör samma sak och döljer varandras luckor | Instanserna 889x (bara mod_alias) och 899x (bara mod_rewrite) | 7 |
 | 16 | Lägga till en skyddsrad utan att visa att den gör något | Tre `ErrorDocument`-rader från första omgången kunde aldrig ge effekt (F23) | `mutation.py`: en ny rad ska märkas av proven eller få ett skäl i listan `KANDA` | 7 |
@@ -192,7 +192,7 @@ Kopiera blocket, fyll i och lägg det under loggen. Lägg nya fallgropar i avsni
 - Prov ur avsnitt 1 som kördes om:
 - Prov som inte kördes om, och varför:
 - Nya skript (läggs i docs/poc/):
-- Nya fynd (från nästa lediga ID i 2.2 punkt 13):
+- Nya fynd (från nästa lediga ID i 2.2 punkt 13; flera brister under ett ID får delar och en motivering):
 - Avvikelser (anrop mot produktion, ändringar utöver uppdraget):
 - Nya fallgropar för avsnitt 2.2:
 - Borttaget efteråt, för avsnitt 3:

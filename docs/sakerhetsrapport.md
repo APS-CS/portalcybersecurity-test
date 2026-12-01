@@ -33,47 +33,79 @@ Andra omgången hittade luckor i åtgärder som första omgången rapporterat so
 
 ### Fyndöversikt
 
-| ID | Fynd | Allvar | Status |
-|---|---|---|---|
-| [F01](#f01-hsts-med-kort-giltighetstid) | HSTS med kort giltighetstid | Medel | Åtgärdat |
-| [F02](#f02-http-metoder-begränsas-inte) | HTTP-metoder begränsas inte | Låg | Åtgärdat |
-| [F03](#f03-trace-besvaras-och-ekar-anropets-headrar) | TRACE besvaras och ekar anropets headrar | Låg | **Öppet** |
-| [F04](#f04-säkerhetskopior-arkiv-nycklar-och-php-serveras) | Säkerhetskopior, arkiv, nycklar och PHP serveras | Medel | Åtgärdat |
-| [F05](#f05-felkoder-utan-egen-felsida) | Felkoder utan egen felsida | Låg | Åtgärdat |
-| [F06](#f06-spärrarna-faller-om-mod_rewrite-saknas) | Spärrarna faller om mod_rewrite saknas | Låg | Åtgärdat |
-| [F07](#f07-csp-med-tillåtande-standarddirektiv) | CSP med tillåtande standarddirektiv | Låg | Åtgärdat |
-| [F08](#f08-äldre-sökväg-för-securitytxt-saknas) | Äldre sökväg för security.txt saknas | Info | Åtgärdat |
-| [F09](#f09-dns-förhämtning-av-externa-länkar) | DNS-förhämtning av externa länkar | Info | Åtgärdat |
-| [F10](#f10-hänvisningsadress-skickas-till-externa-webbplatser) | Hänvisningsadress skickas till externa webbplatser | Låg | Åtgärdat |
-| [F11](#f11-permissions-policy-ofullständig) | Permissions-Policy ofullständig | Info | Åtgärdat |
-| [F12](#f12-origin-agent-cluster-saknas) | Origin-Agent-Cluster saknas | Info | Åtgärdat |
-| [F13](#f13-indexphp-kan-ta-över-roten) | `index.php` kan ta över roten | Medel | Åtgärdat |
-| [F14](#f14-säkerhetsfiler-kan-visas-ur-gammal-cache) | Säkerhetsfiler kan visas ur gammal cache | Info | Åtgärdat |
-| [F15](#f15-filer-som-öppnas-direkt-får-sidornas-csp) | Filer som öppnas direkt får sidornas CSP | Låg | Åtgärdat |
-| [F16](#f16-frågesträngar-tas-emot-och-behålls) | Frågesträngar tas emot och behålls | Info | Åtgärdat |
-| [K01](#k01-ledigt-trusted-types-policynamn) | Ledigt Trusted Types-policynamn | Låg | Åtgärdat |
-| [K02](#k02-ramskyddet-i-javascript-fungerar-inte) | Ramskyddet i JavaScript fungerar inte | Låg | Åtgärdat |
-| [K03](#k03-fältrensningen-släpper-igenom-unicode-styrtecken) | Fältrensningen släpper igenom Unicode-styrtecken | Låg | Åtgärdat |
-| [K04](#k04-uppslagsobjekt-med-prototyp) | Uppslagsobjekt med prototyp | Info | Åtgärdat |
-| [K05](#k05-css-selektor-byggd-av-attributvärde) | CSS-selektor byggd av attributvärde | Låg | Åtgärdat |
-| [K06](#k06-ritytan-används-utan-null-kontroll) | Ritytan används utan null-kontroll | Låg | Åtgärdat |
-| [K07](#k07-regeldata-används-utan-formkontroll) | Regeldata används utan formkontroll | Låg | Åtgärdat |
-| [K08](#k08-ett-fel-i-en-del-stoppar-hela-skriptet) | Ett fel i en del stoppar hela skriptet | Låg | Åtgärdat |
-| [K09](#k09-regler-och-lagtext-kan-ändras-efter-laddning) | Regler och lagtext kan ändras efter laddning | Låg | Åtgärdat |
-| [K11](#k11-html-kommentar-avslöjar-opublicerad-sida) | HTML-kommentar avslöjar opublicerad sida | Info | Åtgärdat |
-| [K12](#k12-externa-länkar-utan-rel) | Externa länkar utan `rel` | Info | Åtgärdat |
-| [R02](#r02-inmatning-kan-skickas-till-molnbaserad-stavningskontroll) | Inmatning kan skickas till molnbaserad stavningskontroll | Info | Åtgärdat |
-| [R03](#r03-integritetspolicyn-beskriver-sajten-felaktigt) | Integritetspolicyn beskriver sajten felaktigt | Låg | Åtgärdat |
-| [R04](#r04-dokumentationen-beskriver-skydd-som-inte-finns) | Dokumentationen beskriver skydd som inte finns | Låg | Åtgärdat |
-| [R05](#r05-inget-sätt-att-verifiera-serverns-innehåll) | Inget sätt att verifiera serverns innehåll | Låg | Åtgärdat |
-| [F17–F23, K13, R06](#7-tillägg-andra-omgången) | Andra omgången: fuzzning, egenskapsprov och mutationsprov | 1 medel, 4 låg, 4 info | Åtgärdat |
-| [K15–K17, R07–R11](#8-tillägg-tredje-omgången-kodkvalitet) | Tredje omgången: kodkvalitet | 3 låg, 5 info | Åtgärdat |
-| [K18–K20, K22, K23, R12](#9-tillägg-fjärde-omgången-ny-kod-och-nyare-ramverk) | Fjärde omgången: ny kod och nyare ramverk | 2 låg, 4 info | Åtgärdat |
-| [F24, Ö5–Ö7](#10-tillägg-femte-omgången-angrepps--och-testramverk) | Femte omgången: angrepps- och testramverk (WSTG, CAPEC, ATT&CK, ATLAS m.fl.) | 1 låg | F24 åtgärdat, Ö5–Ö7 **öppna** |
-| [F25, F26, Ö8](#11-tillägg-sjätte-omgången-fullständig-genomgång) | Sjätte omgången: tillåtna ändelser, tvetydiga anrop, liknande domän | 1 medel, 1 låg | F25 och F26 åtgärdade, Ö8 **öppen** |
-| [Ö1–Ö8](#4-öppna-punkter-utanför-koden) | Signering av security.txt, PGP-nyckelns giltighet, HSTS-nivå (åtgärdad), utkastmarkering i skissen, DMARC, CAA, MTA-STS, liknande domän | – | **Öppet** utom Ö3 |
+| ID | Fynd | Allvar | Omgång | Status |
+|---|---|---|---|---|
+| **F** | **Server och konfiguration** | | | |
+| [F01](#f01-hsts-med-kort-giltighetstid) | HSTS med kort giltighetstid | Medel | [1](#3-fynd) | Åtgärdat |
+| [F02](#f02-http-metoder-begränsas-inte) | HTTP-metoder begränsas inte | Låg | [1](#3-fynd) | Åtgärdat |
+| [F03](#f03-trace-besvaras-och-ekar-anropets-headrar) | TRACE besvaras och ekar anropets headrar | Låg | [1](#3-fynd) | **Öppet** |
+| [F04](#f04-säkerhetskopior-arkiv-nycklar-och-php-serveras) | Säkerhetskopior, arkiv, nycklar och PHP serveras | Medel | [1](#3-fynd) | Åtgärdat |
+| [F05](#f05-felkoder-utan-egen-felsida) | Felkoder utan egen felsida | Låg | [1](#3-fynd) | Åtgärdat |
+| [F06](#f06-spärrarna-faller-om-mod_rewrite-saknas) | Spärrarna faller om mod_rewrite saknas | Låg | [1](#3-fynd) | Åtgärdat |
+| [F07](#f07-csp-med-tillåtande-standarddirektiv) | CSP med tillåtande standarddirektiv | Låg | [1](#3-fynd) | Åtgärdat |
+| [F08](#f08-äldre-sökväg-för-securitytxt-saknas) | Äldre sökväg för security.txt saknas | Info | [1](#3-fynd) | Åtgärdat |
+| [F09](#f09-dns-förhämtning-av-externa-länkar) | DNS-förhämtning av externa länkar | Info | [1](#3-fynd) | Åtgärdat |
+| [F10](#f10-hänvisningsadress-skickas-till-externa-webbplatser) | Hänvisningsadress skickas till externa webbplatser | Låg | [1](#3-fynd) | Åtgärdat |
+| [F11](#f11-permissions-policy-ofullständig) | Permissions-Policy ofullständig | Info | [1](#3-fynd) | Åtgärdat |
+| [F12](#f12-origin-agent-cluster-saknas) | Origin-Agent-Cluster saknas | Info | [1](#3-fynd) | Åtgärdat |
+| [F13](#f13-indexphp-kan-ta-över-roten) | `index.php` kan ta över roten | Medel | [1](#3-fynd) | Åtgärdat |
+| [F14](#f14-säkerhetsfiler-kan-visas-ur-gammal-cache) | Säkerhetsfiler kan visas ur gammal cache | Info | [1](#3-fynd) | Åtgärdat |
+| [F15](#f15-filer-som-öppnas-direkt-får-sidornas-csp) | Filer som öppnas direkt får sidornas CSP | Låg | [1](#3-fynd) | Åtgärdat |
+| [F16](#f16-frågesträngar-tas-emot-och-behålls) | Frågesträngar tas emot och behålls | Info | [1](#3-fynd) | Åtgärdat |
+| [F17](#f17-symboliska-länkar-i-webbroten-följs) | Symboliska länkar i webbroten följs | Låg | [2](#7-tillägg-andra-omgången) | Åtgärdat |
+| [F18](#f18-skriptspärren-kringgås-med-extra-sökväg-och-dubbla-ändelser) | Skriptspärren kringgås med extra sökväg och dubbla ändelser (2 delar) | Medel | [2](#7-tillägg-andra-omgången) | Åtgärdat |
+| [F19](#f19-reservskyddet-täckte-inte-ändelselistan) | Reservskyddet täckte inte ändelselistan | Låg | [2](#7-tillägg-andra-omgången) | Åtgärdat |
+| [F20](#f20-skript-kan-köras-från-vilken-katalog-som-helst) | Skript kan köras från vilken katalog som helst | Låg | [2](#7-tillägg-andra-omgången) | Åtgärdat |
+| [F21](#f21-kakor-från-värdlagret-når-besökaren) | Kakor från värdlagret når besökaren | Info | [2](#7-tillägg-andra-omgången) | Åtgärdat |
+| [F22](#f22-felsvar-kan-mellanlagras) | Felsvar kan mellanlagras | Info | [2](#7-tillägg-andra-omgången) | Åtgärdat |
+| [F23](#f23-verkningslösa-errordocument-rader) | Verkningslösa `ErrorDocument`-rader (3 delar) | Info | [2](#7-tillägg-andra-omgången) | Åtgärdat |
+| [F24](#f24-extra-sökväg-efter-ett-filnamn-tas-emot-om-webbhotellet-tillåter-det) | Extra sökväg efter ett filnamn tas emot om webbhotellet tillåter det | Låg | [5](#10-tillägg-femte-omgången-angrepps--och-testramverk) | Åtgärdat |
+| [F25](#f25-filer-med-ändelser-som-ingen-spärrlista-känner-till-serveras) | Filer med ändelser som ingen spärrlista känner till serveras | Medel | [6](#11-tillägg-sjätte-omgången-fullständig-genomgång) | Åtgärdat |
+| [F26](#f26-apache-läser-ett-nytt-anrop-ur-kroppen-när-transfer-encoding-är-vikt) | Apache läser ett nytt anrop ur kroppen när Transfer-Encoding är vikt | Låg | [6](#11-tillägg-sjätte-omgången-fullständig-genomgång) | Åtgärdat |
+| **K** | **Klientkod** | | | |
+| [K01](#k01-ledigt-trusted-types-policynamn) | Ledigt Trusted Types-policynamn | Låg | [1](#3-fynd) | Åtgärdat |
+| [K02](#k02-ramskyddet-i-javascript-fungerar-inte) | Ramskyddet i JavaScript fungerar inte | Låg | [1](#3-fynd) | Åtgärdat |
+| [K03](#k03-fältrensningen-släpper-igenom-unicode-styrtecken) | Fältrensningen släpper igenom Unicode-styrtecken (2 delar) | Låg | [1](#3-fynd) | Åtgärdat |
+| [K04](#k04-uppslagsobjekt-med-prototyp) | Uppslagsobjekt med prototyp | Info | [1](#3-fynd) | Åtgärdat |
+| [K05](#k05-css-selektor-byggd-av-attributvärde) | CSS-selektor byggd av attributvärde | Låg | [1](#3-fynd) | Åtgärdat |
+| [K06](#k06-ritytan-används-utan-null-kontroll) | Ritytan används utan null-kontroll | Låg | [1](#3-fynd) | Åtgärdat |
+| [K07](#k07-regeldata-används-utan-formkontroll) | Regeldata används utan formkontroll | Låg | [1](#3-fynd) | Åtgärdat |
+| [K08](#k08-ett-fel-i-en-del-stoppar-hela-skriptet) | Ett fel i en del stoppar hela skriptet | Låg | [1](#3-fynd) | Åtgärdat |
+| [K09](#k09-regler-och-lagtext-kan-ändras-efter-laddning) | Regler och lagtext kan ändras efter laddning | Låg | [1](#3-fynd) | Åtgärdat |
+| [K11](#k11-html-kommentar-avslöjar-opublicerad-sida) | HTML-kommentar avslöjar opublicerad sida | Info | [1](#3-fynd) | Åtgärdat |
+| [K12](#k12-externa-länkar-utan-rel) | Externa länkar utan `rel` | Info | [1](#3-fynd) | Åtgärdat |
+| [K13](#k13-fältrensningen-byggde-på-en-uppräknad-teckenlista) | Fältrensningen byggde på en uppräknad teckenlista | Låg | [2](#7-tillägg-andra-omgången) | Åtgärdat |
+| [K15](#k15-färger-på-flera-ställen) | Färger på flera ställen | Info | [3](#8-tillägg-tredje-omgången-kodkvalitet) | Åtgärdat |
+| [K16](#k16-död-kod-efter-att-tjänstelistan-slutade-sorteras) | Död kod efter att tjänstelistan slutade sorteras (3 delar) | Info | [3](#8-tillägg-tredje-omgången-kodkvalitet) | Åtgärdat |
+| [K17](#k17-mainjs-skuggad-variabel-upprepad-mejlkod-och-inaktuella-kommentarer) | `main.js`: skuggad variabel, upprepad mejlkod och inaktuella kommentarer (4 delar) | Info | [3](#8-tillägg-tredje-omgången-kodkvalitet) | Åtgärdat |
+| [K18](#k18-signalen-mellan-guiden-och-skissen-kunde-förfalskas-och-avlyssnas) | Signalen mellan guiden och skissen kunde förfalskas och avlyssnas | Info | [4](#9-tillägg-fjärde-omgången-ny-kod-och-nyare-ramverk) | Åtgärdat |
+| [K19](#k19-formkontrollen-av-datafilerna-släppte-igenom-luckor-dubbla-id-och-fel-typer) | Formkontrollen av datafilerna släppte igenom luckor, dubbla id och fel typer (4 delar) | Låg | [4](#9-tillägg-fjärde-omgången-ny-kod-och-nyare-ramverk) | Åtgärdat |
+| [K20](#k20-ett-exempel-kunde-bli-halvt-utbytt-när-markup-saknade-en-rad) | Ett exempel kunde bli halvt utbytt när markup saknade en rad | Låg | [4](#9-tillägg-fjärde-omgången-ny-kod-och-nyare-ramverk) | Åtgärdat |
+| [K22](#k22-avbrutna-övergångar-gav-ohanterade-fel) | Avbrutna övergångar gav ohanterade fel | Info | [4](#9-tillägg-fjärde-omgången-ny-kod-och-nyare-ramverk) | Åtgärdat |
+| [K23](#k23-ingen-kontroll-mot-dom-clobbering) | Ingen kontroll mot DOM clobbering | Info | [4](#9-tillägg-fjärde-omgången-ny-kod-och-nyare-ramverk) | Åtgärdat |
+| **R** | **Rutin, dokumentation och verktyg** | | | |
+| [R02](#r02-inmatning-kan-skickas-till-molnbaserad-stavningskontroll) | Inmatning kan skickas till molnbaserad stavningskontroll | Info | [1](#3-fynd) | Åtgärdat |
+| [R03](#r03-integritetspolicyn-beskriver-sajten-felaktigt) | Integritetspolicyn beskriver sajten felaktigt | Låg | [1](#3-fynd) | Åtgärdat |
+| [R04](#r04-dokumentationen-beskriver-skydd-som-inte-finns) | Dokumentationen beskriver skydd som inte finns (3 delar) | Låg | [1](#3-fynd) | Åtgärdat |
+| [R05](#r05-inget-sätt-att-verifiera-serverns-innehåll) | Inget sätt att verifiera serverns innehåll | Låg | [1](#3-fynd) | Åtgärdat |
+| [R06](#r06-publiceringskontrollen-följde-symboliska-länkar) | Publiceringskontrollen följde symboliska länkar | Info | [2](#7-tillägg-andra-omgången) | Åtgärdat |
+| [R07](#r07-delningsmetadata-saknas-på-sex-artiklar) | Delningsmetadata saknas på sex artiklar | Info | [3](#8-tillägg-tredje-omgången-kodkvalitet) | Åtgärdat |
+| [R08](#r08-readme-beskriver-koden-fel) | README beskriver koden fel (3 delar) | Låg | [3](#8-tillägg-tredje-omgången-kodkvalitet) | Åtgärdat |
+| [R09](#r09-inga-kontroller-av-det-som-står-på-flera-ställen) | Inga kontroller av det som står på flera ställen (5 delar) | Låg | [3](#8-tillägg-tredje-omgången-kodkvalitet) | Åtgärdat |
+| [R10](#r10-kontrollen-av-dolda-tecken-byggde-på-en-lista) | Kontrollen av dolda tecken byggde på en lista | Låg | [3](#8-tillägg-tredje-omgången-kodkvalitet) | Åtgärdat |
+| [R11](#r11-två-olika-formuleringar-i-mejlen) | Två olika formuleringar i mejlen | Info | [3](#8-tillägg-tredje-omgången-kodkvalitet) | Åtgärdat |
+| [R12](#r12-dokumentation-som-asvs-50-kräver-saknades) | Dokumentation som ASVS 5.0 kräver saknades | Info | [4](#9-tillägg-fjärde-omgången-ny-kod-och-nyare-ramverk) | Åtgärdat |
+| **Ö** | **Öppna punkter utanför koden** | | | |
+| [Ö1](#ö1-securitytxt-är-inte-signerad) | `security.txt` är inte signerad | – | [1](#3-fynd) | **Öppet** |
+| [Ö2](#ö2-pgp-nyckeln-saknar-utgångsdatum) | PGP-nyckeln saknar utgångsdatum | – | [1](#3-fynd) | **Öppet** |
+| [Ö3](#4-öppna-punkter-utanför-koden) | HSTS 30 dagar i stället för ett år | – | [1](#3-fynd) | Åtgärdat |
+| [Ö4](#ö4-prioriteringsexemplen-visas-utan-utkastmarkering) | Prioriteringsexemplen visas utan utkastmarkering | – | [4](#9-tillägg-fjärde-omgången-ny-kod-och-nyare-ramverk) | **Öppet** |
+| [Ö5](#ö5-dmarc-policyn-släpper-igenom-förfalskad-e-post) | DMARC-policyn släpper igenom förfalskad e-post | – | [5](#10-tillägg-femte-omgången-angrepps--och-testramverk) | **Öppet** |
+| [Ö6](#ö6-caa-post-saknas) | CAA-post saknas | – | [5](#10-tillägg-femte-omgången-angrepps--och-testramverk) | **Öppet** |
+| [Ö7](#ö7-mta-sts-och-tls-rpt-saknas-info) | MTA-STS och TLS-RPT saknas (info) | – | [5](#10-tillägg-femte-omgången-angrepps--och-testramverk) | Avvaktar (ägarens beslut) |
+| [Ö8](#ö8-portalcscom-är-registrerad-av-någon-annan) | `portalcs.com` är registrerad av någon annan | – | [6](#11-tillägg-sjätte-omgången-fullständig-genomgång) | **Öppet** (bevakning) |
 
-Luckorna i numreringen (K10, K14, K21 och R01) och övriga beteckningar förklaras i [Fyndtyper och beteckningar](#fyndtyper-och-beteckningar).
+Luckorna i numreringen (K10, K14, K21 och R01), fynd med delar och övriga beteckningar förklaras i [Fyndtyper och beteckningar](#fyndtyper-och-beteckningar).
 
 ### Allvarsgrad
 
@@ -113,6 +145,8 @@ Rapporten har fyra slags fynd. Bokstaven anger var felet sitter, och därmed hur
 | K14, K21 | Kontrollprov med fynd-ID, inga fynd: K14 är NIS2-guidens alla 171 svar (`policy_och_guide.mjs`), K21 sidan utan JavaScript (`prioriteringar_tillstand.mjs` del 6) | 7, 9 |
 | K10, R01 | Uttagna. Deras webbläsarprov ingår i F15 respektive F10. | – |
 | T…, AML…, CAPEC-…, CWE-… | Hänvisningar till ATT&CK, ATLAS, CAPEC och CWE, inte egna ID | Ramverksraden i varje fynd |
+
+**Fynd med flera delar.** Ett fynd får delar (F18.1, F18.2 …) när flera brister hör ihop, genom samma orsak, samma skydd eller samma fil i samma genomgång, och dessutom rättas med samma åtgärd och visas av samma prov. Delarna räknas som ett fynd, och fyndets allvar är den allvarligaste delens. Varje sådant fynd har en tabell **Delar** och ett stycke **Varför ett fynd** som motiverar sammanslagningen. En brist med egen orsak, egen åtgärd, högre allvar eller som hittas i en senare omgång får ett eget ID; så blev K13 eget fynd i stället för en del av K03. Fynd med delar: F18, F23, K03, K16, K17, K19, R04, R08 och R09. Fynd som räknar upp flera filer eller länkar med en och samma brist (till exempel F04 och K12) har inga delar.
 
 **Numrering.** Varje typ numreras för sig i den ordning fynden hittas, och ett nummer används aldrig igen, inte heller efter ett borttaget utkast. Nästa lediga står i [Inför nästa granskning](infor-nasta-granskning.md), punkt 13 i avsnitt 2.2.
 
@@ -724,6 +758,17 @@ if (window.top !== window.self) {
 - **Riktningsstyrning och osynliga tecken passerade.** U+202E, U+200B, U+2028 och U+0085 hamnade i ämne och brödtext. U+202E i organisationsfältet vänder texten i ämnesraden; U+2028 och U+0085 visas som radbrytning i flera e-postprogram.
 - **`slice` räknar UTF-16-enheter och kan klyva ett surrogatpar.** Ett ensamt surrogat får `encodeURIComponent` att kasta `URIError`. Indatahanteraren avbryts då, och länken behåller sitt tidigare värde, så att mejlet inte stämmer med fälten. `maxlength` hindrar inte detta för värden från autofyll eller tillägg.
 
+**Delar.**
+
+| Del | Brist | Visas av |
+|---|---|---|
+| K03.1 | Riktningsstyrning, osynliga tecken och radbrytare utanför ASCII (U+202E, U+200B, U+2028, U+0085) passerade in i ämne och brödtext | PoC-raderna med "KVAR" |
+| K03.2 | `slice(0, 120)` kunde klyva ett surrogatpar, och `encodeURIComponent` kastade då `URIError`, så att länken behöll ett gammalt värde | PoC-raderna med "KASTAR" |
+
+Header-injektion är ingen del av fyndet: den var inte möjlig före åtgärd heller (första punkten ovan).
+
+**Varför ett fynd.** Båda delarna sitter i samma funktion, `ren()`, och rättades genom att den skrevs om. Samma enhetsprov visar båda. Uppräkningen av tecken i K03.1 visade sig sedan ofullständig; det är ett eget fynd (K13), eftersom det hittades i en senare omgång med en annan metod och fick en annan åtgärd.
+
 **PoC.** `docs/poc/enhet.mjs`, rad K03. `ren()` läses ur `814de48:js/main.js` respektive `HEAD:js/main.js`, och länken byggs som i `main.js`. "KVAR" listar styrtecken i den avkodade länken.
 
 ```
@@ -1035,6 +1080,16 @@ R03  efter  policyn säger "inga formulär" utan förbehåll   0
 | Ramverk | CWE-1059 |
 
 **Beskrivning.** README beskrev en Trusted Types-policy i `js/partials.js`, artikeldata i `js/articles.js` och en mall i `artiklar/_mall.html`. Ingen av filerna finns. En förvaltare som litar på beskrivningen tror att ett skydd finns som inte gör det (jfr K01).
+
+**Delar.**
+
+| Del | Påstående i README | Visas av |
+|---|---|---|
+| R04.1 | En Trusted Types-policy i `js/partials.js` | `innehall.sh`, raden om Trusted Types |
+| R04.2 | Artikeldata i `js/articles.js` | `innehall.sh`, raden om filer som saknas |
+| R04.3 | En mall i `artiklar/_mall.html` | `innehall.sh`, raden om filer som saknas |
+
+**Varför ett fynd.** Alla tre är samma slags fel i samma dokument, en hänvisning till en fil som inte finns, och rättades genom att README skrevs om efter koden. R04.1 är den allvarliga delen, eftersom den beskriver ett skydd (jfr K01); den sätter fyndets allvar.
 
 **PoC.** `docs/poc/innehall.sh`, rad R04.
 
@@ -1358,6 +1413,15 @@ Sökvägsfuzzningen gav 29 läckande varianter av länken före åtgärd och 0 e
 
 F04 rapporterades som åtgärdat. Luckan fanns kvar tills fuzzningen hittade den.
 
+**Delar.**
+
+| Del | Brist | Visas av |
+|---|---|---|
+| F18.1 | Extra sökväg efter skriptfilen (`/x.php/a.html`, `/x.phtml/a.css`): PHP-hanteraren kör filen och lämnar resten som `PATH_INFO` | PoC-raderna med `/x.php/` och `/x.phtml/` |
+| F18.2 | Dubbla ändelser (`x.php.jpg`, `bilder/bild.php.png`): med `AddHandler` räcker `.php` var som helst i namnet | PoC-raderna med `.php.jpg` och `.php.png` |
+
+**Varför ett fynd.** Båda delarna har samma orsak, att spärren bara såg hur adressen slutar, och rättas av samma regel, som spärrar skriptändelser var de än står i sökvägen. Samma prov visar båda.
+
 **PoC.** `server.sh`, rad F18, och `fuzz_sokvag.py`.
 
 ```
@@ -1502,12 +1566,14 @@ Cache-Control på startsidan               max-age=0   max-age=0
 
 **Beskrivning.** Mutationsprovet visade att flera `ErrorDocument`-rader från F05 kunde tas bort utan att något ändrades. Tre av dem kan aldrig ge den egna felsidan:
 
-| Kod | Framkallad med | Svar | Egen felsida | Orsak |
-|---|---|---|---|---|
-| 412 | `If-Match: "x"` | 412 | Nej | Villkorsheadern följer med till felsidan, som själv ger 412 |
-| 414 | Adress på 9 000 tecken | 414 | Nej | Avgörs innan `.htaccess` läses |
-| 501 | Metoden `FOO` | 405 | – | 405-regeln hinner före |
-| 400 | `GET /%` | 400 | Nej | Avgörs innan `.htaccess` läses |
+| Del | Kod | Framkallad med | Svar | Egen felsida | Orsak |
+|---|---|---|---|---|---|
+| F23.1 | 412 | `If-Match: "x"` | 412 | Nej | Villkorsheadern följer med till felsidan, som själv ger 412 |
+| F23.2 | 414 | Adress på 9 000 tecken | 414 | Nej | Avgörs innan `.htaccess` läses |
+| F23.3 | 501 | Metoden `FOO` | 405 | – | 405-regeln hinner före |
+| – | 400 | `GET /%` | 400 | Nej | Avgörs innan `.htaccess` läses; raden fanns före granskningen och står kvar |
+
+**Varför ett fynd.** De tre raderna lades till samtidigt i F05, avslöjades av samma prov (mutationsprovets överlevare) och rättades på samma sätt, genom att tas bort. Orsaken skiljer sig mellan raderna, men följden är densamma: en rad som ser ut att skydda men inte gör något.
 
 **PoC.** `mutation.py` tar bort varje `ErrorDocument`-rad och kör proven. Före åtgärd överlevde raderna för 412, 414 och 501, alltså utan att något prov märkte skillnaden. Koderna framkallas med anropen i tabellen; svaret saknar felsidans rubrik "Sidan hittades inte".
 
@@ -1674,6 +1740,16 @@ K15  efter färgvärden utanför en samlad palett                        0
 
 **Beskrivning.** Tjänstelistan sorterades tidigare av skriptet efter en vald situation. Den funktionen ersattes av de fyra panelerna, men sex CSS-regler som gav varje tjänst ett `view-transition-name`, sex `data-t`-attribut och id:t `lista-alla` blev kvar. Inget skript läser dem. En kommentar i stilmallen påstod fortfarande att tjänster glider till sin nya plats.
 
+**Delar.**
+
+| Del | Brist | Visas av |
+|---|---|---|
+| K16.1 | Sex CSS-regler med `[data-t=…]` och `view-transition-name` | `kvalitet.py`, första raden K16 |
+| K16.2 | Sex `data-t`-attribut och id:t `lista-alla` i `index.html` | `kvalitet.py`, andra raden K16 |
+| K16.3 | En kommentar i stilmallen som beskrev en animering som inte längre finns | Granskning av stilmallen |
+
+**Varför ett fynd.** Alla tre är rester av samma borttagna funktion, sorteringen av tjänstelistan, och togs bort i samma städning. Stilavtrycket visar att borttagningen inte ändrade något som ritas.
+
 **Scenario.** Ingen säkerhetspåverkan. Den som läser koden tror att tjänsterna är animerade och sorterbara, och söker efter skriptet som gör det.
 
 **PoC.** `kvalitet.py`, rad K16.
@@ -1707,6 +1783,17 @@ K16  efter skript som läser data-t, lista-alla eller lista-rek        0
 - Mejladressen och sättet att bygga länken (`?subject=…&body=…`) stod på två ställen.
 - En kommentar hänvisade till "kommentaren i början av blocket nedan", som inte fanns.
 - Filhuvudet nämnde "situationsväljaren", som är borttagen, och räknade bara upp tre av de tio delar som finns.
+
+**Delar.**
+
+| Del | Brist | Visas av |
+|---|---|---|
+| K17.1 | `mindreRorelse` deklarerad två gånger, och `'use strict'` två gånger | `kvalitet.py`, första raden K17 |
+| K17.2 | Mejladressen och sättet att bygga `mailto:`-länken stod på två ställen | `kvalitet.py`, andra raden K17 |
+| K17.3 | En kommentar hänvisade till text som inte finns | `kvalitet.py`, tredje raden K17 |
+| K17.4 | Filhuvudet nämnde den borttagna situationsväljaren och räknade upp tre av tio delar | `kvalitet.py`, fjärde raden K17 |
+
+**Varför ett fynd.** Delarna har olika orsaker men gäller samma fil, hittades i samma genomgång av kodkvalitet, rättades i samma städning och visas av samma prov med en rad per del. Ingen av dem har en utnyttjandeväg; allvaret är info för alla. K17.2 är den enda med säkerhetsbetydelse, eftersom mejlkoden är den som K03 skyddar. Hade den haft ett annat allvar eller krävt en egen åtgärd hade den fått ett eget ID.
 
 **Scenario.** Den som ändrar adressen eller sättet att koda mejlet ändrar bara ett av två ställen; mejlet från panelerna och från formuläret skiljer sig då åt. Det är samma mejlsäkerhet som K03 behandlar, så logiken ska finnas på ett ställe.
 
@@ -1770,6 +1857,16 @@ R07  efter indexerbara sidor utan og:description                      0 av 13
 
 R04 handlade om samma slag av fel. Att det återkom visar att inget kontrollerar texten mot koden (se R09).
 
+**Delar.**
+
+| Del | Påstående i README | Visas av |
+|---|---|---|
+| R08.1 | Mobilmenyns brytpunkt `(min-width: 721px)` står i `js/main.js` | `kvalitet.py`, första raden R08 |
+| R08.2 | Färgerna heter `--navy` och `--babyblue` | `kvalitet.py`, andra raden R08 |
+| R08.3 | Listan över mappar som inte laddas upp (saknade `.githooks/`) | `kvalitet.py`, tredje raden R08 |
+
+**Varför ett fynd.** Samma slags fel i samma dokument, rättat på samma sätt. Det är R04 som återkommer, och det är skälet till att det blev ett fynd och inte tre: felet är att inget jämför README med koden, och det rättades i R09. R08.3 är den del som kunde ge en verklig följd, en mapp som laddas upp av misstag; den sätter fyndets allvar.
+
 **PoC.** `kvalitet.py`, rad R08.
 
 ```
@@ -1797,13 +1894,15 @@ R08  efter README: .githooks/ i listan över filer som inte laddas upp nämns: T
 
 **Beskrivning.** Fem slag av innehåll finns i flera kopior, och ingenting jämförde dem:
 
-| Står på flera ställen | Kopior |
-|---|---|
-| Spärrlistorna | `.htaccess`: mod_rewrite och, som reserv, mod_alias |
-| Färgerna | Fem temablock i `style.css` (K15) |
-| Panelernas text, med lagtext och källhänvisningar | `js/situationer.js`, `index.html` och ärendelistan i kontaktdelen |
-| Sidhuvud och sidfot | 14 sidor |
-| Delningsmetadata och `canonical` | 13 indexerbara sidor |
+| Del | Står på flera ställen | Kopior | Kontroll efter åtgärd |
+|---|---|---|---|
+| R09.1 | Spärrlistorna | `.htaccess`: mod_rewrite och, som reserv, mod_alias | `lager_lika` |
+| R09.2 | Färgerna | Fem temablock i `style.css` (K15) | `tema_lika` |
+| R09.3 | Panelernas text, med lagtext och källhänvisningar | `js/situationer.js`, `index.html` och ärendelistan i kontaktdelen | `situationer_lika` |
+| R09.4 | Sidhuvud och sidfot | 14 sidor | `gemensamma_delar` |
+| R09.5 | Delningsmetadata och `canonical` | 13 indexerbara sidor | `metadata` |
+
+**Varför ett fynd.** Bristen är en: publiceringskontrollen jämförde inget som står på flera ställen. Delarna är de fem ställen där det märktes. Varje del fick en egen kontroll och ett eget planterat fel i `verktyg.sh`, men åtgärden är densamma, och kontrollerna som tillkommit senare (`prioriteringar_lika`, `atagandena_lika`) följer samma mönster utan att vara egna fynd.
 
 F19 är ett utfall av luckan: de två lagren av spärrar gled isär och ingen märkte det.
 
@@ -2049,6 +2148,17 @@ K18  efter ok  begränsning: kod i sidan läser och skriver sidan direkt      l�
 - **NIS2-guiden, lucka i `utfall`:** varje svar kastade ett ofångat fel. Guiden visade frågorna men svarade aldrig.
 - **NIS2-guiden, en utfallspost som är en sträng:** guiden svarade med en tom status, i strid mot regeln "hellre ingen guide än en som svarar fel".
 - **Situationer, lucka i listan:** delen avbröts, och bokningslänkarna förlorade sitt förifyllda innehåll i stället för att falla tillbaka på HTML.
+
+**Delar.**
+
+| Del | Brist | Visas av |
+|---|---|---|
+| K19.1 | Luckor i listor (`[a, , c]`) godkändes, eftersom `every()` och `forEach()` hoppar över dem | Del 3b och 3c: gles lista, lucka i `utfall`, lucka i panelernas lista |
+| K19.2 | Fälten `not`, `alternativ` och värdena i `från_val` kontrollerades inte | Del 4: "[object Object]" som text |
+| K19.3 | Att varje id förekommer en gång kontrollerades inte | Del 4: dubbletter i listan "Exempel för" |
+| K19.4 | NIS2-guiden kontrollerade att listorna fanns, inte vad de innehöll | Del 3c: en utfallspost som är en sträng ger tom status |
+
+**Varför ett fynd.** Alla fyra är luckor i samma skydd, formkontrollen av datafilerna, mot samma krav (ASVS 5.0 16.5.3: fel får inte släppa igenom). De rättades med samma gemensamma hjälpfunktioner (`text()`, `valfriText()`, `varje()`) och visas av samma prov. Var för sig hade de fått samma allvar och samma åtgärd.
 
 **PoC.** `prioriteringar_tillstand.mjs`, del 3b, 3c och 4.
 
