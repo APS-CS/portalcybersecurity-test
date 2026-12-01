@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Objekt | Statisk webbplats portalcs.se: HTML, CSS, JavaScript och `.htaccess` (Apache 2.4) |
-| Granskad version | `b851352` (avsnitt 1–6) · `5b90882` (avsnitt 7) · `c2327bd` (avsnitt 8) · `a712134` och rättningarna i avsnitt 9 |
-| Jämförelsepunkter | `814de48` före härdning · `29c7be1` startsidan före sammanslagning · `b48f397` före kodhärdning · `5b90882` före kodstädningen · `a712134` före fjärde omgången |
-| Datum | 2026-11-16 |
+| Granskad version | `b851352` (avsnitt 1–6) · `5b90882` (avsnitt 7) · `c2327bd` (avsnitt 8) · `a712134` och rättningarna i avsnitt 9 · förrådet 2026-11-30, åtgärder i `387a872` (avsnitt 10–11) |
+| Jämförelsepunkter | `814de48` före härdning · `29c7be1` startsidan före sammanslagning · `b48f397` före kodhärdning · `214a46e` första rapportens läge (avsnitt 7) · `5b90882` före kodstädningen · `a712134` före fjärde omgången. Samma referenser står i `docs/poc/referenser.env`. |
+| Datum | 2026-11-16 (omgång 1–4), 2026-11-30 (omgång 5–6) |
 | Metod | Kodgranskning mot OWASP ASVS 4.0.3, OWASP Top 10 2021, OWASP Secure Headers Project, CWE, MITRE ATT&CK och MITRE D3FEND. Varje fynd verifierat med PoC mot koden före och efter åtgärd. |
 | Provmiljö | Lokal Apache 2.4.58 (Ubuntu), headless Chromium via `playwright-core` (`chromium_headless_shell-1255`), Node 24, Python 3. Produktionsservern ingår inte. |
 | PoC-skript | `docs/poc/` (se [Bilaga A](#bilaga-a-reproducera)) |
@@ -16,7 +16,7 @@
 
 Webbplatsen saknar backend, formulärmottagning, kakor och tredjepartsresurser. Angreppsytan består av serverkonfigurationen, klientskripten och det som publiceras i dokumentroten. Inget fynd ger kodkörning eller dataläckage utan en förutsättning som angriparen inte styr. De allvarligaste fynden gällde filer som serverades trots att de inte skulle vara publika (F04, F06, F13), och ett ramskydd i JavaScript som inte fungerade (K02).
 
-Granskningen gjordes i tre omgångar:
+Granskningen gjordes i sex omgångar:
 
 | Omgång | Metod | Fynd | Avsnitt |
 |---|---|---|---|
@@ -24,6 +24,8 @@ Granskningen gjordes i tre omgångar:
 | 2 | Sökvägsfuzzning, egenskapsprov och mutationsprov | 9 | [7](#7-tillägg-andra-omgången) |
 | 3 | Kodkvalitet: dubbletter, motsägelser och död kod | 8 | [8](#8-tillägg-tredje-omgången-kodkvalitet) |
 | 4 | Ny kod (prioriteringsskissen), hela tillståndsrummet, förvanskade datafiler, ASVS 5.0 och Top 10:2025 | 6 | [9](#9-tillägg-fjärde-omgången-ny-kod-och-nyare-ramverk) |
+| 5 | Angrepps- och testramverk (WSTG, CAPEC, ATT&CK m.fl.), passiv DNS | 1 (och Ö5–Ö7) | [10](#10-tillägg-femte-omgången-angrepps--och-testramverk) |
+| 6 | Alla ramverk punkt för punkt, tillåtna ändelser, tvetydiga anrop | 2 (och Ö8) | [11](#11-tillägg-sjätte-omgången-fullständig-genomgång) |
 
 Andra omgången hittade luckor i åtgärder som första omgången rapporterat som klara (F18, F19, K13). Tredje omgången hittade framför allt sådant som står på flera ställen utan att något jämför det (R09), och en kontroll som byggde på en lista (R10), samma svaghet som i K13. Fjärde omgången granskade ny kod och fann en signal som annan kod kunde förfalska och avlyssna som händelse (K18), och formkontroller som släppte igenom luckor i listor (K19) och kunde lämna ett halvt utbytt exempel (K20).
 
@@ -71,7 +73,7 @@ Andra omgången hittade luckor i åtgärder som första omgången rapporterat so
 | [F25, F26, Ö8](#11-tillägg-sjätte-omgången-fullständig-genomgång) | Sjätte omgången: tillåtna ändelser, tvetydiga anrop, liknande domän | 1 medel, 1 låg | F25 och F26 åtgärdade, Ö8 **öppen** |
 | [Ö1–Ö8](#4-öppna-punkter-utanför-koden) | Signering av security.txt, PGP-nyckelns giltighet, HSTS-nivå (åtgärdad), utkastmarkering i skissen, DMARC, CAA, MTA-STS, liknande domän | – | **Öppet** utom Ö3 |
 
-K10 och R01 finns inte som egna fynd: deras webbläsarprov ingår i F15 respektive F10.
+Luckorna i numreringen (K10, K14, K21 och R01) och övriga beteckningar förklaras i [Fyndtyper och beteckningar](#fyndtyper-och-beteckningar).
 
 ### Allvarsgrad
 
@@ -81,6 +83,40 @@ K10 och R01 finns inte som egna fynd: deras webbläsarprov ingår i F15 respekti
 | Medel | Utnyttjbart utifrån om en vanlig driftsituation inträffar (kvarglömd fil, besök på öppet nät). |
 | Låg | Kräver en förutsättning som angriparen inte styr (saknad modul, egen kodkörning i sidan) eller har begränsad påverkan. |
 | Info | Härdning, hygien eller dokumentation utan känd utnyttjandeväg. |
+
+Allvarsgraden sätts på F-, K- och R-fynd. Ö-punkter har ingen allvarsgrad; deras vikt beskrivs i texten och i hotmodellen (10.5).
+
+### Fyndtyper och beteckningar
+
+Rapporten har fyra slags fynd. Bokstaven anger var felet sitter, och därmed hur det provas och vem som kan åtgärda det.
+
+| Typ | Gäller | Felet sitter i | Hur det provas | Åtgärdas av | Räknas bland de 57 |
+|---|---|---|---|---|---|
+| **F** Server och konfiguration | Hur webbservern svarar: headrar, spärrar, omdirigeringar, felsidor, vilka filer som serveras | `.htaccess` och dokumentroten | Rigg A: HTTP-anrop mot Apache före och efter, i tre lager (alla moduler, utan mod_rewrite, utan mod_alias). Fuzzning och mutationsprov. | Koden, utom när direktivet bara får stå i serverkonfigurationen (F03) | Ja |
+| **K** Klientkod | Vad skripten och sidorna gör i webbläsaren: DOM, CSP inifrån sidan, felhantering, data som skripten läser | `js/`, HTML och CSS | Rigg B: Chromium mot Apache med TLS, med filer ur git före och efter. Enhetsprov och egenskapsprov utan webbläsare. | Koden | Ja |
+| **R** Rutin, dokumentation och verktyg | Det som inte är ett tekniskt fel i sajten men får någon att fatta fel beslut: text som inte stämmer med koden, en kontroll som saknas eller har luckor, en publiceringsrutin som inte går att verifiera | README, integritetspolicyn, `verktyg/`, `docs/` och arbetssättet | Läser git och räknar före och efter (`innehall.sh`, `kvalitet.py`), eller planterar fel i en kopia och ser om kontrollen larmar (`verktyg.sh`) | Koden eller texten | Ja |
+| **Ö** Öppen punkt utanför koden | Det som påverkar sajtens säkerhet men inte går att ändra i förrådet: DNS, nycklar, beslut | DNS hos Loopia, den hemliga PGP-nyckeln, ägarens beslut | Läsning av DNS eller av publicerade filer; inget prov mot webbservern | Ägaren, med åtkomst eller beslut som förrådet inte har | Nej |
+
+**Så skiljer de sig.**
+
+- **F eller K** avgörs av var felet sitter, inte av vad det leder till. Ett ramskydd i `main.js` som inte fungerar är K (K02), även om felet är inramning; frånvaron av `frame-ancestors` i headern hade varit F. Ett fynd som kräver både serversvar och webbläsare (F15, F20) står som F när rättningen görs i `.htaccess`.
+- **R** har ingen utnyttjandeväg i sig. Felet är att en människa eller en kontroll litar på något som inte stämmer. R-fynden är satta till låg när följden är att ett skydd eller ett löfte tros gälla men inte gör det (R03, R04, R05, R08, R09, R10), och till info i övriga fall.
+- **Ö** är inte fel i koden och kan inte stängas med en incheckning. De står kvar som öppna tills ägaren har gjort något. F03 är ett F-fynd som är öppet av samma skäl: TRACE går bara att stänga i serverkonfigurationen. Det står både bland fynden och i listan över öppna punkter (avsnitt 4).
+
+**Beteckningar som inte är fynd.**
+
+| Beteckning | Vad det är | Var |
+|---|---|---|
+| W1–W9 | Provgrupper i `wstg.py`, en per angreppsslag i OWASP WSTG. En grupp som slår larm ger ett fynd: W4 gav F24, W7 F26 och W9 F25. | 10.3, 11 |
+| S1–S6 | Hotscenarier: vad en angripare vill åstadkomma och var kedjan bryts | 10.5 |
+| KTRL | Kontrollrader i proven. De ska visa att något fungerar (legitima filer svarar 200, CSP stoppar `eval`), och fångar en härdning som går för långt. | 5.2, `server.sh`, `klientkod.mjs` |
+| K14, K21 | Kontrollprov med fynd-ID, inga fynd: K14 är NIS2-guidens alla 171 svar (`policy_och_guide.mjs`), K21 sidan utan JavaScript (`prioriteringar_tillstand.mjs` del 6) | 7, 9 |
+| K10, R01 | Uttagna. Deras webbläsarprov ingår i F15 respektive F10. | – |
+| T…, AML…, CAPEC-…, CWE-… | Hänvisningar till ATT&CK, ATLAS, CAPEC och CWE, inte egna ID | Ramverksraden i varje fynd |
+
+**Numrering.** Varje typ numreras för sig i den ordning fynden hittas, och ett nummer används aldrig igen, inte heller efter ett borttaget utkast. Nästa lediga står i [Inför nästa granskning](infor-nasta-granskning.md), punkt 13 i avsnitt 2.2.
+
+**Fält i varje fynd.** Tabell med allvar, plats och ramverk; **Beskrivning** (vad felet är); **Scenario** (hur det utnyttjas, när det inte är självklart); **PoC** (provet och dess utfall före och efter); **Åtgärd** (vad som ändrades); **Återskapa** (hur felet framkallas i en testmiljö, avsnitt 2.4); vid behov **Begränsning** (vad åtgärden inte täcker).
 
 ---
 
@@ -117,6 +153,39 @@ Se [avsnitt 6](#6-avvikelser-under-granskningen) för en avvikelse under utveckl
 - Stilavtrycket (avsnitt 8) jämför beräknad stil, inte pixlar. Innehållet i ritytan (`<canvas>`) på startsidan ingår inte, så en ändring av ritkoden upptäcks inte av det provet.
 - Produktionsserverns modulsättning, `TraceEnable`, `ServerTokens` och eventuell proxy framför Apache är inte provade.
 
+### 2.4 Återskapa ett fynd
+
+Varje fynd har ett stycke **Återskapa**: hur felet framkallas i en testmiljö, vad som syns när det finns och vad som syns när härdningen fungerar. Stegen är skrivna så att de går att använda på en annan sajt med samma teknik (Apache 2.4 med `.htaccess`, statiska filer, skript i webbläsaren). Utfallen är uppmätta mot riggen 2026-12-01.
+
+**Rigg A, Apache utan TLS (serverfynden).** Fyra dokumentrötter med planterade filer (2.1), var och en i tre lager.
+
+```sh
+RIGG=$(mktemp -d)                          # utanför förrådet
+sh docs/poc/forbered.sh $RIGG              # fore = 814de48, nu = HEAD; "… 814de48 DISK" provar arbetskopian
+sh docs/poc/rigg.sh start $RIGG
+H='-H Host:portalcs.se -H X-Forwarded-Proto:https'
+F=http://127.0.0.1:8790     # före, alla moduler        FU=…:8890 utan mod_rewrite   FA=…:8990 utan mod_alias
+N=http://127.0.0.1:8791     # nu, alla moduler          NU=…:8891 utan mod_rewrite   NA=…:8991 utan mod_alias
+#  8792 / 8793: före / nu utan index.html men med index.php (F13)
+sh docs/poc/rigg.sh stop $RIGG
+```
+
+Riggen efterliknar ett tillåtande webbhotell: `Options Indexes FollowSymLinks`, `AcceptPathInfo On`, Debians `DirectoryIndex`-lista, och headrar och kakor som värden lägger till. Ska en annan sajt provas läggs dess filer och `.htaccess` i `$RIGG/nu`, och samma filer planteras som `forbered.sh` planterar.
+
+**Rigg B, Apache med TLS och Chromium (klientfynden).** Webbläsaren pekar alla värdnamn till 127.0.0.1, och nätvakten stoppar annan trafik (2.2).
+
+```sh
+sh test/kor.sh --installera                # en gång: låst playwright-core och Chromium
+export PLAYWRIGHT_CORE=$PWD/test/node_modules/playwright-core/index.mjs PLAYWRIGHT_BROWSERS_PATH=$PWD/test/webblasare
+sudo sh docs/poc/tls.sh start $RIGG/tls    # portalcs.se på 127.0.0.1:443, arbetskopian som dokumentrot
+node docs/poc/klientkod.mjs                # en rad per fynd, före och efter
+sudo sh docs/poc/tls.sh stop $RIGG/tls
+```
+
+**Utan rigg.** `enhet.mjs`, `fuzz_ren.mjs`, `kvalitet.py`, `innehall.sh` och `verktyg.sh` läser bara git och arbetskopian.
+
+Allt på en gång: `sh test/kor.sh --allt` (se [Bilaga A](#bilaga-a-reproducera)).
+
 ---
 
 ## 3. Fynd
@@ -126,7 +195,7 @@ Se [avsnitt 6](#6-avvikelser-under-granskningen) för en avvikelse under utveckl
 | | |
 |---|---|
 | Allvar | Medel |
-| Plats | `.htaccess:95` |
+| Plats | `.htaccess`, avsnitt 5 (HSTS) |
 | Ramverk | ASVS 9.1.1, 14.4.5 · OWASP Top 10 A02 · CWE-319 · ATT&CK T1557 · RFC 6797 §11.2 |
 | Status | Åtgärdat: 1 dygn → 30 dagar (2026-11-16) → ett år (2026-11-30, Ö3). |
 
@@ -145,6 +214,8 @@ Från 2026-11-30 är värdet `max-age=31536000`. Provet kräver nu exakt det vä
 
 **Åtgärd.** `Header always set Strict-Transport-Security "max-age=31536000"` (först 30 dagar, ett år sedan 2026-11-30). `includeSubDomains` och `preload` är medvetet utelämnade eftersom subdomäner planeras.
 
+**Återskapa.** `curl -sI $H $F/ | grep -i strict-transport` ger `max-age=86400` (sårbart). Mot `$N`: `max-age=31536000` (härdat). Under ett år (31 536 000 sekunder) räknas som fynd enligt ASVS 5.0 3.4.1. Prov: `server.sh` rad F01.
+
 ---
 
 ### F02 HTTP-metoder begränsas inte
@@ -152,7 +223,7 @@ Från 2026-11-30 är värdet `max-age=31536000`. Provet kräver nu exakt det vä
 | | |
 |---|---|
 | Allvar | Låg |
-| Plats | `.htaccess:136–143` |
+| Plats | `.htaccess`, avsnitt 7 (metodregeln) |
 | Ramverk | ASVS 14.5.1 · OWASP Top 10 A05 · WSTG-CONF-06 · CWE-749 · ATT&CK T1595.002 · D3FEND D3-ITF |
 
 **Beskrivning.** Apaches standardhanterare svarar på POST mot en statisk fil med filens innehåll och status 200, och besvarar OPTIONS. PUT, DELETE och PROPFIND gav 405 redan före åtgärd, eftersom ingen hanterare tar emot dem.
@@ -181,6 +252,8 @@ RewriteRule ^ - [R=405,L]
 ```
 
 Det andra villkoret hindrar att regeln slår till på den interna omdirigeringen till `ErrorDocument`.
+
+**Återskapa.** `curl -s -o /dev/null -w '%{http_code}\n' -X POST $H $F/` och samma med `-X OPTIONS` ger 200 (sårbart). Mot `$N`: 405 med den egna felsidan och alla säkerhetsheadrar (härdat). Prov: `server.sh` rad F02.
 
 ---
 
@@ -212,6 +285,8 @@ curl -si -X TRACE -H 'Host: portalcs.se' -H 'X-Prov: hemlig-kaka' https://portal
 
 **Åtgärd.** `TraceEnable Off` i serverkonfigurationen. Direktivet är inte tillåtet i `.htaccess` och ger HTTP 500 där. Publiceringskontrollen (`--url`) rapporterar fyndet så länge det kvarstår.
 
+**Återskapa.** `curl -s -X TRACE $H -H 'X-Prov: hemlig-kaka' $N/ | grep -c hemlig-kaka` ger 1 i båda versionerna, eftersom regeln inte går att sätta i `.htaccess`. Härdat (`TraceEnable Off` i serverkonfigurationen): 405 och 0 träffar. Mot en riktig server rapporterar `--url` fyndet.
+
 ---
 
 ### F04 Säkerhetskopior, arkiv, nycklar och PHP serveras
@@ -219,7 +294,7 @@ curl -si -X TRACE -H 'Host: portalcs.se' -H 'X-Prov: hemlig-kaka' https://portal
 | | |
 |---|---|
 | Allvar | Medel |
-| Plats | `.htaccess:175` |
+| Plats | `.htaccess`, avsnitt 7 (ändelsespärren) och reserven i avsnitt 3 |
 | Ramverk | ASVS 12.5.1 · OWASP Top 10 A05 · WSTG-CONF-04 · CWE-530, CWE-538 · ATT&CK T1595.003, T1552.001 |
 
 **Beskrivning.** Ändelsespärren täckte `md|py|pyc|mjs|sh|bak|orig|swp|zip|bundle|log|sql`. Editorkopior (`~`, `.old`), arkiv (`.tar.gz`), nyckelmaterial (`.asc`), konfiguration (`.yml`) och PHP serverades. Sajten laddas upp manuellt via SFTP och filhanterare, och båda kan lämna sådana filer kvar.
@@ -251,6 +326,8 @@ RewriteRule (\.(md|py|pyc|mjs|sh|bak|orig|old|save|tmp|temp|swp|swo|zip|tar|gz|t
 
 Kontroll: ingen av de 33 publika filerna har någon av ändelserna. Alla svarar 200 (rad `KTRL` i server.sh). `--lokalt` i publiceringskontrollen larmar om en publik fil skulle få en spärrad ändelse.
 
+**Återskapa.** `forbered.sh` planterar filerna. `for f in index.html~ index.html.old backup.tar.gz nyckel.asc conf.yml x.php; do curl -s -o /dev/null -w "$f %{http_code}\n" $H $F/$f; done` ger 200 för alla (sårbart), mot `$N` 404 (härdat). Bredare: `python3 docs/poc/fuzz_sokvag.py 127.0.0.1:8791 $RIGG/nu` provar 1 099 varianter. Prov: `server.sh` rad F04.
+
 ---
 
 ### F05 Felkoder utan egen felsida
@@ -258,7 +335,7 @@ Kontroll: ingen av de 33 publika filerna har någon av ändelserna. Alla svarar 
 | | |
 |---|---|
 | Allvar | Låg |
-| Plats | `.htaccess:21–36` |
+| Plats | `.htaccess`, avsnitt 2 |
 | Ramverk | ASVS 7.4.1, 14.3.3 · WSTG-ERRH-01 · CWE-209, CWE-756 · ATT&CK T1592.002 |
 
 **Beskrivning.** `ErrorDocument` var satt för 400, 403, 404, 405, 410 och 500. 416 kan framkallas av vem som helst med en Range-header utanför filens storlek och gav Apaches standardsida. Standardsidan innehåller serversignaturen om värden har `ServerSignature On`.
@@ -278,7 +355,9 @@ efter  F05  Range utanför filen: egen felsida?     2 träff
 
 Statuskoden 416 bevaras; bara innehållet byts.
 
-**Åtgärd.** `ErrorDocument 401|406|412|414|415|416|501|503 /404.html`.
+**Åtgärd.** `ErrorDocument 401|406|412|414|415|416|501|503 /404.html`. Raderna för 412, 414 och 501 togs senare bort, eftersom de aldrig kan ge den egna felsidan (F23).
+
+**Återskapa.** `curl -s $H -H 'Range: bytes=999999999-' $F/css/style.css | grep -c 'Sidan hittades inte'` ger 0, och svaret är Apaches standardsida med status 416 (sårbart). Mot `$N`: 2 träffar och fortfarande 416 (härdat). Prov: `server.sh` rad F05.
 
 ---
 
@@ -287,7 +366,7 @@ Statuskoden 416 bevaras; bara innehållet byts.
 | | |
 |---|---|
 | Allvar | Låg |
-| Plats | `.htaccess:52–55` |
+| Plats | `.htaccess`, avsnitt 3 (reservskyddet i mod_alias) |
 | Ramverk | ASVS 14.1.3 · CWE-636, CWE-527 · ATT&CK T1595.003 |
 
 **Beskrivning.** Alla spärrar mot dolda filer, utvecklingsfiler och kataloger låg i `<IfModule mod_rewrite.c>`. `.htaccess` är skriven för tyst degradering. För säkerhetsregler betyder det att skyddet försvinner utan att något syns (failing open).
@@ -312,6 +391,10 @@ RedirectMatch 404 "(^|/)\.(?!well-known(/|$))"
 RedirectMatch 404 "(?i)(^|/)(_mall\.html|README\.md|SECURITY\.md|test|docs|verktyg|node_modules|__pycache__)(/|$)"
 ```
 
+Reservskyddet täckte inte ändelselistan. Det kompletterades i F19, och dagens regler står i `.htaccess` avsnitt 3.
+
+**Återskapa.** Samma anrop mot lagret utan mod_rewrite: `for f in .git/HEAD .env README.md; do curl -s -o /dev/null -w "$f %{http_code}\n" $H $FU/$f; done` ger 200 (sårbart), mot `$NU` 404 (härdat). Att `.htaccess` provas utan varje modul är det som avslöjar fail-open; `rigg.sh` startar de lagren. Prov: `server.sh` rad F06.
+
 ---
 
 ### F07 CSP med tillåtande standarddirektiv
@@ -319,7 +402,7 @@ RedirectMatch 404 "(?i)(^|/)(_mall\.html|README\.md|SECURITY\.md|test|docs|verkt
 | | |
 |---|---|
 | Allvar | Låg |
-| Plats | `.htaccess:73` och meta-CSP på alla 14 sidor |
+| Plats | `.htaccess`, avsnitt 5, och meta-CSP på alla sidor |
 | Ramverk | ASVS 14.4.3 · OWASP Top 10 A05 · CWE-693 · D3FEND D3-EAL |
 
 **Beskrivning.** Policyn hade `default-src 'self'` och `base-uri 'self'`. Alla resurstyper som sajten använder har egna direktiv, så `'self'` som standard gjorde ingen nytta. Det släppte däremot igenom resurstyper som inte räknats upp. Ingen sida har `<base>`. `trusted-types portal-html` behandlas i K01.
@@ -337,6 +420,8 @@ KTRL efter <base> till extern domän     stoppat
 
 **Åtgärd.** `default-src 'none'`, `base-uri 'none'`, `trusted-types 'none'` i headern och identiskt i meta-taggen på alla sidor (`frame-ancestors` endast i headern). Alla 14 sidor laddar i ljust och mörkt läge utan CSP-brott (avsnitt 5.2).
 
+**Återskapa.** `curl -sI $H $F/ | grep -io "default-src '[a-z]*'"` ger `'self'` (sårbart), mot `$N` `'none'` (härdat). Kontrollera även meta-taggen i varje sida: `--lokalt` larmar om den avviker från headern. I rigg B prövar `klientkod.mjs`, raderna KTRL, att `<base>` till en extern domän stoppas.
+
 ---
 
 ### F08 Äldre sökväg för security.txt saknas
@@ -344,8 +429,10 @@ KTRL efter <base> till extern domän     stoppat
 | | |
 |---|---|
 | Allvar | Info |
-| Plats | `.htaccess:51` |
+| Plats | `.htaccess`, avsnitt 3 |
 | Ramverk | RFC 9116 §3 |
+
+**Beskrivning.** RFC 9116 placerar `security.txt` i `/.well-known/`, men verktyg och rapportörer söker ofta även i roten. `/security.txt` gav 404. Den som vill rapportera en sårbarhet hittade då ingen kontaktväg.
 
 **PoC.** `docs/poc/server.sh`, rad F08.
 
@@ -356,6 +443,8 @@ efter  F08  GET /security.txt   301 https://portalcs.se/.well-known/security.txt
 
 **Åtgärd.** `RedirectMatch 301 ^/security\.txt$ https://portalcs.se/.well-known/security.txt`.
 
+**Återskapa.** `curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' $H $F/security.txt` ger 404 (sårbart). Mot `$N`: `301 https://portalcs.se/.well-known/security.txt` (härdat). Prov: `server.sh` rad F08.
+
 ---
 
 ### F09 DNS-förhämtning av externa länkar
@@ -363,7 +452,7 @@ efter  F08  GET /security.txt   301 https://portalcs.se/.well-known/security.txt
 | | |
 |---|---|
 | Allvar | Info |
-| Plats | `.htaccess:87` |
+| Plats | `.htaccess`, avsnitt 5 |
 | Ramverk | OWASP Secure Headers Project |
 
 **Beskrivning.** Chromium och Firefox kan slå upp värdnamnen i en sidas externa länkar innan besökaren klickar. Uppslagningen når besökarens DNS-resolver, inte målservern. Det går ändå emot sajtens princip att ingenting kontaktas utan besökarens handling. CSP styr inte DNS-förhämtning.
@@ -372,6 +461,8 @@ efter  F08  GET /security.txt   301 https://portalcs.se/.well-known/security.txt
 
 **Åtgärd.** `Header always set X-DNS-Prefetch-Control "off"`.
 
+**Återskapa.** `curl -sI $H $F/ | grep -i x-dns-prefetch-control` ger ingenting (sårbart), mot `$N` `off` (härdat). Själva förhämtningen går inte att mäta i riggen, eftersom alla namn pekar på 127.0.0.1.
+
 ---
 
 ### F10 Hänvisningsadress skickas till externa webbplatser
@@ -379,7 +470,7 @@ efter  F08  GET /security.txt   301 https://portalcs.se/.well-known/security.txt
 | | |
 |---|---|
 | Allvar | Låg |
-| Plats | `.htaccess:80` och `<meta name="referrer">` på alla sidor |
+| Plats | `.htaccess`, avsnitt 5, och `<meta name="referrer">` på alla sidor |
 | Ramverk | ASVS 14.4.6 · OWASP Secure Headers Project · CWE-200 |
 
 **Beskrivning.** Med `strict-origin-when-cross-origin` får varje extern webbplats som besökaren går vidare till veta att besöket kom från portalcs.se. Sajten har ingen besöksstatistik och ingen användning för hänvisningsadressen.
@@ -394,6 +485,8 @@ F10  efter    Referer / document.referrer hos imy.se   (ingen) / (ingen)
 
 **Åtgärd.** `Referrer-Policy: no-referrer` i header och meta. `rel="noreferrer"` på länkarna ger samma effekt som ett andra lager.
 
+**Återskapa.** `curl -sI $H $F/ | grep -i referrer-policy` ger `strict-origin-when-cross-origin` (sårbart), mot `$N` `no-referrer` (härdat). I rigg B klickar `klientkod.mjs`, rad F10, på en länk till `www.imy.se` och läser `Referer` och `document.referrer` hos mottagaren: `https://portalcs.se/` före, ingenting efter.
+
 ---
 
 ### F11 Permissions-Policy ofullständig
@@ -401,14 +494,18 @@ F10  efter    Referer / document.referrer hos imy.se   (ingen) / (ingen)
 | | |
 |---|---|
 | Allvar | Info |
-| Plats | `.htaccess:81` |
+| Plats | `.htaccess`, avsnitt 5 |
 | Ramverk | OWASP Secure Headers Project |
 
 **Beskrivning.** 26 funktioner var avstängda. Bland annat `clipboard-read`, `clipboard-write`, `publickey-credentials-get`, `fullscreen`, `autoplay`, `sync-xhr` och `storage-access` var tillåtna för sidan och för inbäddade ramar.
 
 **PoC.** `docs/poc/server.sh`, rad F11: 26 funktioner före, 41 efter.
 
+**Åtgärd.** `Permissions-Policy` stänger av 41 funktioner, däribland de sju ovan. Sajten använder ingen av dem.
+
 **Anmärkning.** Chromium skriver varningar för sju namn den inte känner till: `interest-cohort`, `browsing-topics`, `attribution-reporting`, `join-ad-interest-group`, `run-ad-auction`, `bluetooth` och `web-share`. Okända namn ignoreras; resten av headern gäller. Fem av namnen fanns före åtgärd.
+
+**Återskapa.** `curl -sI $H $F/ | grep -i permissions-policy | tr ',' '\n' | wc -l` ger 26 (sårbart), mot `$N` 41 (härdat). Kontrollera att `clipboard-read`, `publickey-credentials-get` och `storage-access` står med `=()`. Prov: `server.sh` rad F11.
 
 ---
 
@@ -417,12 +514,16 @@ F10  efter    Referer / document.referrer hos imy.se   (ingen) / (ingen)
 | | |
 |---|---|
 | Allvar | Info |
-| Plats | `.htaccess:90` |
+| Plats | `.htaccess`, avsnitt 5 |
 | Ramverk | HTML Living Standard, origin-keyed agent clusters |
 
 **Beskrivning.** Subdomäner planeras. Utan headern kan sidor på olika subdomäner under portalcs.se hamna i samma process och, via `document.domain`, i samma ursprung.
 
 **PoC.** `docs/poc/server.sh`, rad F12: saknades före, `?1` efter.
+
+**Åtgärd.** `Header always set Origin-Agent-Cluster "?1"`.
+
+**Återskapa.** `curl -sI $H $F/ | grep -i origin-agent-cluster` ger ingenting (sårbart), mot `$N` `?1` (härdat). Prov: `server.sh` rad F12.
 
 ---
 
@@ -431,7 +532,7 @@ F10  efter    Referer / document.referrer hos imy.se   (ingen) / (ingen)
 | | |
 |---|---|
 | Allvar | Medel |
-| Plats | `.htaccess:16–18` |
+| Plats | `.htaccess`, avsnitt 1 (`DirectoryIndex`) |
 | Ramverk | ASVS 12.5.1 · OWASP Top 10 A05 · CWE-552 · ATT&CK T1505.003 |
 
 **Beskrivning.** Webbhotellets `DirectoryIndex` avgör vilken fil som visas för `/`. Standardlistan innehåller `index.php`. Saknas `index.html`, till exempel mitt under en uppladdning, visas `index.php`.
@@ -449,6 +550,8 @@ Med PHP installerat hade filen körts i stället för att visas.
 
 **Åtgärd.** `DirectoryIndex index.html` i `<IfModule mod_dir.c>`.
 
+**Återskapa.** Port 8792 och 8793 har en dokumentrot utan `index.html` men med `index.php`, och riggen har Debians `DirectoryIndex`-lista. `curl -s $H http://127.0.0.1:8792/ | grep -c losen` ger 1: PHP-källkoden visas, och med PHP installerat hade den körts (sårbart). Port 8793 ger 403 och 0 träffar (härdat). Prov: `server.sh` rad F13.
+
 ---
 
 ### F14 Säkerhetsfiler kan visas ur gammal cache
@@ -456,11 +559,15 @@ Med PHP installerat hade filen körts i stället för att visas.
 | | |
 |---|---|
 | Allvar | Info |
-| Plats | `.htaccess:203–206` |
+| Plats | `.htaccess`, avsnitt 8 |
 
 **Beskrivning.** `security.txt`, `pgp-key.txt` och `sitemap.xml` fick ingen cacheinstruktion. Webbläsare och mellanliggande cacher får då själva bestämma livslängden, och en ersatt PGP-nyckel eller kontaktadress kan fortsätta visas i gammal version.
 
 **PoC.** `docs/poc/server.sh`, rad F14: ingen `Cache-Control` före, `max-age=0` efter för alla tre.
+
+**Åtgärd.** `ExpiresByType` med `access plus 0 seconds` för `text/plain`, `application/xml`, `text/xml` och `application/manifest+json`. Webbläsaren frågar då servern vid varje besök och får 304 om filen är oförändrad.
+
+**Återskapa.** `curl -sI $H $F/.well-known/security.txt | grep -i cache-control` ger ingenting (sårbart), mot `$N` `max-age=0` (härdat). Samma för `/pgp-key.txt` och `/sitemap.xml`. Prov: `server.sh` rad F14.
 
 ---
 
@@ -469,7 +576,7 @@ Med PHP installerat hade filen körts i stället för att visas.
 | | |
 |---|---|
 | Allvar | Låg |
-| Plats | `.htaccess:106–116` |
+| Plats | `.htaccess`, avsnitt 5b |
 | Ramverk | ASVS 14.4.3 · CWE-79, CWE-693 · D3FEND D3-EAL |
 
 **Beskrivning.** En SVG, textfil eller skriptfil som öppnas direkt i adressfältet är ett eget dokument i sajtens ursprung. Den fick sidornas policy, som tillåter skript från egen domän. Ett SVG-dokument kan ladda skript med `<script href>`.
@@ -495,6 +602,8 @@ F15  efter  SVG med <script href="/js/…"> öppnad direkt   skriptet stoppades
 
 Policyn gäller bara när filen är ett eget dokument. Bilder, stilmallar och skript som laddas från en sida styrs av sidans policy. Verifierat: alla bilder renderas och alla skript körs på alla 14 sidor (avsnitt 5.2).
 
+**Återskapa.** `curl -sI $H $F/bilder/logo.svg | grep -i '^content-security-policy'` ger sidornas policy med `script-src 'self'` (sårbart), mot `$N` den låsta policyn med `sandbox` (härdat). I rigg B öppnar `klientkod.mjs`, rad F15, en planterad SVG med `<script href="/js/…"/>` direkt i adressfältet: skriptet körs före, stoppas efter.
+
 ---
 
 ### F16 Frågesträngar tas emot och behålls
@@ -502,7 +611,7 @@ Policyn gäller bara när filen är ett eget dokument. Bilder, stilmallar och sk
 | | |
 |---|---|
 | Allvar | Info |
-| Plats | `.htaccess:157–164` |
+| Plats | `.htaccess`, avsnitt 7 (frågesträngar) |
 | Ramverk | GDPR art. 5.1 c (dataminimering) |
 
 **Beskrivning.** Sajten läser aldrig frågesträngar. Spårningsparametrar som `fbclid` och `utm_*` från länkar i sociala medier blev ändå kvar i adressfält, historik och bokmärken, och samma sida gick att begära under obegränsat många adresser.
@@ -522,6 +631,8 @@ RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteRule ^ https://portalcs.se%{REQUEST_URI} [QSD,R=301,L]
 ```
 
+**Återskapa.** `curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' $H "$F/artiklar.html?fbclid=abc"` ger 200 (sårbart), mot `$N` `301 https://portalcs.se/artiklar.html` (härdat). `/.well-known/` är undantaget. Prov: `server.sh` rad F16.
+
 ---
 
 ### K01 Ledigt Trusted Types-policynamn
@@ -529,7 +640,7 @@ RewriteRule ^ https://portalcs.se%{REQUEST_URI} [QSD,R=301,L]
 | | |
 |---|---|
 | Allvar | Låg |
-| Plats | CSP i `.htaccess:73` och alla meta-taggar |
+| Plats | CSP i `.htaccess`, avsnitt 5, och alla meta-taggar |
 | Ramverk | OWASP Top 10 A03 · CWE-79 · W3C Trusted Types |
 
 **Beskrivning.** CSP:n tillät policynamnet `portal-html`, men ingen kod skapade policyn. Filen `js/partials.js`, som enligt README skapade den, finns inte längre. Det första skript i sidan som anropar `trustedTypes.createPolicy('portal-html', …)` får därmed en policy som släpper igenom godtycklig HTML till `innerHTML`.
@@ -549,6 +660,8 @@ K01  efter  createPolicy('portal-html') + innerHTML   stoppat: TypeError
 ```
 
 **Åtgärd.** `trusted-types 'none'`. Inga skript använder HTML-sinks, så ingen funktion påverkas.
+
+**Återskapa.** I rigg B körs `klientkod.mjs`, rad K01. För hand: servera en sida med `require-trusted-types-for 'script'; trusted-types portal-html` och kör `trustedTypes.createPolicy('portal-html', {createHTML: s => s})` följt av `innerHTML` i konsolen. Markupen skrivs (sårbart). Med `trusted-types 'none'` kastar `createPolicy` `TypeError` (härdat). Gäller varje namn i `trusted-types` som ingen egen kod skapar.
 
 ---
 
@@ -592,6 +705,8 @@ if (window.top !== window.self) {
   try { window.top.location = window.self.location; } catch (e) { /* förblir dold */ }
 }
 ```
+
+**Återskapa.** Ta bort `frame-ancestors` och `X-Frame-Options` i svaret, som när mod_headers saknas, och rama in sidan från ett annat ursprung, med och utan `sandbox`. Sårbart: ramen är synlig och klickbar. Härdat: ramen är tom och toppfönstret stannar kvar. `klientkod.mjs`, rad K02, gör det med `ond.example` och `main.js` ur `814de48` respektive HEAD.
 
 ---
 
@@ -648,6 +763,8 @@ function ren(v) {
 
 U+200C och U+200D (ZWNJ, ZWJ) behålls, eftersom de behövs i vissa skriftsystem och i sammansatta emoji.
 
+**Återskapa.** `node docs/poc/enhet.mjs` (rad K03) läser `ren()` ur `814de48` och HEAD och bygger mejllänken. För hand: sätt fältvärdet med U+202E, U+2028, U+200B eller ett ensamt surrogat (`\uD800`) från konsolen och läs knappens `href`. Sårbart: tecknen finns kvar i den avkodade länken, eller länken uppdateras inte (`URIError`). Härdat: bara `?subject=` och `&body=` som avgränsare, och inga styrtecken.
+
 ---
 
 ### K04 Uppslagsobjekt med prototyp
@@ -668,6 +785,8 @@ K04  efter  egna nycklar: ["__proto__"]   | tjanst.constructor: undefined     | 
 ```
 
 **Åtgärd.** `Object.create(null)`.
+
+**Återskapa.** `node docs/poc/enhet.mjs`, rad K04. Ett vanligt objekt `{}` slår upp `constructor` och `__proto__` ur prototypen (sårbart). `Object.create(null)` har inga ärvda nycklar (härdat). Sök efter `{}` som indexeras med värden från DOM: `grep -n "\[.*dataset\." js/*.js`.
 
 ---
 
@@ -701,6 +820,8 @@ var panel = document.getElementById(id);
 var s = panel && panel.querySelector('.panel-val');
 ```
 
+**Återskapa.** I rigg B lägger `klientkod.mjs`, rad K05, till `<a data-boka="saknas)">` i startsidan och laddar `main.js` ur `29c7be1` respektive HEAD. Sårbart: `SyntaxError` i `querySelector`, och resten av skriptet stannar (årtalet i sidfoten sätts inte). Härdat: `getElementById` och inget fel.
+
 ---
 
 ### K06 Ritytan används utan null-kontroll
@@ -722,6 +843,8 @@ K06  efter  inget                                                         | guid
 
 **Åtgärd.** `if (!ctx) { return; }`.
 
+**Återskapa.** I rigg B låter `klientkod.mjs`, rad K06, `HTMLCanvasElement.prototype.getContext` returnera `null` före alla skript. Sårbart: `Cannot read properties of null`, och efterföljande delar dör. Härdat: rullberättelsen hoppar över ritningen och resten fungerar.
+
 ---
 
 ### K07 Regeldata används utan formkontroll
@@ -742,6 +865,8 @@ K07  efter  inget                                                      | guide 0
 ```
 
 **Åtgärd.** Guiden byggs bara om `sektorer`, `storlek` och `utfall` är icke-tomma listor och `förbehåll` är en icke-tom sträng. Annars visas ingen guide.
+
+**Återskapa.** I rigg B byter `klientkod.mjs`, rad K07, `js/nis2-regler.js` mot `const NIS2_REGLER = { verifierad: true, sektorer: null };`. Sårbart: ofångat fel och död mejlförberedare. Härdat: guiden döljs och resten fungerar.
 
 ---
 
@@ -771,6 +896,8 @@ function modul(del) {
 }
 ```
 
+**Återskapa.** I rigg B får `klientkod.mjs`, rad K08, `document.querySelectorAll('details.panel')` att kasta. Sårbart: alla delar efter den första dör (guide 0/3, mejl och årtal döda). Härdat: felet loggas och övriga delar fungerar.
+
 ---
 
 ### K09 Regler och lagtext kan ändras efter laddning
@@ -778,7 +905,7 @@ function modul(del) {
 | | |
 |---|---|
 | Allvar | Låg |
-| Plats | `js/nis2-regler.js:83–90`, `js/situationer.js:65–72` |
+| Plats | `js/nis2-regler.js` och `js/situationer.js`, frysningen sist i filen |
 | Ramverk | OWASP Top 10 A08 · CWE-471 |
 
 **Beskrivning.** `NIS2_REGLER` och `SITUATIONER` innehåller lagtext, källhänvisningar och regler som avgör vad guiden svarar. De var vanliga, ändringsbara globala objekt.
@@ -812,6 +939,8 @@ K09  efter  "Sannolikt väsentlig"  | förbehåll: "Det här är en fingervisnin
 
 Frysningen hindrar ändring av objekten. Den hindrar inte att variabeln skuggas av kod som körs före filen; mot det skyddar CSP:ns `script-src 'self'`.
 
+**Återskapa.** I rigg B ändrar `klientkod.mjs`, rad K09, `NIS2_REGLER.utfall` och `förbehåll` efter laddning och besvarar guiden. För hand i konsolen: `NIS2_REGLER.förbehåll = 'x'; NIS2_REGLER.förbehåll`. Sårbart: `'x'`. Härdat: oförändrad text (frysta objekt ignorerar ändringen, eller kastar i strikt läge).
+
 ---
 
 ### K11 HTML-kommentar avslöjar opublicerad sida
@@ -822,6 +951,8 @@ Frysningen hindrar ändring av objekten. Den hindrar inte att variabeln skuggas 
 | Plats | `index.html` (borttagen rad) |
 | Ramverk | CWE-615 · ATT&CK T1594 |
 
+**Beskrivning.** Startsidan innehöll en HTML-kommentar med en länk till `incident.html`, en sida som inte var publicerad. Kommentaren syns för den som läser källkoden och avslöjar planerat innehåll och en adress att bevaka (T1594 Search Victim-Owned Websites).
+
 **PoC.** `docs/poc/innehall.sh`, rad K11.
 
 ```
@@ -831,6 +962,8 @@ K11  efter  HTML-kommentarer med TODO eller länk   0
 ```
 
 **Åtgärd.** Kommentaren är flyttad till README:s interna avsnitt. `--lokalt` larmar om kommentarer med TODO, FIXME, länkar eller lösenord.
+
+**Återskapa.** `sh docs/poc/innehall.sh`, rad K11, räknar kommentarer med TODO eller länk i alla sidor i `b48f397` (1) och HEAD (0). För hand på vilken sajt som helst: `grep -rnE '<!--.*(TODO|FIXME|href=|src=)' --include='*.html' .`. Härdat: inga träffar, och `--lokalt` larmar om en sådan kommentar läggs till.
 
 ---
 
@@ -845,6 +978,10 @@ K11  efter  HTML-kommentarer med TODO eller länk   0
 **Beskrivning.** Sidfotens externa länkar hade `rel="noopener noreferrer"`, men 20 länkar i artiklarna saknade det. Ingen av dem har `target="_blank"`, så `window.opener` sätts inte och CWE-1022 gäller inte. Värdet är ett andra lager mot hänvisningsadressen (F10).
 
 **PoC.** `docs/poc/innehall.sh`, rad K12 (20 före, 0 efter, ingen med `target`), och `klientkod.mjs` rad F10, varianten "bara rel".
+
+**Åtgärd.** `rel="noopener noreferrer"` på alla externa länkar. Publiceringskontrollen larmar för `target="_blank"` utan `noopener`.
+
+**Återskapa.** `sh docs/poc/innehall.sh`, rad K12, räknar externa `<a>` utan `rel` (20 i `b48f397`, 0 i HEAD) och hur många av dem som har `target="_blank"` (0). En extern länk med `target="_blank"` utan `noopener` är det fall där CWE-1022 gäller; `--lokalt` larmar för det.
 
 ---
 
@@ -861,6 +998,8 @@ K11  efter  HTML-kommentarer med TODO eller länk   0
 **PoC.** Inte provbart lokalt: funktionen kräver inloggad webbläsarprofil och leverantörens tjänst. `docs/poc/innehall.sh`, rad R02, visar attributet: 0 av 3 fält före, 3 av 3 efter.
 
 **Åtgärd.** `spellcheck="false"` på de tre fälten.
+
+**Återskapa.** `sh docs/poc/innehall.sh`, rad R02, räknar `spellcheck="false"` på de tre fälten (0 av 3 före, 3 av 3 efter). Själva överföringen kräver en inloggad webbläsarprofil med förbättrad stavningskontroll och går inte att återskapa i riggen.
 
 ---
 
@@ -883,6 +1022,8 @@ R03  efter  policyn säger "inga formulär" utan förbehåll   0
 
 **Åtgärd.** Texten säger nu att inga formulär skickar uppgifter, och att fälten bara fyller i ett mejl i besökarens eget e-postprogram. Datum uppdaterat i sidan och i `sitemap.xml`.
 
+**Återskapa.** `sh docs/poc/innehall.sh`, rad R03, söker efter "inga formulär" utan förbehåll i integritetspolicyn och räknar inmatningsfält på startsidan. Metoden går att använda på andra sajter: jämför varje påstående i policyn om formulär, kakor och tredjeparter med det som faktiskt finns i HTML och i svarets headrar.
+
 ---
 
 ### R04 Dokumentationen beskriver skydd som inte finns
@@ -904,6 +1045,8 @@ R04  efter  (båda)                                            0
 ```
 
 **Åtgärd.** Säkerhetstabellen, strukturen och arbetsgångerna är omskrivna efter den faktiska koden.
+
+**Återskapa.** `sh docs/poc/innehall.sh`, rad R04, letar upp filer som README hänvisar till och kontrollerar att de finns i förrådet. Före: 3 saknade filer och 1 påstådd Trusted Types-policy. Efter: 0.
 
 ---
 
@@ -954,6 +1097,8 @@ SECURITY  security.txt löper ut om 4 dagar
 
 Alla nio planterade fel hittas. Ordet `innerHTML` i en kommentar ger inget falsklarm. `--url` är provat mot den lokala Apache-instansen över HTTPS, inte mot produktion. Utdata ovan är omkörd mot `c2327bd`; kontrollerna för dubbletter (R09) och dolda tecken efter kategori (R10) tillkom efter första körningen och beskrivs i avsnitt 8.
 
+**Återskapa.** `sh docs/poc/verktyg.sh $(mktemp -d)` kopierar de publika filerna, ändrar `js/main.js`, tar bort `robots.txt`, planterar `bilder/x.php` och kör `--katalog` mot kopian. Härdat: tre rader `ÄNDRAD`, `SAKNAS` och `OVÄNTAD`. Mot en riktig server: ladda ned dokumentroten via SFTP och kör `python3 verktyg/kontrollera_publicering.py --katalog KOPIA`.
+
 ---
 
 ### Övrig konfigurationshygien (åtgärdat, utan körbar PoC)
@@ -979,6 +1124,44 @@ Alla nio planterade fel hittas. Ordet `innerHTML` i en kommentar ger inget falsk
 | Ö7 | MTA-STS och TLS-RPT saknas (info) | Ägaren avvaktar (2026-11-30). Kräver subdomän och stöd hos Proton. | Tas upp igen när subdomänerna finns |
 | Ö8 | `portalcs.com` är registrerad av någon annan | Inte kod (avsnitt 11) | Bevaka DNS och Certificate Transparency; överväg att registrera närliggande lediga domäner |
 | Ö4 | Prioriteringsexemplen visas utan utkastmarkering | Alla rader i `js/prioriteringar.js` har `verifierad: false`, och README säger att exemplen inte är godkända. NIS2-guiden visar en utkastrad när dess regler inte är verifierade; skissen gör det inte. Exemplet för cybersäkerhetslagen säger vad lagen kräver. | Ägarens beslut: gå igenom raderna och sätt `verifierad: true`, eller låt skissen visa en utkastrad på samma sätt som guiden |
+
+### Ö1 `security.txt` är inte signerad
+
+**Beskrivning.** RFC 9116 §2.3 rekommenderar att `security.txt` signeras med OpenPGP. Utan signatur kan den som byter filen på servern (scenario S2) också byta kontaktadress och PGP-nyckel, utan att en rapportör kan se det.
+
+**PoC.** `head -1 .well-known/security.txt` ger `Contact: mailto:info@portalcs.se`. En signerad fil börjar med `-----BEGIN PGP SIGNED MESSAGE-----`.
+
+**Åtgärd.** Se tabellen. Signera om vid varje ändring, och kontrollera med `gpg --verify .well-known/security.txt`.
+
+**Återskapa.** Samma kontroll på vilken sajt som helst: hämta `/.well-known/security.txt` och se efter signaturhuvudet. Härdat: `gpg --verify` ger "Good signature" från den nyckel som `Encryption` pekar på.
+
+### Ö2 PGP-nyckeln saknar utgångsdatum
+
+**Beskrivning.** Nyckeln i `pgp-key.txt` gäller utan slutdatum. Kommer den hemliga nyckeln bort eller röjs, och ingen återkallelse publiceras, fortsätter rapportörer att kryptera till den.
+
+**PoC.**
+
+```
+$ gpg --show-keys pgp-key.txt
+pub   ed25519 2026-08-10 [SC]
+sub   cv25519 2026-08-10 [E]
+```
+
+Inget `[expires: …]` på någon rad.
+
+**Åtgärd.** Se tabellen. Exportera om och publicera den nya `pgp-key.txt`; fingeravtrycket är detsamma.
+
+**Återskapa.** `gpg --show-keys` på den publicerade nyckeln. Härdat: `[expires: ÅÅÅÅ-MM-DD]` på både primärnyckel och undernyckel.
+
+### Ö4 Prioriteringsexemplen visas utan utkastmarkering
+
+**Beskrivning.** Se tabellen. Besökaren kan inte se att exemplen i "Det viktigaste först" är ogranskade, till skillnad från NIS2-guiden, som visar en utkastrad när reglerna inte är verifierade.
+
+**PoC.** `grep -c 'verifierad: false' js/prioriteringar.js` ger 26 (alla rader). Sidan visar ingen utkastrad.
+
+**Åtgärd.** Se tabellen.
+
+**Återskapa.** Öppna startsidan och välj ett exempel i skissen: ingen text markerar det som utkast. Härdat: antingen 0 rader med `verifierad: false`, eller en utkastrad i skissen när någon rad har det.
 
 ---
 
@@ -1045,6 +1228,12 @@ Följder:
 - Utfallen från de körningarna används inte i rapporten.
 - `klientkod.mjs` hämtar nu allt från Node-sidan genom en egen funktion som bara ansluter till 127.0.0.1.
 - Alla Node-körningar görs med `docs/poc/natvakt.mjs`, som stoppar anslutningar till annat än 127.0.0.1. Rapportens körning gav 0 träffar.
+
+### Regression som proven stoppade, 2026-12-01
+
+| Fel | Följd om det inte hade upptäckts | Rättat |
+|---|---|---|
+| Under SEO-arbetet lades en reserv för `/index.html` → `/` in i mod_alias, som `RedirectMatch 301` i ett `<If>`-block före reserven mot kropp i GET (F26). I lagret utan mod_rewrite gav ett anrop med vikt `Transfer-Encoding` då 301 i stället för 400, förbindelsen stängdes inte, och kroppen lästes som ett nytt anrop. W7 slog larm (`301 200`). | F26 hade öppnats igen i lagret utan mod_rewrite. | Reserven togs bort innan något checkades in; omdirigeringen finns bara i mod_rewrite, efter regeln mot kropp. Befintliga omdirigeringar i reservlagret (`/security.txt`, favicon, sidor utan `.html`) provades samtidigt med vikt `Transfer-Encoding`: alla ger 400. Lärdom: en ny `RedirectMatch` i reservlagret ska stå efter `<If>`-blocket mot kropp, och W7 ska köras. |
 
 ### Fel i proven, hittade 2026-11-30
 
@@ -1130,7 +1319,7 @@ Mutationsprov, 88 direktiv                             70 märks av proven, 18 �
 | | |
 |---|---|
 | Allvar | Låg |
-| Plats | `.htaccess:15` |
+| Plats | `.htaccess`, avsnitt 1 (`Options`) |
 | Ramverk | ASVS 12.3.1 · CWE-59, CWE-61 · ATT&CK T1083 |
 
 **Beskrivning.** Apache följer symboliska länkar. En länk med tillåten ändelse serverar det den pekar på, och ändelsespärrarna ser bara länkens namn. På delat webbhotell kan målet vara en systemfil eller en annan kunds fil.
@@ -1150,6 +1339,8 @@ Sökvägsfuzzningen gav 29 läckande varianter av länken före åtgärd och 0 e
 
 **Begränsning.** 403-svaret för en nekad länk avgörs innan `.htaccess` har lästs färdigt. Det får därför varken den egna felsidan eller säkerhetsheadrarna.
 
+**Återskapa.** `forbered.sh` skapar `bilder/lank.png` som pekar på `/etc/hostname` (ägs av root). `curl -s $H $F/bilder/lank.png` ger målets innehåll och 200 (sårbart), mot `$N` 403 (härdat; svaret saknar egen felsida, se Begränsning). Prov: `server.sh` rad F17 och `fuzz_sokvag.py`.
+
 ---
 
 ### F18 Skriptspärren kringgås med extra sökväg och dubbla ändelser
@@ -1157,7 +1348,7 @@ Sökvägsfuzzningen gav 29 läckande varianter av länken före åtgärd och 0 e
 | | |
 |---|---|
 | Allvar | Medel |
-| Plats | `.htaccess:195–200` |
+| Plats | `.htaccess`, avsnitt 7 (skriptändelser) och reserven i avsnitt 3 |
 | Ramverk | ASVS 12.5.1 · OWASP Top 10 A05 · CWE-434, CWE-178 · ATT&CK T1505.003 |
 
 **Beskrivning.** Spärren från F04 matchade bara hur adressen slutar (`\.php$`). Två vägar gick förbi den:
@@ -1189,6 +1380,8 @@ RewriteRule ^ - [R=404,L]
 
 `--lokalt` larmar om en publik fil skulle träffas av regeln.
 
+**Återskapa.** Riggen efterliknar en PHP-hanterare som tar emot extra sökväg (`AcceptPathInfo On` för `.php`, `.phtml` och `.phar`). `for u in x.php/a.html x.php.jpg bilder/bild.php.png; do curl -s -o /dev/null -w "$u %{http_code}\n" $H $F/$u; done` ger 200 (sårbart), mot `$N` 404 (härdat). Prov: `server.sh` rad F18 och `fuzz_sokvag.py`.
+
 ---
 
 ### F19 Reservskyddet täckte inte ändelselistan
@@ -1196,7 +1389,7 @@ RewriteRule ^ - [R=404,L]
 | | |
 |---|---|
 | Allvar | Låg |
-| Plats | `.htaccess:59–61` |
+| Plats | `.htaccess`, avsnitt 3 |
 | Ramverk | CWE-636 |
 
 **Beskrivning.** Reservskyddet i mod_alias (F06) täckte dolda filer och utvecklingsmappar, men inte ändelselistan från F04 och inte `_headers` eller `_config.yml`. Utan mod_rewrite serverades kopior, arkiv och nycklar. De ordinarie proven för F06 begärde bara filer som reservskyddet råkade täcka.
@@ -1217,6 +1410,8 @@ Fuzzningen mot samma instans gav 118 läckande varianter av 5 filer innan reserv
 
 **Åtgärd.** Samma ändelselista och samma skriptregel som i mod_rewrite finns nu som `RedirectMatch 404` i mod_alias.
 
+**Återskapa.** Läget som fyndet gäller är `214a46e`: `sh docs/poc/forbered.sh $RIGG 214a46e` och starta om riggen. Därefter `for f in index.html~ backup.tar.gz nyckel.asc conf.yml _headers x.php.jpg; do curl -s -o /dev/null -w "$f %{http_code}\n" $H $FU/$f; done`: 200 (sårbart). Med standardläget ger `$NU` 404 (härdat). `--lokalt` (`lager_lika`) larmar om listorna i de två lagren glider isär.
+
 ---
 
 ### F20 Skript kan köras från vilken katalog som helst
@@ -1224,7 +1419,7 @@ Fuzzningen mot samma instans gav 118 läckande varianter av 5 filer innan reserv
 | | |
 |---|---|
 | Allvar | Låg |
-| Plats | `.htaccess:114` |
+| Plats | `.htaccess`, avsnitt 5 (andra policyn) |
 | Ramverk | ASVS 14.4.3 · CWE-829 · D3FEND D3-EAL |
 
 **Beskrivning.** `script-src 'self'` tillåter skript från hela ursprunget. En skriptfil som hamnar bland bilderna eller i roten kan laddas av en sida.
@@ -1245,6 +1440,8 @@ Header always add Content-Security-Policy "script-src https://portalcs.se/js/; s
 
 En resurs måste klara båda policyerna. Den andra står bara i headern och inte i sidornas meta-tagg, så att sidorna går att öppna lokalt under ett annat värdnamn. `--lokalt` larmar om en skriptfil, stilmall eller bild läggs utanför sin katalog.
 
+**Återskapa.** I rigg B laddar `policy_och_guide.mjs`, rad F20, samma skript från `/bilder/`, roten och `/js/` från en provsida med sajtens CSP-headrar. Sårbart: alla tre körs. Härdat: bara `/js/` körs. För hand: lägg ett skript utanför `/js/`, referera det från en sida och se efter `securitypolicyviolation` i konsolen.
+
 ---
 
 ### F21 Kakor från värdlagret når besökaren
@@ -1252,7 +1449,7 @@ En resurs måste klara båda policyerna. Den andra står bara i headern och inte
 | | |
 |---|---|
 | Allvar | Info |
-| Plats | `.htaccess:106–107` |
+| Plats | `.htaccess`, avsnitt 5 |
 | Ramverk | GDPR art. 5.1 a · lagen om elektronisk kommunikation 9 kap. 28 § |
 
 **Beskrivning.** Integritetspolicyn säger att inga kakor sätts. Sajten sätter inga, men ingenting hindrade en kaka som webbhotellet lägger till, till exempel för lastbalansering.
@@ -1268,6 +1465,8 @@ efter  F21  Set-Cookie från värdlagret kvar i svaret   0 st
 
 **Åtgärd.** `Header always unset Set-Cookie` och `Header unset Set-Cookie`. `--url` larmar om ett svar ändå sätter en kaka. En kaka som läggs till av en proxy framför Apache går inte att ta bort härifrån, men den upptäcks.
 
+**Återskapa.** Riggen lägger till två `Set-Cookie` i serverkonfigurationen, som ett webbhotell kan göra. `curl -sI $H $F/ | grep -ic set-cookie` ger 2 (sårbart), mot `$N` 0 (härdat). En kaka som en proxy framför Apache lägger till syns bara med `--url` mot den riktiga servern.
+
 ---
 
 ### F22 Felsvar kan mellanlagras
@@ -1275,7 +1474,9 @@ efter  F21  Set-Cookie från värdlagret kvar i svaret   0 st
 | | |
 |---|---|
 | Allvar | Info |
-| Plats | `.htaccess:118` |
+| Plats | `.htaccess`, avsnitt 5 |
+
+**Beskrivning.** Felsvaren (404, 405) hade ingen eller en kort cacheinstruktion. En webbläsare eller en cache framför servern kan då spara ett 404-svar, så att en sida som skapas senare fortsätter att visas som saknad, eller spara ett felsvar som framkallats med en ovanlig header.
 
 **PoC.** `server.sh`, rad F22.
 
@@ -1288,6 +1489,8 @@ Cache-Control på startsidan               max-age=0   max-age=0
 
 **Åtgärd.** `Header always set Cache-Control "no-store" "expr=%{REQUEST_STATUS} >= 400"`.
 
+**Återskapa.** `curl -sI $H $F/finns-inte | grep -i cache-control` ger ingenting (sårbart), mot `$N` `no-store` (härdat). Samma för 405 med `-X POST`. Startsidan ska ha kvar `max-age=0`. Prov: `server.sh` rad F22.
+
 ---
 
 ### F23 Verkningslösa `ErrorDocument`-rader
@@ -1295,7 +1498,7 @@ Cache-Control på startsidan               max-age=0   max-age=0
 | | |
 |---|---|
 | Allvar | Info |
-| Plats | `.htaccess:30–40` |
+| Plats | `.htaccess`, avsnitt 2 |
 
 **Beskrivning.** Mutationsprovet visade att flera `ErrorDocument`-rader från F05 kunde tas bort utan att något ändrades. Tre av dem kan aldrig ge den egna felsidan:
 
@@ -1306,7 +1509,11 @@ Cache-Control på startsidan               max-age=0   max-age=0
 | 501 | Metoden `FOO` | 405 | – | 405-regeln hinner före |
 | 400 | `GET /%` | 400 | Nej | Avgörs innan `.htaccess` läses |
 
+**PoC.** `mutation.py` tar bort varje `ErrorDocument`-rad och kör proven. Före åtgärd överlevde raderna för 412, 414 och 501, alltså utan att något prov märkte skillnaden. Koderna framkallas med anropen i tabellen; svaret saknar felsidans rubrik "Sidan hittades inte".
+
 **Åtgärd.** Raderna för 412, 414 och 501 är borttagna. 400 fanns före granskningen och står kvar. 401, 406, 415 och 503 går inte att framkalla och står kvar som skyddsnät, med en kommentar om att de inte är provade.
+
+**Återskapa.** `curl -s -o /dev/null -w '%{http_code}\n' $H -H 'If-Match: "x"' $N/robots.txt` ger 412 utan den egna felsidan, i båda versionerna. `-X FOO` ger 501 före och 405 efter. En adress på 9 000 tecken ger 414. `python3 docs/poc/mutation.py $RIGG` listar raderna som överlever; varje överlevare ska vara förklarad i `mutation.py`.
 
 ---
 
@@ -1330,6 +1537,8 @@ Funktionen var inte heller idempotent: 793 av 300 000 strängar gav ett annat re
 
 **Åtgärd.** Rensningen går på Unicode-kategori: `Cc`, `Zl` och `Zp` blir mellanslag; `Cf` och `Cs` tas bort, utom U+200C och U+200D. Uttrycken byggs med `new RegExp`, så att en webbläsare utan stöd för `\p{…}` faller tillbaka på en uppräknad lista i stället för att sluta läsa hela filen. Reservgrenen täcker BMP och är provad för sig (`RESERV=1`).
 
+**Återskapa.** `node docs/poc/fuzz_ren.mjs 214a46e 300000` (sårbart: 868 039 otillåtna tecken och 793 fall som inte är idempotenta) och `node docs/poc/fuzz_ren.mjs HEAD 300000` (härdat: 0 och 0). `RESERV=1` provar grenen utan stöd för `\p{…}`. Oraklet går på Unicode-kategori och kan användas för varje rensningsfunktion.
+
 ---
 
 ### R06 Publiceringskontrollen följde symboliska länkar
@@ -1341,13 +1550,17 @@ Funktionen var inte heller idempotent: 793 av 300 000 strängar gav ett annat re
 
 **Beskrivning.** `--katalog` läste målet för en symbolisk länk och jämförde dess innehåll. En länk i kopian av webbroten rapporterades som en vanlig fil.
 
-**PoC.**
+**PoC.** `verktyg.sh` lägger två symboliska länkar i en kopia av webbroten och kör `--katalog`. Före åtgärd jämfördes målens innehåll och länkarna syntes inte. Efter:
 
 ```
 LÄNK      mapp -> /etc
 LÄNK      bilder/ny.png -> /etc/passwd
 34 filer kontrollerade, 2 avvikelser.
 ```
+
+**Åtgärd.** `--katalog` går igenom kopian med `os.walk(followlinks=False)`, läser aldrig målet för en länk och rapporterar varje länk som `LÄNK`, oavsett vart den pekar.
+
+**Återskapa.** `sh docs/poc/verktyg.sh $(mktemp -d)` lägger en länk till `/etc` och en till `/etc/passwd` i kopian. Härdat: två rader `LÄNK`. För hand: `ln -s /etc/passwd KOPIA/bilder/x.png` och kör `--katalog KOPIA`.
 
 ---
 
@@ -1447,6 +1660,8 @@ K15  efter färgvärden utanför en samlad palett                        0
 
 **Åtgärd.** Alla färger står en gång, i en palett överst: `--ljus-*`, `--mork-*` och `--mork-papper-*`. Fem temablock (`:root` och `.pa-papper` i ljust läge, `.pa-marin`, och `:root` och `.pa-papper` i mörkt läge) sätter samma tretton variabler genom att peka på paletten. De fasta färgerna för hoppa-till-innehåll-länken och för textmarkeringen pekar också dit. Kontrollen `tema_lika` larmar om en färg skrivs utanför paletten eller ett tema saknar en variabel.
 
+**Återskapa.** `python3 docs/poc/kvalitet.py`, rad K15, räknar i `5b90882` (före) och HEAD (efter) och läser bara git. Utfallen före och efter står i PoC ovan. `--lokalt` (`tema_lika`) larmar om en färg skrivs utanför paletten.
+
 ---
 
 ### K16 Död kod efter att tjänstelistan slutade sorteras
@@ -1473,6 +1688,8 @@ K16  efter skript som läser data-t, lista-alla eller lista-rek        0
 ```
 
 **Åtgärd.** Reglerna, attributen och id:t är borttagna och kommentaren rättad. Stilavtrycket visar 0 skillnader.
+
+**Återskapa.** `python3 docs/poc/kvalitet.py`, rad K16, räknar i `5b90882` (före) och HEAD (efter) och läser bara git. Utfallen före och efter står i PoC ovan.
 
 ---
 
@@ -1508,6 +1725,8 @@ K17  efter huvudkommentaren nämner situationsväljaren / koden finns   False / 
 
 **Åtgärd.** En deklaration, en funktion `mejllank(amne, rader)` som bygger länken från en gemensam adress, rullberättelsens beskrivning flyttad in i dess egen kommentar, och ett filhuvud som räknar upp de tio delarna i ordning. Verifierat med `klientkod.mjs` (K05–K09), `policy_och_guide.mjs`, `fuzz_ren.mjs` och stilavtrycket.
 
+**Återskapa.** `python3 docs/poc/kvalitet.py`, rad K17, räknar i `5b90882` (före) och HEAD (efter) och läser bara git. Utfallen före och efter står i PoC ovan. Verifieras även med `klientkod.mjs` (K05–K09) och stilavtrycket.
+
 ---
 
 ### R07 Delningsmetadata saknas på sex artiklar
@@ -1530,6 +1749,8 @@ R07  efter indexerbara sidor utan og:description                      0 av 13
 ```
 
 **Åtgärd.** `og:title` tas från sidans `<h1>` och `og:description` från sidans `<meta name="description">`. I fem av de sex artiklarna är rubriken identisk med `<title>`. I Miljödata-artikeln är rubriken längre än `<title>`; `og:title` följer rubriken och `<title>` är orörd. Kontrollen `metadata` kräver sex taggar per indexerbar sida och att `canonical` pekar på sidans egen adress.
+
+**Återskapa.** `python3 docs/poc/kvalitet.py`, rad R07, räknar i `5b90882` (före) och HEAD (efter) och läser bara git. Utfallen före och efter står i PoC ovan. `--lokalt` (`metadata`) kräver taggarna på varje indexerbar sida.
 
 ---
 
@@ -1561,6 +1782,8 @@ R08  efter README: .githooks/ i listan över filer som inte laddas upp nämns: T
 ```
 
 **Åtgärd.** Avsnitten om brytpunkter, färger och publicering är omskrivna efter koden. Exakt vilka filer som ska laddas upp skriver verktyget ut med `--lista`, så att listan bara finns på ett ställe.
+
+**Återskapa.** `python3 docs/poc/kvalitet.py`, rad R08, räknar i `5b90882` (före) och HEAD (efter) och läser bara git. Utfallen före och efter står i PoC ovan.
 
 ---
 
@@ -1634,6 +1857,8 @@ R09  efter kontroller av dubbletter i publiceringskontrollen          5 av 5: la
 
 **Åtgärd.** Kontrollerna `lager_lika`, `tema_lika`, `situationer_lika`, `gemensamma_delar` och `metadata`. Den lokala delen, tidigare en funktion på drygt hundra rader, är nu tolv namngivna kontroller i `LOKALA_KONTROLLER`; en ny kontroll läggs till som en funktion i listan.
 
+**Återskapa.** `sh docs/poc/verktyg.sh $(mktemp -d)` planterar de tio felen i tabellen och kör både den nuvarande kontrollen och den från `5b90882`. Härdat: tio rader, en per fel. Sårbart: 0 avvikelser. Ett nytt slag av innehåll som står på flera ställen ska få en egen kontroll och ett eget planterat fel.
+
 ---
 
 ### R10 Kontrollen av dolda tecken byggde på en lista
@@ -1665,6 +1890,8 @@ Nya versionen larmar för det planterade tecknet (raden `TECKEN integritetspolic
 
 **Åtgärd.** Kontrollen går på Unicode-kategori: `Cc`, `Cf`, `Zl`, `Zp`, `Cs` och `Co`, utom tabb, radmatning och vagnretur. Kodpunkter för privat användning flaggas eftersom de visas som okända tecken och inte har någon användning i sajtens filer.
 
+**Återskapa.** `python3 docs/poc/kvalitet.py`, rad R10, räknar vilka av de osynliga kodpunkterna som kontrollen hittar. `verktyg.sh` planterar U+E0041 i en rubrik. För hand: `printf '<h1>\xf3\xa0\x81\x81</h1>' >> KOPIA/x.html` och kör `--lokalt`. Härdat: en rad `TECKEN`.
+
 ---
 
 ### R11 Två olika formuleringar i mejlen
@@ -1684,6 +1911,8 @@ R11  efter mejltexter: "Vi vill boka" / "Jag vill boka"               2 / 0
 ```
 
 **Åtgärd.** En formulering i båda mejlen, och i enhetsprovet.
+
+**Återskapa.** `python3 docs/poc/kvalitet.py`, rad R11, räknar i `5b90882` (före) och HEAD (efter) och läser bara git. Utfallen före och efter står i PoC ovan.
 
 ---
 
@@ -1800,6 +2029,8 @@ K18  efter ok  begränsning: kod i sidan läser och skriver sidan direkt      l�
 
 **Begränsning.** Rättningen tar bort händelsen som väg, inte förmågan. Kod som redan körs i sidan kan fortfarande läsa guidens svar och skriva i skissen direkt, vilket den sista raden i PoC visar. Det är samma gräns som för frysningen i K09, och skälet till att fyndet är satt till Info: rättningen är minsta möjliga yta och hindrar att en framtida egen eller inbäddad fil av misstag kopplar in sig på svaren, men den skyddar inte mot kod som redan har tagit sig in. Mot det skyddar CSP:ns `script-src 'self'` och kataloglåsningen (F20).
 
+**Återskapa.** I rigg B: `node docs/poc/prioriteringar_tillstand.mjs före 120` och `… efter 120`, del 2. Från konsolen: lägg en lyssnare på `document` för `kundsignal` och besvara guiden, och skicka en egen `CustomEvent('kundsignal', {detail: {skal: 'falsk text'}})`. Sårbart: lyssnaren hör svaret och texten visas i skissen. Härdat: ingen händelse skickas och den egna ignoreras.
+
 ---
 
 ### K19 Formkontrollen av datafilerna släppte igenom luckor, dubbla id och fel typer
@@ -1842,6 +2073,8 @@ Med frö 7 och 250 fall höll alla invarianter i den rättade koden.
 
 **Åtgärd.** Gemensamma hjälpfunktioner `text()`, `valfriText()` och `varje()`. `varje()` prövar varje plats i en lista, även en lucka. Alla tre datafilerna kontrolleras fullt: typer, att varje id förekommer en gång, och att allt som pekar på ett exempel pekar på ett som finns. Bryter en fil mot kraven används HTML-texten, eller döljs delen. Kraven står i datafilernas filhuvud (R12).
 
+**Återskapa.** I rigg B: `node docs/poc/prioriteringar_tillstand.mjs före 120` och `… efter 120`, del 3b, 3c och 4, och `… efter 250 7` med ett annat frö. För hand: lägg ett dubbelt kommatecken i en lista i en datafil (`[a, , c]`) och ladda sidan. Sårbart: halvt utbytt exempel eller ett svar utan text. Härdat: HTML-texten står kvar eller delen döljs.
+
 ---
 
 ### K20 Ett exempel kunde bli halvt utbytt när markup saknade en rad
@@ -1862,6 +2095,8 @@ K20  efter ok  raden C saknas i HTML, panel 4 öppnas                        HTM
 ```
 
 **Åtgärd.** Markupen kontrolleras innan något byts: alla fem rader med rubrik och celler, och alla fem punkter med bokstav. Saknas något används inte datafilen alls, och HTML står kvar.
+
+**Återskapa.** I rigg B: `prioriteringar_tillstand.mjs`, del 3. Servera startsidan utan en av skissens rader (till exempel raden med `data-a="c"`) och öppna panel 4. Sårbart: fyra rader byts och den femte står kvar från förra exemplet. Härdat: inget byts, och listan "Exempel för" döljs.
 
 ---
 
@@ -1885,6 +2120,8 @@ K22  efter ok  verkligt fel i ändringen under en övergång                   s
 ```
 
 **Åtgärd.** `flytta()` tar hand om `ready` och `finished`. Ett avvisat `updateCallbackDone` med något annat än `AbortError`, alltså ett fel i själva ändringen, skrivs fortfarande till konsolen. Del 5b visar det: före rättningen syntes det injicerade felet som ett ofångat undantag, efter som ett loggat fel.
+
+**Återskapa.** I rigg B: `prioriteringar_tillstand.mjs`, del 5 och 5b, kör arton byten utan väntan med övergångarna påslagna och räknar ohanterade fel (5–6 före, 0 efter). Del 5b lägger ett fel i själva ändringen och kontrollerar att det fortfarande syns i konsolen.
 
 ---
 
@@ -1930,6 +2167,8 @@ Raden `CLOBBER` är den nya kontrollen. Raderna om skissen, rad A, punkt A, båd
 
 **Åtgärd.** `dom_clobbering()` jämför varje `id` och `name` på alla sidor med de namn skripten läser (`window.x`, `document.x` och globala konstanter på översta nivån) och med en fast lista över namn som alltid ska vara fria. Lokala namn räknas inte, eftersom ett element inte kan skugga dem.
 
+**Återskapa.** `sh docs/poc/verktyg.sh $(mktemp -d)` planterar `<span id="PRIORITERINGAR">` i startsidan. Härdat: raden `CLOBBER` från `--lokalt`. För hand i webbläsaren: lägg ett element med `id` lika med ett globalt namn som skripten läser och kontrollera att skriptet inte tar elementet för datan.
+
 ---
 
 ### R12 Dokumentation som ASVS 5.0 kräver saknades
@@ -1945,6 +2184,15 @@ Raden `CLOBBER` är den nya kontrollen. Raderna om skissen, rad A, punkt A, båd
 - **Formkraven på datafilerna (2.1.1).** Vilka regler `main.js` ställer på datan stod bara i koden.
 - **Webbläsarstöd (3.1.1, 3.7.5).** Vilka webbläsarfunktioner sajten använder, och hur den beter sig utan dem.
 
+**PoC.** En dokumentationsbrist, så provet är att texten finns:
+
+```
+                                                         före (a712134)   efter
+"Formkrav" i filhuvudet, nis2-regler.js                  0                1
+"Formkrav" i filhuvudet, situationer.js, prioriteringar  0 / 0            1 / 1
+README-avsnittet "Webbläsarstöd och reservbeteende"      0                1
+```
+
 **Åtgärd.**
 
 - **Formkraven** står i varje datafils filhuvud, tillsammans med vad som händer när en fil bryter mot dem.
@@ -1955,6 +2203,8 @@ K21  efter ok  utan JavaScript                                              pane
 ```
 
 Reservbeteendet utan `IntersectionObserver` är beskrivet men inte provat; det står så i README och i avsnitt 2.3.
+
+**Återskapa.** `git show a712134:js/nis2-regler.js | grep -c Formkrav` ger 0 och `grep -c Formkrav js/nis2-regler.js` ger 1; samma för de två andra datafilerna och README-rubriken. Beteendet utan JavaScript provas i rigg B med `prioriteringar_tillstand.mjs`, del 6 (K21).
 
 ---
 
@@ -2118,15 +2368,26 @@ efter  W4  /index.html/x.css                 404
 
 **Åtgärd.** `AcceptPathInfo Off` i `.htaccess`. Direktivet är tillåtet i `.htaccess` (`AllowOverride FileInfo`).
 
+**Återskapa.** Riggen har `AcceptPathInfo On` i katalogen, som ett tillåtande webbhotell. `curl -s -o /dev/null -w '%{http_code} %{content_type}\n' $H $F/index.html/x.css` ger `200 text/html` (sårbart), mot `$N` 404 (härdat). `python3 docs/poc/wstg.py 8791 | grep '^W4'` provar tio varianter.
+
 #### Ö5 DMARC-policyn släpper igenom förfalskad e-post
 
-`_dmarc.portalcs.se` har `p=none`. Mottagarna gör då kontrollen och skickar rapport, men levererar e-post som inte klarar SPF eller DKIM ändå. En angripare kan alltså skicka e-post med avsändaren info@portalcs.se till era kunder (ATT&CK T1566 Phishing och T1684.002 Email Spoofing, CAPEC-98 Phishing). För en säkerhetskonsult är det den mest trovärdiga vägen in hos kunderna, och den går inte att stänga i koden.
+**Beskrivning.** `_dmarc.portalcs.se` har `p=none`. Mottagarna gör då kontrollen och skickar rapport, men levererar e-post som inte klarar SPF eller DKIM ändå. En angripare kan alltså skicka e-post med avsändaren info@portalcs.se till era kunder (ATT&CK T1566 Phishing och T1684.002 Email Spoofing, CAPEC-98 Phishing). För en säkerhetskonsult är det den mest trovärdiga vägen in hos kunderna, och den går inte att stänga i koden.
+
+**PoC.** DNS över HTTPS, ingen kontakt med webbservern (10.2):
+
+```sh
+curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=_dmarc.portalcs.se&type=TXT'
+# "v=DMARC1; p=none; adkim=s; aspf=s; rua=…; ruf=…"
+```
 
 **Åtgärd hos ägaren, i Loopias DNS.** Läs först rapporterna som kommer till `rua`-adressen i några veckor och se efter att all legitim e-post kommer från Proton. Höj sedan till `p=quarantine` och därefter `p=reject`. `adkim=s` och `aspf=s` kan stå kvar. Lägg gärna till `sp=reject`, så att subdomäner som inte skickar e-post inte heller kan förfalskas.
 
+**Återskapa.** Kör frågan ovan för domänen. `p=none` eller ingen post är fyndet; `p=quarantine` eller `p=reject` är härdat. Ett skarpt prov (ett förfalskat mejl till en egen brevlåda hos en annan leverantör) görs bara med ägarens beslut.
+
 #### Ö6 CAA-post saknas
 
-Utan CAA får vilken utfärdare som helst utfärda ett certifikat för portalcs.se. Ett felutfärdat certifikat, efter social manipulation av en utfärdare eller ett kapat konto, kan användas för att avlyssna trafiken (ATT&CK T1608.003 Install Digital Certificate, T1557 Adversary-in-the-Middle). HSTS och DNSSEC skyddar inte mot ett certifikat som webbläsaren litar på.
+**Beskrivning.** Utan CAA får vilken utfärdare som helst utfärda ett certifikat för portalcs.se. Ett felutfärdat certifikat, efter social manipulation av en utfärdare eller ett kapat konto, kan användas för att avlyssna trafiken (ATT&CK T1608.003 Install Digital Certificate, T1557 Adversary-in-the-Middle). HSTS och DNSSEC skyddar inte mot ett certifikat som webbläsaren litar på.
 
 **Åtgärd hos ägaren, i Loopias DNS.** Utfärdaren är bekräftad: Loopia använder Let's Encrypt (ägaren 2026-11-30, och Certificate Transparency visar bara Let's Encrypt). Inga wildcard-certifikat har utfärdats. Lägg till tre poster på `portalcs.se`:
 
@@ -2138,9 +2399,15 @@ portalcs.se.  CAA  0 iodef     "mailto:info@portalcs.se"
 
 `issue` gäller även `www.portalcs.se` och framtida subdomäner, eftersom CAA ärvs uppåt i namnträdet. `issuewild ";"` förbjuder wildcard-certifikat helt. Byter Loopia utfärdare slutar förnyelsen att fungera, och med HSTS i ett år blir sajten då oåtkomlig när certifikatet går ut. Kontrollera därför efter nästa förnyelse (de nuvarande certifikaten gäller till 2027-01-22) att ett nytt certifikat har kommit, till exempel i Cert Spotter. Behöver en subdomän längre fram en annan utfärdare, får den en egen CAA-post.
 
+**PoC och återskapa.** `curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=portalcs.se&type=CAA'` ger inget `Answer`. Härdat: tre poster enligt ovan. Kontrollera även `www` och varje subdomän, eftersom en egen post där har företräde.
+
 #### Ö7 MTA-STS och TLS-RPT saknas (info)
 
-Utan MTA-STS kan en angripare i nätet mellan en avsändare och Proton ta bort STARTTLS, så att e-post till info@portalcs.se går okrypterad (T1557). Proton har sin egen transportkryptering, men policyn är det som får avsändarna att vägra okrypterad leverans. Ta reda på om Proton stöder MTA-STS för egna domäner. MTA-STS kräver en policyfil över HTTPS på `mta-sts.portalcs.se`, alltså en subdomän. **Ägaren har beslutat att avvakta (2026-11-30).**
+**Beskrivning.** Utan MTA-STS kan en angripare i nätet mellan en avsändare och Proton ta bort STARTTLS, så att e-post till info@portalcs.se går okrypterad (T1557). Proton har sin egen transportkryptering, men policyn är det som får avsändarna att vägra okrypterad leverans. Ta reda på om Proton stöder MTA-STS för egna domäner. MTA-STS kräver en policyfil över HTTPS på `mta-sts.portalcs.se`, alltså en subdomän. **Ägaren har beslutat att avvakta (2026-11-30).**
+
+**PoC och återskapa.** TXT-frågor (DNS över HTTPS, som för Ö5) för `_mta-sts.portalcs.se` och `_smtp._tls.portalcs.se` ger inget svar. Härdat: `v=STSv1; id=…` respektive `v=TLSRPTv1; rua=mailto:…`, och policyfilen på `https://mta-sts.portalcs.se/.well-known/mta-sts.txt`.
+
+**Åtgärd.** Ta upp igen när subdomänerna finns och Protons stöd är bekräftat.
 
 ### 10.5 Hotmodell
 
@@ -2238,6 +2505,8 @@ efter  W9  /config.json            404
 
 **Åtgärd.** En lista över tillåtna ändelser i `mod_rewrite`: befintliga filer som inte slutar på `html`, `css`, `js`, `svg`, `png`, `ico`, `txt`, `xml` eller `webmanifest` ger 404. Spärrlistorna står kvar som eget lager. `--lokalt` kontrollerar att varje publik fil har en tillåten ändelse, så att en ny filtyp inte försvinner efter uppladdning. Listan har ingen reserv i `mod_alias`, eftersom `mod_alias` inte kan se om en fil finns. Utan `mod_rewrite` gäller bara spärrlistorna.
 
+**Återskapa.** `forbered.sh` planterar `config.json`, `export.csv`, `id_rsa` och `js/installningar.inc`. `for f in config.json export.csv id_rsa js/installningar.inc; do curl -s -o /dev/null -w "$f %{http_code}\n" $H $F/$f; done` ger 200 (sårbart), mot `$N` 404 (härdat). Utan mod_rewrite (`$NU`) serveras de fortfarande, eftersom listan saknar reserv. `wstg.py`, grupp W9.
+
 ### F26 Apache läser ett nytt anrop ur kroppen när Transfer-Encoding är vikt
 
 | | |
@@ -2258,11 +2527,17 @@ före   W7  TE vikt på två rader    200 200   (robots.txt besvarades ur kroppe
 efter  W7  TE vikt på två rader    400
 ```
 
-**Åtgärd.** GET och HEAD har aldrig en kropp. Ett anrop med `Transfer-Encoding` eller `Content-Length` över noll besvaras med 400, och vid 400 stänger Apache förbindelsen. Regeln står i `mod_rewrite`, och som reserv i ett `<If>`-block med `RedirectMatch 400`. `<If>` hör till Apaches kärna och fungerar utan `mod_rewrite`. Mutationsprovet skickar anrop med kropp till alla tre lagren.
+**Åtgärd.** GET och HEAD har aldrig en kropp. Ett anrop med `Transfer-Encoding` eller `Content-Length` över noll besvaras med 400, och vid 400 stänger Apache förbindelsen. Regeln står i `mod_rewrite`, och som reserv i ett `<If>`-block med `RedirectMatch 400`. `<If>` hör till Apaches kärna och fungerar utan `mod_rewrite`. Mutationsprovet skickar anrop med kropp till alla tre lagren. En ny omdirigering i reservlagret måste stå efter `<If>`-blocket; annars svarar den före 400-regeln (se avsnitt 6, 2026-12-01).
+
+**Återskapa.** `python3 docs/poc/wstg.py 8790 | grep 'vikt'` ger `W7 … FEL  TE vikt på två rader  200 200`: robots.txt besvarades ur kroppen (sårbart). Mot 8791, 8891 och 8991: `400` (härdat, i alla tre lagren). Anropet är `GET` med `Transfer-Encoding:` och `chunked` på nästa rad (obs-fold), kroppen `0` och därefter ett helt anrop efter `/robots.txt`. Kör W7 efter varje ändring av omdirigeringar i `.htaccess` (avsnitt 6, 2026-12-01).
 
 ### Ö8 `portalcs.com` är registrerad av någon annan
 
-Av femton liknande domäner är `portalcs.com` registrerad, med namnservrar hos `dns-redirect.com`. Den ser parkerad ut. Den går att använda för e-post eller en falsk sajt i ert namn (ATT&CK T1583.001 Domains, scenario S1). `portalcybersecurity.se` ligger hos Loopia, och den förutsätts vara er. Övriga tretton är lediga: `.nu`, `.eu`, `.net`, `.org`, `.io`, `.dk`, `.no`, `.co`, `portal-cs.se`, `portalcybersecurity.com`, `portalcybersecurity.nu`, `portaics.se` och `porta1cs.se`. Åtgärd: bevaka `portalcs.com` (DNS och Certificate Transparency), och överväg att registrera de närmaste lediga.
+**Beskrivning.** Av femton liknande domäner är `portalcs.com` registrerad, med namnservrar hos `dns-redirect.com`. Den ser parkerad ut. Den går att använda för e-post eller en falsk sajt i ert namn (ATT&CK T1583.001 Domains, scenario S1). `portalcybersecurity.se` ligger hos Loopia, och den förutsätts vara er. Övriga tretton är lediga: `.nu`, `.eu`, `.net`, `.org`, `.io`, `.dk`, `.no`, `.co`, `portal-cs.se`, `portalcybersecurity.com`, `portalcybersecurity.nu`, `portaics.se` och `porta1cs.se`.
+
+**PoC och återskapa.** NS-fråga per variant (DNS över HTTPS, som för Ö5): ett svar betyder att domänen är registrerad, `NXDOMAIN` att den är ledig. För `portalcs.com` pekar svaret på `dns-redirect.com`. Bevakningen görs på samma sätt, och med Certificate Transparency (Cert Spotter) för certifikat som utfärdas för domänen.
+
+**Åtgärd.** Bevaka `portalcs.com` (DNS och Certificate Transparency), och överväg att registrera de närmaste lediga.
 
 ### Övriga kontroller utan anmärkning
 
