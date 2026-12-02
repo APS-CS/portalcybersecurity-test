@@ -153,7 +153,9 @@ if (window.top !== window.self) {
           return u && u.om && typeof u.om === 'object' && text(u.status) && valfriText(u.vidare) && valfriText(u.förklaring) && valfriText(u.förbehåll)
             && (u.punkter === null || u.punkter === undefined || varje(u.punkter, text));
         })
-        || !text(R.förbehåll) || !text(R.vidare_text) || !text(R.punkter_text)) { return; }
+        || !text(R.förbehåll) || !text(R.vidare_text)
+        /* Inledningen till listan behövs bara om något svar har en lista. */
+        || (R.utfall.some(function (u) { return u.punkter; }) && !text(R.punkter_text))) { return; }
 
     function el(tagg, klass, innehall) {
       var n = document.createElement(tagg);

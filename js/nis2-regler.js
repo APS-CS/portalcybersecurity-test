@@ -21,7 +21,8 @@
      eller null, och punkter som en icke-tom lista med text utan luckor
      eller null. Ett förbehåll i en utfallspost ersätter det allmänna;
      det används där lagen säger att verksamheten omfattas.
-   - förbehåll, vidare_text och punkter_text: text
+   - förbehåll och vidare_text: text
+   - punkter_text: text, om något utfall har punkter
    Ett dubbelt kommatecken i en lista ([a, , b]) räknas som en lucka.
 
    Källor:
