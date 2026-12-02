@@ -824,7 +824,8 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
 @media (max-width: 900px) { .guide-fragor { grid-template-columns: minmax(0, 1fr); } }
 .guide-svar { margin-top: 1.5rem; border-left: 4px solid var(--mark); padding: .25rem 0 .25rem 1.25rem; min-height: 5.5rem; }
 .guide-svar p { margin: 0 0 .5rem; }
-.guide .guide-status { font-family: var(--font-display); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem); line-height: 1.15; color: var(--ink); }
+/* Svaret är en hel mening, därför mindre än en rubrik; förklaringen står under. */
+.guide .guide-status { font-family: var(--font-display); font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem); line-height: 1.2; color: var(--ink); }
 .guide .guide-utkast { font-size: .875rem; font-weight: 600; color: var(--accent); }
 .guide-vidare, .skiss-byt {
   font: inherit; font-weight: 600; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer;

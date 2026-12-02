@@ -1294,6 +1294,7 @@ Följder:
 
 | Fel | Följd | Rättat |
 |---|---|---|
+| När guidens svar fick en förklaring står varje utfall i `nis2-regler.js` på två rader. Del 3c i `prioriteringar_tillstand.mjs` tog bort den första posten med ett mönster som bara klarade en rad, och förvanskningen gav i stället ogiltig JavaScript. | Två K19-rader föll av fel skäl ("Unexpected token"), och provet prövade inte längre luckan i listan. | Mönstret matchar posten oberoende av radbrytningar. Före-varianten visar åter felen i den gamla koden (ofångat fel, tomt svar), efter-varianten att guiden döljs. |
 | Tre rader i skissens exempel byttes på ägarens begäran, bland dem "Köpt övervakning dygnet runt", som nu heter "Övervakning dygnet runt" som i incidentexemplet. `prioriteringar.mjs` letade efter den gamla texten på tre ställen. `prioriteringar_tillstand.mjs` (K20) räknade varje incidentnamn i tabellen som tecken på ett halvt utbytt exempel; när ett namn finns i båda exemplen gav det falskt larm, trots att HTML stod kvar orörd. | Två webbläsarprov föll utan att sidan var fel. | `prioriteringar.mjs` letar efter den nya texten. K20 räknar bara namn som finns i incidentexemplet men inte i standardexemplet. |
 | Samtidigt upptäckt: K20:s negativa kontroll (koden före åtgärd) visade "annat:" i stället för "HALVT UTBYTT" sedan `5ea9e7b`, eftersom den gamla koden sätter en bokstav före namnet ("A. Kontaktlista") och provet jämförde hela texten. | Före-raden visade inte längre felet. Provet slog ändå inte larm, eftersom före-varianten alltid godkänns. | Bokstaven tas bort innan namnen jämförs. Före-raden visar "HALVT UTBYTT" igen och efter-raden "HTML står kvar". |
 
@@ -1641,7 +1642,7 @@ LÄNK      bilder/ny.png -> /etc/passwd
 
 | Prov | Resultat |
 |---|---|
-| NIS2-guidens alla 171 svarskombinationer (`policy_och_guide.mjs`, K14) | Varje svar är ett av de fyra tillåtna och har förbehållstexten. Inget svar är tomt. Fördelning: Behöver bedömas 59, Sannolikt viktig 66, Sannolikt väsentlig 24, Sannolikt inte direkt omfattad 22. |
+| NIS2-guidens alla 171 svarskombinationer (`policy_och_guide.mjs`, K14) | Varje svar är ett av de fyra tillåtna och har förbehållstexten. Inget svar är tomt. Fördelning: Behöver bedömas 59, Sannolikt viktig 66, Sannolikt väsentlig 24, Sannolikt inte direkt omfattad 22. Efter ändringen av svaren 2026-12-02: går inte att avgöra 41, myndighet 9, kommun eller region 9 (3 väsentliga, 6 viktiga), sannolikt viktig 66, sannolikt väsentlig 24, sannolikt inte 22. |
 | Innehållsförhandling (MultiViews) påslagen | Kringgår inte spärrarna: `/x`, `/nyckel`, `/conf` och `/README` ger 404. |
 | De ordinarie proven F01–F16 och klientproven | Oförändrade utfall efter ändringarna. |
 | `--url` mot den lokala servern | Rapporterar endast F03 och den lokala serverns versionssträng. |

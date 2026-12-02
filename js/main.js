@@ -137,9 +137,9 @@ if (window.top !== window.self) {
   });
 
   /* ---------- NIS2-guiden (panel 1) ----------
-     Tre frågor ger en fingervisning ur js/nis2-regler.js. Guiden ger
-     aldrig ett besked: svaret är alltid "sannolikt" eller "behöver
-     bedömas". Ingenting skickas eller sparas. */
+     Tre frågor ger en fingervisning ur js/nis2-regler.js. Svaret är en
+     rubrik och en kort förklaring; vad guiden svarar, och varför, står i
+     datafilen. Ingenting skickas eller sparas. */
   modul(function () {
     var plats = document.getElementById('nis2-guide');
     if (!plats || typeof NIS2_REGLER === 'undefined' || !NIS2_REGLER) { return; }
@@ -150,7 +150,7 @@ if (window.top !== window.self) {
     if (!varje(R.sektorer, function (x) { return idOchEtikett(x) && valfriText(x.tillsyn); })
         || !varje(R.storlek, idOchEtikett)
         || !varje(R.utfall, function (u) {
-          return u && u.om && typeof u.om === 'object' && text(u.status) && valfriText(u.vidare);
+          return u && u.om && typeof u.om === 'object' && text(u.status) && valfriText(u.vidare) && valfriText(u.förklaring) && valfriText(u.förbehåll);
         })
         || !text(R.förbehåll) || !text(R.vidare_text)) { return; }
 
@@ -192,7 +192,7 @@ if (window.top !== window.self) {
         }
         if (ok) { return R.utfall[i]; }
       }
-      return { status: 'Behöver bedömas' };
+      return { status: 'Det går inte att avgöra med de här frågorna' };
     }
 
     function visa() {
@@ -201,8 +201,9 @@ if (window.top !== window.self) {
       R.sektorer.forEach(function (x) { if (x.id === sektor.val.value) { sek = x; } });
       var u = utfall({ sektor: sektor.val.value, storlek: storlek.val.value, koncern: koncern.val.value, bilaga: sek ? sek.bilaga : null });
       var delar = [el('p', 'guide-status', u.status)];
+      if (u.förklaring) { delar.push(el('p', 'guide-forklaring', u.förklaring)); }
       if (sek && sek.tillsyn && !u.vidare) { delar.push(el('p', '', 'Tillsynsmyndighet: ' + sek.tillsyn)); }
-      delar.push(el('p', 'guide-forbehall', R.förbehåll));
+      delar.push(el('p', 'guide-forbehall', u.förbehåll || R.förbehåll));
       if (R.verifierad !== true) { delar.push(el('p', 'guide-utkast', 'Utkast: reglerna i guiden är inte slutkontrollerade.')); }
       if (u.vidare) {
         var vidare = el('button', 'guide-vidare', R.vidare_text);
@@ -217,7 +218,7 @@ if (window.top !== window.self) {
         delar.push(vidare);
       }
       svar.replaceChildren.apply(svar, delar);
-      /* Skissen under Arbetssätt följer svaret: "inte direkt omfattad" ger
+      /* Skissen under Arbetssätt följer svaret: "omfattas sannolikt inte" ger
          exemplet för leverantörer som får krav, allt annat exemplet för lagen. */
       meddela({ val: u.vidare || 'val-1', skal: 'Visas eftersom NIS2-guiden svarade ”' + u.status + '”.' });
     }

@@ -2,8 +2,11 @@
    NIS2-GUIDEN — REGLER
    =================================================================
    Underlag till de tre frågorna i panelen "Vi kan beröras av NIS2".
-   Guiden ger aldrig ett besked. Den svarar bara "sannolikt" eller
-   "behöver bedömas", och verksamhetsutövaren bedömer själv.
+   Guiden ger ingen bedömning av den enskilda verksamheten. Den svarar
+   "sannolikt" eller att det inte går att avgöra, och verksamhetsutövaren
+   bedömer själv. Undantaget är kommuner och regioner, som omfattas
+   direkt av lagen (3 § 2 p.); där svarar guiden "Ni omfattas".
+   Varje svar har en kort förklaring som visas under rubriken.
 
    Sätt verifierad till false om reglerna ändras och inte har setts
    över på nytt. Guiden visar då en utkastrad.
@@ -13,19 +16,24 @@
    - sektorer och storlek: icke-tomma listor utan luckor, varje post
      med id och etikett som text, sektorer med tillsyn som text eller null
    - utfall: icke-tom lista utan luckor, varje post med om (ett objekt)
-     och status (text), och vidare som text eller null
+     och status (text), och förklaring, förbehåll och vidare som text
+     eller null. Ett förbehåll i en utfallspost ersätter det allmänna;
+     det används där lagen säger att verksamheten omfattas.
    - förbehåll och vidare_text: text
    Ett dubbelt kommatecken i en lista ([a, , b]) räknas som en lucka.
 
    Källor:
-   - Cybersäkerhetslag (2025:1506) 2 § 13, 3–9 §§
+   - Cybersäkerhetslag (2025:1506) 2 § 13, 3–9 §§; 3, 8, 9, 12 och
+     14 §§ lästa 2026-12-02 i lagen.nu:s återgivning, inte i SFS
    - Cybersäkerhetsförordning (2025:1507) 7–9 §§
    - Kommissionens rekommendation 2003/361/EG, bilagan artikel 2 och 3
    - NIS 2-direktivet (2022/2555), bilaga I och II
    ================================================================= */
 const NIS2_REGLER = {
-  verifierad: true,
-  lästes: "2026-11-15",
+  /* false sedan 2026-12-02: svaren för kommuner, regioner och statliga
+     myndigheter är ändrade och inte avstämda mot SFS av innehavaren. */
+  verifierad: false,
+  lästes: "2026-12-02",
 
   /* Storlek enligt 2003/361/EG artikel 2. Lagen räknar bort artikel 3.4
      (offentlig kontroll). Medelstort: färre än 250 anställda och högst
@@ -67,24 +75,36 @@ const NIS2_REGLER = {
 
   /* Utfall. Ordningen avgör: den första regel som stämmer gäller.
      koncern: "ja" betyder att företaget ingår i en koncern, och då
-     räknas anknutna företag samman (2003/361/EG artikel 3). Statliga
-     myndigheter och kommuner omfattas oavsett storlek (3 §), men
-     vilka som omfattas avgörs av lag och förordning, så de ger
-     "Behöver bedömas". */
+     räknas anknutna företag samman (2003/361/EG artikel 3).
+     Kommuner och regioner omfattas oavsett storlek (3 § 2 p.); de är
+     väsentliga om de är större än ett medelstort företag, annars viktiga
+     (9 §). Statliga myndigheter omfattas bara om de fattar beslut om
+     rörlighet över gränserna (3 §) eller pekas ut av regeringen (8 §),
+     och flera är undantagna (12 och 14 §§); de som omfattas är
+     väsentliga (9 §). Därför "Det beror på vilken myndighet ni är". */
   utfall: [
-    { om: { sektor: "osaker" },                                   status: "Behöver bedömas" },
-    { om: { sektor: "offentlig" },                                status: "Behöver bedömas" },
-    { om: { sektor: "kommun" },                                   status: "Behöver bedömas" },
-    { om: { koncern: "ja", storlek: "liten" },                    status: "Behöver bedömas" },
-    { om: { koncern: "osaker", storlek: "liten" },                status: "Behöver bedömas" },
-    { om: { sektor: "ingen" },                                    status: "Sannolikt inte direkt omfattad", vidare: "val-2" },
-    { om: { storlek: "liten" },                                   status: "Sannolikt inte direkt omfattad", vidare: "val-2" },
-    { om: { bilaga: 1, storlek: "stor" },                         status: "Sannolikt väsentlig" },
-    { om: { bilaga: 1, storlek: "medelstor" },                    status: "Sannolikt viktig" },
-    { om: { bilaga: 2 },                                          status: "Sannolikt viktig" }
+    { om: { sektor: "osaker" }, status: "Det går inte att avgöra med de här frågorna",
+      förklaring: "Ta först reda på vilken sektor er verksamhet hör till." },
+    { om: { sektor: "offentlig" }, status: "Det beror på vilken myndighet ni är",
+      förklaring: "Lagen gäller myndigheter som fattar beslut om rörlighet över gränserna och de myndigheter som regeringen bestämmer. De som omfattas är väsentliga. Domstolar, myndigheter under riksdagen och brottsbekämpande myndigheter är undantagna." },
+    { om: { sektor: "kommun", storlek: "stor" }, status: "Ni omfattas, som väsentlig verksamhetsutövare",
+      förklaring: "Kommuner och regioner omfattas alltid. Större än ett medelstort företag ger väsentlig.",
+      förbehåll: "Det här är en fingervisning, inte ett besked. Vilka delar av verksamheten som omfattas behöver ni bedöma själva." },
+    { om: { sektor: "kommun" }, status: "Ni omfattas, som viktig verksamhetsutövare",
+      förklaring: "Kommuner och regioner omfattas alltid. Är verksamheten större än ett medelstort företag blir den i stället väsentlig.",
+      förbehåll: "Det här är en fingervisning, inte ett besked. Vilka delar av verksamheten som omfattas behöver ni bedöma själva." },
+    { om: { koncern: "ja", storlek: "liten" }, status: "Det går inte att avgöra med de här frågorna",
+      förklaring: "I en koncern räknas bolagen samman, så verksamheten kan räknas som större än den är." },
+    { om: { koncern: "osaker", storlek: "liten" }, status: "Det går inte att avgöra med de här frågorna",
+      förklaring: "I en koncern räknas bolagen samman, så verksamheten kan räknas som större än den är." },
+    { om: { sektor: "ingen" }, status: "Ni omfattas sannolikt inte av lagen", vidare: "val-2" },
+    { om: { storlek: "liten" }, status: "Ni omfattas sannolikt inte av lagen", vidare: "val-2" },
+    { om: { bilaga: 1, storlek: "stor" }, status: "Ni omfattas sannolikt, som väsentlig verksamhetsutövare", förklaring: "Samma krav som för viktiga, men tillsynen är planerad och återkommande och sanktionsavgifterna kan bli högre." },
+    { om: { bilaga: 1, storlek: "medelstor" }, status: "Ni omfattas sannolikt, som viktig verksamhetsutövare", förklaring: "Samma krav som för väsentliga, men tillsyn sker främst när något har hänt, till exempel efter en incident." },
+    { om: { bilaga: 2 }, status: "Ni omfattas sannolikt, som viktig verksamhetsutövare", förklaring: "Samma krav som för väsentliga, men tillsyn sker främst när något har hänt, till exempel efter en incident." }
   ],
 
-  /* Står alltid under resultatet. */
+  /* Står under resultatet, utom där utfallet har ett eget förbehåll. */
   förbehåll: "Det här är en fingervisning, inte ett besked. Verksamhetsutövaren bedömer själv om lagen gäller. Vissa verksamheter omfattas oavsett storlek.",
   vidare_text: "Men era kunder kan ställa krav."
 };

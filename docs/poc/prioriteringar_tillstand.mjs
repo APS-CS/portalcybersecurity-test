@@ -163,7 +163,7 @@ function konsekvent(s, ex, sort) {
     }, [a, b, c]);
     const s = await las(page); antal++;
     const status = await page.evaluate(() => document.querySelector('.guide-status')?.textContent || '');
-    const mal = DATA.från_val[status.startsWith('Sannolikt inte direkt omfattad') ? 'val-2' : 'val-1'];
+    const mal = DATA.från_val[status.startsWith('Ni omfattas sannolikt inte') ? 'val-2' : 'val-1'];
     if (s.profil !== mal) brott.push(`${a}/${b}/${c} "${status}" gav ${s.profil}, väntat ${mal}`);
     else if (!s.anpassat.includes(`NIS2-guiden svarade ”${status}”`)) brott.push(`${a}/${b}/${c}: skälet saknas`);
   }
@@ -248,8 +248,10 @@ function konsekvent(s, ex, sort) {
 {
   const N = fs.readFileSync(ROT + 'js/nis2-regler.js', 'utf8'), SIT = fs.readFileSync(ROT + 'js/situationer.js', 'utf8');
   for (const [namn, fil, kropp] of [
-    ['nis2-regler.js: lucka i utfall', 'js/nis2-regler.js', N.replace(/(utfall: \[\s*)(\{[^\n]*\},)/, '$1 ,')],
-    ['nis2-regler.js: en utfallspost är en sträng', 'js/nis2-regler.js', N.replace(/(utfall: \[\s*)(\{[^\n]*\},)/, '$1"x",')],
+    // Första utfallsposten, även när den står på flera rader: ett objekt
+    // med ett inre om-objekt och utan fler klamrar.
+    ['nis2-regler.js: lucka i utfall', 'js/nis2-regler.js', N.replace(/(utfall: \[\s*)(\{ om: \{[^}]*\}[^{}]*\},)/, '$1 ,')],
+    ['nis2-regler.js: en utfallspost är en sträng', 'js/nis2-regler.js', N.replace(/(utfall: \[\s*)(\{ om: \{[^}]*\}[^{}]*\},)/, '$1"x",')],
     ['situationer.js: lucka först i listan', 'js/situationer.js', SIT.replace(/const SITUATIONER = \[\s*/, 'const SITUATIONER = [ , ')],
   ]) {
     const ctx = await browser.newContext(); const page = await ctx.newPage(); const logg = [];

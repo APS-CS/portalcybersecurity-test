@@ -302,6 +302,18 @@ originaltext. Inte lästa: föreskrifter om ytterligare kriterier för när en
 verksamhet omfattas och är väsentlig (troligen MCFFS 2026:1), och uppdelningen
 mellan de sex länsstyrelserna.
 
+2026-12-02 ändrades svaren på ägarens begäran. Rubrikerna är hela meningar
+("Ni omfattas sannolikt, som viktig verksamhetsutövare") med en kort
+förklaring under. Kommuner och regioner svarar "Ni omfattas", väsentlig om
+de är stora och annars viktig, i stället för "Behöver bedömas". Statliga
+myndigheter svarar "Det beror på vilken myndighet ni är", med lagens
+avgränsning. Där svaret är säkert (kommuner och regioner) har utfallet ett eget
+förbehåll: "Vilka delar av verksamheten som omfattas behöver ni bedöma själva."
+Underlaget är cybersäkerhetslagen 3, 8, 9, 12 och 14 §§ i
+lagen.nu:s återgivning, inte i SFS. Därför är `verifierad` satt till `false`
+och guiden visar en utkastrad, tills innehavaren har stämt av paragraferna mot
+SFS 2025:1506 och satt tillbaka `true`.
+
 **Exemplen i "Det viktigaste först" (`js/prioriteringar.js`).** Fem exempel
 togs fram av en AI-assistent 2026-11-16 och är inte godkända av innehavaren.
 Effekt och kostnad är bedömningar, inte mätvärden. Raderna som återger krav

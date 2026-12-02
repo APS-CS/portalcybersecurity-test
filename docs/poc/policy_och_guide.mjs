@@ -84,8 +84,10 @@ for (const [variant, csp] of [['före', policyer[0]], ['efter', policyer.join(',
   const u = await page.evaluate(() => {
     const val = id => [...document.getElementById(id).options].map(o => o.value).filter(Boolean);
     const satt = (id, v) => { const s = document.getElementById(id); s.value = v; s.dispatchEvent(new Event('change')); };
-    const TILLATNA = new Set(['Behöver bedömas', 'Sannolikt inte direkt omfattad', 'Sannolikt väsentlig', 'Sannolikt viktig']);
-    const res = { antal: 0, statusar: {}, utanForbehall: 0, otillatna: [], tomma: 0 };
+    const TILLATNA = new Set(['Det går inte att avgöra med de här frågorna', 'Det beror på vilken myndighet ni är', 'Ni omfattas sannolikt inte av lagen',
+      'Ni omfattas sannolikt, som väsentlig verksamhetsutövare', 'Ni omfattas sannolikt, som viktig verksamhetsutövare',
+      'Ni omfattas, som väsentlig verksamhetsutövare', 'Ni omfattas, som viktig verksamhetsutövare']);
+    const res = { antal: 0, statusar: {}, utanForbehall: 0, otillatna: [], tomma: 0, felForbehall: 0 };
     for (const a of val('g-sektor')) for (const b of val('g-storlek')) for (const c of val('g-koncern')) {
       satt('g-sektor', a); satt('g-storlek', b); satt('g-koncern', c);
       res.antal++;
@@ -93,11 +95,15 @@ for (const [variant, csp] of [['före', policyer[0]], ['efter', policyer.join(',
       if (!status) res.tomma++;
       res.statusar[status] = (res.statusar[status] || 0) + 1;
       if (!TILLATNA.has(status)) res.otillatna.push(`${a}/${b}/${c}: "${status}"`);
-      if (!document.querySelector('.guide-forbehall')?.textContent.includes('fingervisning, inte ett besked')) res.utanForbehall++;
+      const forbehall = document.querySelector('.guide-forbehall')?.textContent || '';
+      if (!forbehall.includes('fingervisning, inte ett besked')) res.utanForbehall++;
+      // Där lagen säger att verksamheten omfattas får förbehållet inte säga att den själv bedömer om lagen gäller.
+      const saker = status.startsWith('Ni omfattas, som');
+      if (saker !== forbehall.includes('Vilka delar av verksamheten som omfattas')) res.felForbehall++;
     }
     return res;
   });
-  rad('K14', `guiden: ${u.antal} kombinationer`, `otillåtna svar: ${u.otillatna.length}, utan förbehåll: ${u.utanForbehall}, tomma: ${u.tomma}`, u.otillatna.length === 0 && u.utanForbehall === 0 && u.tomma === 0);
+  rad('K14', `guiden: ${u.antal} kombinationer`, `otillåtna svar: ${u.otillatna.length}, utan förbehåll: ${u.utanForbehall}, fel förbehåll: ${u.felForbehall}, tomma: ${u.tomma}`, u.otillatna.length === 0 && u.utanForbehall === 0 && u.felForbehall === 0 && u.tomma === 0);
   console.log('          ' + Object.entries(u.statusar).map(([s, n]) => `${s}: ${n}`).join(' · '));
   await ctx.close();
 }
