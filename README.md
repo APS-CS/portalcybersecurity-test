@@ -313,7 +313,7 @@ Essentials Supply Chain Playbook, båda lästa i original. Exercise in a Box
 är bara sedd i sökresultat och utdrag. 2026-12-02 byttes tre rader på ägarens
 begäran: rutinen mot fakturabedrägeri blev utbildning mot nätfiske och
 bedrägerier (CIS Controls v8 IG1, kontroll 14, och SSF:s siffra i panel 3),
-anmälningsrutinen blev "Vet vart ni anmäler och inom vilken tid" (lagen och
+anmälningsrutinen blev "Ta reda på vart ni anmäler och inom vilken tid" (lagen och
 dataskyddsförordningen art. 33), och "Köpt övervakning" heter "Övervakning"
 som i incidentexemplet. CIS och art. 33 är inte lästa i original vid
 ändringen. Ingen källa graderar effekt mot kostnad för just de här

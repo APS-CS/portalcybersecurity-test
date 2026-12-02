@@ -115,10 +115,10 @@ const PRIORITERINGAR = {
       alternativ: null,
       åtgärder: [
         { namn: "Kontaktlista: vem larmar och vem bestämmer", effekt: 5, kostnad: 1, källa: "NCSC 2022, åtgärd 11", verifierad: false },
-        { namn: "Liten övning vid bordet", effekt: 4, kostnad: 2, källa: "NCSC 2022, åtgärd 11; NCSC (UK) Exercise in a Box", verifierad: false },
+        { namn: "Kort scenarioövning", effekt: 4, kostnad: 2, källa: "NCSC 2022, åtgärd 11; NCSC (UK) Exercise in a Box", verifierad: false },
         { namn: "Backup som testats genom återläsning", effekt: 4, kostnad: 3, källa: "NCSC 2022, åtgärd 5", verifierad: false },
         { namn: "Övervakning dygnet runt", effekt: 4, kostnad: 5, källa: "NCSC 2022, åtgärd 10", verifierad: false },
-        { namn: "Vet vart ni anmäler och inom vilken tid", effekt: 3, kostnad: 2, källa: "Cybersäkerhetslag (2025:1506) 2 kap. 5–6 §§; dataskyddsförordningen art. 33", verifierad: false }
+        { namn: "Ta reda på vart ni anmäler och inom vilken tid", effekt: 3, kostnad: 2, källa: "Cybersäkerhetslag (2025:1506) 2 kap. 5–6 §§; dataskyddsförordningen art. 33", verifierad: false }
       ]
     }
   ]

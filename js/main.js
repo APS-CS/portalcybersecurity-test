@@ -588,7 +588,7 @@ if (window.top !== window.self) {
      En rityta med 60 punkter som följer rullningen genom tre steg:
        0 -> 1  Tydlighet: utspridda punkter ställer upp sig i rader
        1 -> 2  Det viktigaste först: raderna sorteras, viktigast överst
-       2 -> 3  Grundat i riktlinjer: raka linjer läggs under punkterna
+       2 -> 3  Bygger på riktlinjer: raka linjer läggs under punkterna
      Utan skript, eller om ritytan är spärrad, visas bara texten. */
   modul(function () {
     var yta = document.getElementById('rull-yta');
