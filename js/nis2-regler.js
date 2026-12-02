@@ -6,7 +6,8 @@
    "sannolikt" eller att det inte går att avgöra, och verksamhetsutövaren
    bedömer själv. Undantaget är kommuner och regioner, som omfattas
    direkt av lagen (3 § 2 p.); där svarar guiden "Ni omfattas".
-   Varje svar har en kort förklaring som visas under rubriken.
+   Under rubriken visas en kort förklaring och, för svar som säger att
+   verksamheten omfattas, en kort lista över vad det innebär.
 
    Sätt verifierad till false om reglerna ändras och inte har setts
    över på nytt. Guiden visar då en utkastrad.
@@ -17,9 +18,10 @@
      med id och etikett som text, sektorer med tillsyn som text eller null
    - utfall: icke-tom lista utan luckor, varje post med om (ett objekt)
      och status (text), och förklaring, förbehåll och vidare som text
+     eller null, och punkter som en icke-tom lista med text utan luckor
      eller null. Ett förbehåll i en utfallspost ersätter det allmänna;
      det används där lagen säger att verksamheten omfattas.
-   - förbehåll och vidare_text: text
+   - förbehåll, vidare_text och punkter_text: text
    Ett dubbelt kommatecken i en lista ([a, , b]) räknas som en lucka.
 
    Källor:
@@ -88,10 +90,12 @@ const NIS2_REGLER = {
     { om: { sektor: "offentlig" }, status: "Det beror på vilken myndighet ni är",
       förklaring: "Lagen gäller myndigheter som fattar beslut om rörlighet över gränserna och de myndigheter som regeringen bestämmer. De som omfattas är väsentliga. Domstolar, myndigheter under riksdagen och brottsbekämpande myndigheter är undantagna." },
     { om: { sektor: "kommun", storlek: "stor" }, status: "Ni omfattas, som väsentlig verksamhetsutövare",
-      förklaring: "Kommuner och regioner omfattas alltid. Större än ett medelstort företag ger väsentlig.",
+      förklaring: "Alla kommuner och regioner omfattas. Med minst 250 anställda är ni väsentliga.",
+      punkter: ["skydda era it-system och er information", "anmäla allvarliga incidenter", "räkna med regelbundna kontroller"],
       förbehåll: "Det här är en fingervisning, inte ett besked. Vilka delar av verksamheten som omfattas behöver ni bedöma själva." },
     { om: { sektor: "kommun" }, status: "Ni omfattas, som viktig verksamhetsutövare",
-      förklaring: "Kommuner och regioner omfattas alltid. Är verksamheten större än ett medelstort företag blir den i stället väsentlig.",
+      förklaring: "Alla kommuner och regioner omfattas. Med färre än 250 anställda är ni viktiga.",
+      punkter: ["skydda era it-system och er information", "anmäla allvarliga incidenter", "räkna med kontroller främst när något har hänt"],
       förbehåll: "Det här är en fingervisning, inte ett besked. Vilka delar av verksamheten som omfattas behöver ni bedöma själva." },
     { om: { koncern: "ja", storlek: "liten" }, status: "Det går inte att avgöra med de här frågorna",
       förklaring: "I en koncern räknas bolagen samman, så verksamheten kan räknas som större än den är." },
@@ -99,14 +103,20 @@ const NIS2_REGLER = {
       förklaring: "I en koncern räknas bolagen samman, så verksamheten kan räknas som större än den är." },
     { om: { sektor: "ingen" }, status: "Ni omfattas sannolikt inte av lagen", vidare: "val-2" },
     { om: { storlek: "liten" }, status: "Ni omfattas sannolikt inte av lagen", vidare: "val-2" },
-    { om: { bilaga: 1, storlek: "stor" }, status: "Ni omfattas sannolikt, som väsentlig verksamhetsutövare", förklaring: "Samma krav som för viktiga, men tillsynen är planerad och återkommande och sanktionsavgifterna kan bli högre." },
-    { om: { bilaga: 1, storlek: "medelstor" }, status: "Ni omfattas sannolikt, som viktig verksamhetsutövare", förklaring: "Samma krav som för väsentliga, men tillsyn sker främst när något har hänt, till exempel efter en incident." },
-    { om: { bilaga: 2 }, status: "Ni omfattas sannolikt, som viktig verksamhetsutövare", förklaring: "Samma krav som för väsentliga, men tillsyn sker främst när något har hänt, till exempel efter en incident." }
+    { om: { bilaga: 1, storlek: "stor" }, status: "Ni omfattas sannolikt, som väsentlig verksamhetsutövare",
+      punkter: ["skydda era it-system och er information", "anmäla allvarliga incidenter", "räkna med regelbundna kontroller"] },
+    { om: { bilaga: 1, storlek: "medelstor" }, status: "Ni omfattas sannolikt, som viktig verksamhetsutövare",
+      punkter: ["skydda era it-system och er information", "anmäla allvarliga incidenter", "räkna med kontroller främst när något har hänt"] },
+    { om: { bilaga: 2 }, status: "Ni omfattas sannolikt, som viktig verksamhetsutövare",
+      punkter: ["skydda era it-system och er information", "anmäla allvarliga incidenter", "räkna med kontroller främst när något har hänt"] }
   ],
 
   /* Står under resultatet, utom där utfallet har ett eget förbehåll. */
   förbehåll: "Det här är en fingervisning, inte ett besked. Verksamhetsutövaren bedömer själv om lagen gäller. Vissa verksamheter omfattas oavsett storlek.",
-  vidare_text: "Men era kunder kan ställa krav."
+  vidare_text: "Men era kunder kan ställa krav.",
+
+  /* Står före listan i ett svar som har punkter. */
+  punkter_text: "Det betyder att ni ska:"
 };
 
 /* Låst mot ändring. Texten och reglerna ska vara exakt de som står

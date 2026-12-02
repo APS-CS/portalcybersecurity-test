@@ -87,7 +87,7 @@ for (const [variant, csp] of [['före', policyer[0]], ['efter', policyer.join(',
     const TILLATNA = new Set(['Det går inte att avgöra med de här frågorna', 'Det beror på vilken myndighet ni är', 'Ni omfattas sannolikt inte av lagen',
       'Ni omfattas sannolikt, som väsentlig verksamhetsutövare', 'Ni omfattas sannolikt, som viktig verksamhetsutövare',
       'Ni omfattas, som väsentlig verksamhetsutövare', 'Ni omfattas, som viktig verksamhetsutövare']);
-    const res = { antal: 0, statusar: {}, utanForbehall: 0, otillatna: [], tomma: 0, felForbehall: 0 };
+    const res = { antal: 0, statusar: {}, utanForbehall: 0, otillatna: [], tomma: 0, felForbehall: 0, felLista: 0 };
     for (const a of val('g-sektor')) for (const b of val('g-storlek')) for (const c of val('g-koncern')) {
       satt('g-sektor', a); satt('g-storlek', b); satt('g-koncern', c);
       res.antal++;
@@ -100,10 +100,13 @@ for (const [variant, csp] of [['före', policyer[0]], ['efter', policyer.join(',
       // Där lagen säger att verksamheten omfattas får förbehållet inte säga att den själv bedömer om lagen gäller.
       const saker = status.startsWith('Ni omfattas, som');
       if (saker !== forbehall.includes('Vilka delar av verksamheten som omfattas')) res.felForbehall++;
+      // Ett svar som säger att verksamheten omfattas har en lista med tre punkter; övriga har ingen.
+      const punkter = document.querySelectorAll('.guide-svar .guide-punkter li').length;
+      if (status.endsWith('verksamhetsutövare') ? punkter !== 3 : punkter !== 0) res.felLista++;
     }
     return res;
   });
-  rad('K14', `guiden: ${u.antal} kombinationer`, `otillåtna svar: ${u.otillatna.length}, utan förbehåll: ${u.utanForbehall}, fel förbehåll: ${u.felForbehall}, tomma: ${u.tomma}`, u.otillatna.length === 0 && u.utanForbehall === 0 && u.felForbehall === 0 && u.tomma === 0);
+  rad('K14', `guiden: ${u.antal} kombinationer`, `otillåtna svar: ${u.otillatna.length}, utan förbehåll: ${u.utanForbehall}, fel förbehåll: ${u.felForbehall}, fel lista: ${u.felLista}, tomma: ${u.tomma}`, u.otillatna.length === 0 && u.utanForbehall === 0 && u.felForbehall === 0 && u.felLista === 0 && u.tomma === 0);
   console.log('          ' + Object.entries(u.statusar).map(([s, n]) => `${s}: ${n}`).join(' · '));
   await ctx.close();
 }

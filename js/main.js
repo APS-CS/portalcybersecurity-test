@@ -150,9 +150,10 @@ if (window.top !== window.self) {
     if (!varje(R.sektorer, function (x) { return idOchEtikett(x) && valfriText(x.tillsyn); })
         || !varje(R.storlek, idOchEtikett)
         || !varje(R.utfall, function (u) {
-          return u && u.om && typeof u.om === 'object' && text(u.status) && valfriText(u.vidare) && valfriText(u.förklaring) && valfriText(u.förbehåll);
+          return u && u.om && typeof u.om === 'object' && text(u.status) && valfriText(u.vidare) && valfriText(u.förklaring) && valfriText(u.förbehåll)
+            && (u.punkter === null || u.punkter === undefined || varje(u.punkter, text));
         })
-        || !text(R.förbehåll) || !text(R.vidare_text)) { return; }
+        || !text(R.förbehåll) || !text(R.vidare_text) || !text(R.punkter_text)) { return; }
 
     function el(tagg, klass, innehall) {
       var n = document.createElement(tagg);
@@ -202,6 +203,12 @@ if (window.top !== window.self) {
       var u = utfall({ sektor: sektor.val.value, storlek: storlek.val.value, koncern: koncern.val.value, bilaga: sek ? sek.bilaga : null });
       var delar = [el('p', 'guide-status', u.status)];
       if (u.förklaring) { delar.push(el('p', 'guide-forklaring', u.förklaring)); }
+      if (u.punkter) {
+        delar.push(el('p', 'guide-punkter-text', R.punkter_text));
+        var lista = el('ul', 'guide-punkter');
+        u.punkter.forEach(function (p) { lista.appendChild(el('li', '', p)); });
+        delar.push(lista);
+      }
       if (sek && sek.tillsyn && !u.vidare) { delar.push(el('p', '', 'Tillsynsmyndighet: ' + sek.tillsyn)); }
       delar.push(el('p', 'guide-forbehall', u.förbehåll || R.förbehåll));
       if (R.verifierad !== true) { delar.push(el('p', 'guide-utkast', 'Utkast: reglerna i guiden är inte slutkontrollerade.')); }

@@ -826,6 +826,9 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
 .guide-svar p { margin: 0 0 .5rem; }
 /* Svaret är en hel mening, därför mindre än en rubrik; förklaringen står under. */
 .guide .guide-status { font-family: var(--font-display); font-size: clamp(1.25rem, 1.1rem + .6vw, 1.5rem); line-height: 1.2; color: var(--ink); }
+.guide-svar .guide-punkter-text { margin-bottom: .25rem; }
+.guide-svar .guide-punkter { margin: 0 0 .6rem; padding-left: 1.25rem; }
+.guide-svar .guide-punkter li { margin: 0 0 .15rem; }
 .guide .guide-utkast { font-size: .875rem; font-weight: 600; color: var(--accent); }
 .guide-vidare, .skiss-byt {
   font: inherit; font-weight: 600; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer;

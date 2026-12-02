@@ -309,6 +309,9 @@ de är stora och annars viktig, i stället för "Behöver bedömas". Statliga
 myndigheter svarar "Det beror på vilken myndighet ni är", med lagens
 avgränsning. Där svaret är säkert (kommuner och regioner) har utfallet ett eget
 förbehåll: "Vilka delar av verksamheten som omfattas behöver ni bedöma själva."
+Svar som säger att verksamheten omfattas har en kort lista under rubriken
+("Det betyder att ni ska:" och tre punkter), så att svaret går att förstå
+utan att jämföra med något annat svar.
 Underlaget är cybersäkerhetslagen 3, 8, 9, 12 och 14 §§ i
 lagen.nu:s återgivning, inte i SFS. Därför är `verifierad` satt till `false`
 och guiden visar en utkastrad, tills innehavaren har stämt av paragraferna mot
