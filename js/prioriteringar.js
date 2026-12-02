@@ -35,8 +35,12 @@
      steg 1–7
    Sedda bara i sökresultat och utdrag, inte lästa i sin helhet:
    - NCSC (Storbritannien), Exercise in a Box
-   - LSB, Svårlurad, bilaga om företagsbedrägerier, och
-     Polisen, Fakturabedrägeri
+   Inte lästa i original vid ändringen 2026-12-02:
+   - CIS Controls v8, implementeringsgrupp 1, kontroll 14
+     (säkerhetsmedvetenhet och utbildning)
+   - Dataskyddsförordningen art. 33 (anmälan av personuppgiftsincident)
+   Siffran från SSF och Demoskop (december 2025) står också i
+   js/situationer.js och är bekräftad av innehavaren.
    ================================================================= */
 const PRIORITERINGAR = {
   standard: "grund",
@@ -61,8 +65,8 @@ const PRIORITERINGAR = {
         { namn: "Automatiska säkerhetsuppdateringar", effekt: 5, kostnad: 1, källa: "NCSC 2022, åtgärd 1", verifierad: false },
         { namn: "Flerfaktorsinloggning och lösenordshanterare för viktiga system", effekt: 5, kostnad: 2, källa: "NCSC 2022, åtgärd 2", verifierad: false },
         { namn: "Backup som testats genom återläsning", effekt: 4, kostnad: 2, källa: "NCSC 2022, åtgärd 5", verifierad: false },
-        { namn: "Köpt övervakning dygnet runt", effekt: 4, kostnad: 5, källa: "NCSC 2022, åtgärd 10", verifierad: false },
-        { namn: "Ring tillbaka vid ändrade betalningsuppgifter", effekt: 3, kostnad: 1, källa: "LSB, Svårlurad; Polisen, Fakturabedrägeri", verifierad: false }
+        { namn: "Övervakning dygnet runt", effekt: 4, kostnad: 5, källa: "NCSC 2022, åtgärd 10", verifierad: false },
+        { namn: "Lär alla i verksamheten känna igen nätfiske och bedrägerier", effekt: 3, kostnad: 1, källa: "CIS Controls v8, IG1, kontroll 14; SSF och Demoskop, december 2025", verifierad: false }
       ]
     },
     {
@@ -114,7 +118,7 @@ const PRIORITERINGAR = {
         { namn: "Liten övning vid bordet", effekt: 4, kostnad: 2, källa: "NCSC 2022, åtgärd 11; NCSC (UK) Exercise in a Box", verifierad: false },
         { namn: "Backup som testats genom återläsning", effekt: 4, kostnad: 3, källa: "NCSC 2022, åtgärd 5", verifierad: false },
         { namn: "Övervakning dygnet runt", effekt: 4, kostnad: 5, källa: "NCSC 2022, åtgärd 10", verifierad: false },
-        { namn: "Rutin för att anmäla i tid", effekt: 3, kostnad: 2, källa: "Cybersäkerhetslag (2025:1506) 2 kap. 5–6 §§", verifierad: false }
+        { namn: "Vet vart ni anmäler och inom vilken tid", effekt: 3, kostnad: 2, källa: "Cybersäkerhetslag (2025:1506) 2 kap. 5–6 §§; dataskyddsförordningen art. 33", verifierad: false }
       ]
     }
   ]

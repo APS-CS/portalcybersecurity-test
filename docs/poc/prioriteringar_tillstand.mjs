@@ -214,10 +214,13 @@ function konsekvent(s, ex, sort) {
   await page.click('#val-4 summary');
   await page.waitForTimeout(100);
   const s = await las(page);
-  const fran = s.rader.map(r => r.namn);
+  // Koden före 5ea9e7b satte en bokstav före namnet ("A. Kontaktlista").
+  const fran = s.rader.map(r => r.namn.replace(/^[A-E]\. /, ''));
   const grund = DATA.exempel[0].åtgärder.map((x, i) => x.namn);
   const incident = DATA.exempel.find(e => e.id === 'incident').åtgärder.map((x, i) => x.namn);
-  const blandat = fran.some(n => incident.includes(n)) && (s.punkter.c && s.punkter.c.x !== 8 + 46 * DATA.exempel.find(e => e.id === 'incident').åtgärder[2].kostnad);
+  // Bara namn som finns i incidentexemplet men inte i standardexemplet visar att
+  // en rad har bytts; Övervakning dygnet runt står i båda sedan 2026-12-02.
+  const blandat = fran.some(n => incident.includes(n) && !grund.includes(n)) && (s.punkter.c && s.punkter.c.x !== 8 + 46 * DATA.exempel.find(e => e.id === 'incident').åtgärder[2].kostnad);
   const helt = fran.every(n => grund.includes(n));
   rad('K20', 'raden C saknas i HTML, panel 4 öppnas', blandat ? `HALVT UTBYTT: raderna ${fran.map(n => n[0]).join('')} är incidentexemplet, punkt C står kvar från standardexemplet` : helt ? 'HTML står kvar som den är, listan dold: ' + !s.profilSyns : 'annat: ' + fran.join(' | ').slice(0, 80), VARIANT === 'före' || (!blandat && helt && logg.length === 0));
   await ctx.close();

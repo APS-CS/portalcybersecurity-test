@@ -1290,6 +1290,13 @@ Följder:
 |---|---|---|
 | Under SEO-arbetet lades en reserv för `/index.html` → `/` in i mod_alias, som `RedirectMatch 301` i ett `<If>`-block före reserven mot kropp i GET (F26). I lagret utan mod_rewrite gav ett anrop med vikt `Transfer-Encoding` då 301 i stället för 400, förbindelsen stängdes inte, och kroppen lästes som ett nytt anrop. W7 slog larm (`301 200`). | F26 hade öppnats igen i lagret utan mod_rewrite. | Reserven togs bort innan något checkades in; omdirigeringen finns bara i mod_rewrite, efter regeln mot kropp. Befintliga omdirigeringar i reservlagret (`/security.txt`, favicon, sidor utan `.html`) provades samtidigt med vikt `Transfer-Encoding`: alla ger 400. Lärdom: en ny `RedirectMatch` i reservlagret ska stå efter `<If>`-blocket mot kropp, och W7 ska köras. |
 
+### Fel i proven, hittade 2026-12-02
+
+| Fel | Följd | Rättat |
+|---|---|---|
+| Tre rader i skissens exempel byttes på ägarens begäran, bland dem "Köpt övervakning dygnet runt", som nu heter "Övervakning dygnet runt" som i incidentexemplet. `prioriteringar.mjs` letade efter den gamla texten på tre ställen. `prioriteringar_tillstand.mjs` (K20) räknade varje incidentnamn i tabellen som tecken på ett halvt utbytt exempel; när ett namn finns i båda exemplen gav det falskt larm, trots att HTML stod kvar orörd. | Två webbläsarprov föll utan att sidan var fel. | `prioriteringar.mjs` letar efter den nya texten. K20 räknar bara namn som finns i incidentexemplet men inte i standardexemplet. |
+| Samtidigt upptäckt: K20:s negativa kontroll (koden före åtgärd) visade "annat:" i stället för "HALVT UTBYTT" sedan `5ea9e7b`, eftersom den gamla koden sätter en bokstav före namnet ("A. Kontaktlista") och provet jämförde hela texten. | Före-raden visade inte längre felet. Provet slog ändå inte larm, eftersom före-varianten alltid godkänns. | Bokstaven tas bort innan namnen jämförs. Före-raden visar "HALVT UTBYTT" igen och efter-raden "HTML står kvar". |
+
 ### Fel i proven, hittade 2026-11-30
 
 | Fel | Följd | Rättat |

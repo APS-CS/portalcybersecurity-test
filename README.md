@@ -310,8 +310,13 @@ i lag eller föreskrift lästes i originaltext samma dag: cybersäkerhetslagen
 4 kap. 1 § (mcf.se). Lagen kräver ingen certifiering. Övriga rader bygger på
 NCSC:s Rekommenderade säkerhetsåtgärder (2022) och brittiska NCSC:s Cyber
 Essentials Supply Chain Playbook, båda lästa i original. Exercise in a Box
-och LSB:s och polisens råd om företagsbedrägerier är bara sedda i sökresultat
-och utdrag. Ingen källa graderar effekt mot kostnad för just de här
+är bara sedd i sökresultat och utdrag. 2026-12-02 byttes tre rader på ägarens
+begäran: rutinen mot fakturabedrägeri blev utbildning mot nätfiske och
+bedrägerier (CIS Controls v8 IG1, kontroll 14, och SSF:s siffra i panel 3),
+anmälningsrutinen blev "Vet vart ni anmäler och inom vilken tid" (lagen och
+dataskyddsförordningen art. 33), och "Köpt övervakning" heter "Övervakning"
+som i incidentexemplet. CIS och art. 33 är inte lästa i original vid
+ändringen. Ingen källa graderar effekt mot kostnad för just de här
 åtgärderna. Alla rader har `verifierad: false` tills innehavaren har gått
 igenom dem.
 

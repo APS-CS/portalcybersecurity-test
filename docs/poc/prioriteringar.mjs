@@ -60,7 +60,7 @@ const vanta = p => p.waitForTimeout(500);
   await p.check('input[value=kostnad]'); await vanta(p); s = await las(p);
   prov('dyrast först i inköparens exempel', s.forsta.startsWith('Revision') && s.status.startsWith('Dyrast först: Revision på plats') && s.status.includes('medelhög effekt'), s.status);
   await p.locator('.skiss-byt', { hasText: 'allmänna' }).click(); await vanta(p); s = await las(p);
-  prov('tillbaka till det allmänna, sorteringen behålls', s.val === 'grund' && s.forsta.startsWith('Köpt övervakning') && s.skal === null, s.forsta);
+  prov('tillbaka till det allmänna, sorteringen behålls', s.val === 'grund' && s.forsta.startsWith('Övervakning dygnet runt') && s.skal === null, s.forsta);
   await p.check('input[value=effekt]'); await vanta(p);
   await p.selectOption('#skiss-profil', 'nis2'); await vanta(p);
   if (ut) {
@@ -81,10 +81,10 @@ for (const [namn, byt] of [
   let s = await las(p);
   prov(namn + ': HTML står kvar, listan dold', !s.valSyns && s.forsta.startsWith('Automatiska'), s.forsta);
   await p.check('input[value=kostnad]'); await vanta(p); s = await las(p);
-  prov(namn + ': sorteringen fungerar ändå', s.forsta.startsWith('Köpt') && s.status.startsWith('Dyrast först: Köpt övervakning'), s.status);
+  prov(namn + ': sorteringen fungerar ändå', s.forsta.startsWith('Övervakning dygnet runt') && s.status.startsWith('Dyrast först: Övervakning dygnet runt'), s.status);
   await p.click('#val-4 summary'); await vanta(p); s = await las(p);
   const mejl = await p.evaluate(() => document.querySelector('a[data-boka="val-4"]').href.includes('subject='));
-  prov(namn + ': panel, guide och mejl opåverkade', mejl && s.forsta.startsWith('Köpt'), logg.join(' | ').slice(0, 80));
+  prov(namn + ': panel, guide och mejl opåverkade', mejl && s.forsta.startsWith('Övervakning dygnet runt'), logg.join(' | ').slice(0, 80));
   await ctx.close();
 }
 await b.close();
