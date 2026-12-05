@@ -42,11 +42,15 @@ const NIS2_REGLER = {
      (offentlig kontroll). Medelstort: färre än 250 anställda och högst
      50 miljoner euro i omsättning eller högst 43 miljoner euro i
      balansomslutning. Litet: färre än 50 anställda och högst 10 miljoner
-     euro i omsättning eller balansomslutning. Allt däröver är stort. */
+     euro i omsättning eller balansomslutning. Allt däröver är stort.
+     Valen visar bara antal anställda, för att vara lätta att förstå
+     (ägarens beslut 2026-12-05). Ett företag med få anställda men stor
+     omsättning och balansomslutning kan därför välja en för liten storlek;
+     förbehållet säger att svaret är en fingervisning. */
   storlek: [
-    { id: "liten",     etikett: "Färre än 50 anställda och högst 10 miljoner euro i omsättning eller balansomslutning" },
-    { id: "medelstor", etikett: "Varken liten eller stor, till exempel 50–249 anställda" },
-    { id: "stor",      etikett: "Minst 250 anställda, eller över 50 miljoner euro i omsättning och över 43 miljoner euro i balansomslutning" }
+    { id: "liten",     etikett: "Färre än 50 anställda" },
+    { id: "medelstor", etikett: "50–249 anställda" },
+    { id: "stor",      etikett: "250 anställda eller fler" }
   ],
 
   /* Sektorer enligt bilaga I (bilaga: 1) och II (bilaga: 2) till
@@ -68,8 +72,8 @@ const NIS2_REGLER = {
     { id: "avfall",       etikett: "Avfallshantering",                            bilaga: 2, tillsyn: "Länsstyrelserna (en av sex, beroende på region)" },
     { id: "kemi",         etikett: "Kemikalier",                                  bilaga: 2, tillsyn: "Länsstyrelserna (en av sex, beroende på region)" },
     { id: "livsmedel",    etikett: "Livsmedel",                                   bilaga: 2, tillsyn: "Livsmedelsverket" },
-    { id: "tillverkning", etikett: "Tillverkning av vissa varor (maskiner, elektronik, fordon, medicintekniska produkter)", bilaga: 2,
-      tillsyn: "Beror på varan: Läkemedelsverket (medicintekniska produkter), Transportstyrelsen (fordon och andra transportmedel) eller länsstyrelserna (elektronik, elapparatur, maskiner)" },
+    { id: "tillverkning", etikett: "Tillverkning av fordon, maskiner, elektronik eller medicinteknik", bilaga: 2,
+      tillsyn: "Läkemedelsverket (medicinteknik), Transportstyrelsen (fordon) eller länsstyrelsen (elektronik och maskiner)" },
     { id: "digitala",     etikett: "Digitala leverantörer",                       bilaga: 2, tillsyn: "Post- och telestyrelsen" },
     { id: "forskning",    etikett: "Forskning",                                   bilaga: 2, tillsyn: "Länsstyrelserna (en av sex, beroende på region)" },
     { id: "ingen",        etikett: "Ingen av dessa",                              bilaga: null, tillsyn: null },

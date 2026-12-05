@@ -213,7 +213,7 @@ if (window.top !== window.self) {
       }
       if (sek && sek.tillsyn && !u.vidare) { delar.push(el('p', '', 'Tillsynsmyndighet: ' + sek.tillsyn)); }
       delar.push(el('p', 'guide-forbehall', u.förbehåll || R.förbehåll));
-      if (R.verifierad !== true) { delar.push(el('p', 'guide-utkast', 'Utkast: reglerna i guiden är inte slutkontrollerade.')); }
+      if (R.verifierad !== true) { delar.push(el('p', 'guide-utkast', 'Preliminärt svar. Stäm av med er tillsynsmyndighet innan ni fattar beslut.')); }
       if (u.vidare) {
         var vidare = el('button', 'guide-vidare', R.vidare_text);
         vidare.type = 'button';
