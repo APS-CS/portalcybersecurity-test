@@ -148,7 +148,7 @@ Det kontrollerar också det som står på flera ställen och måste hållas lika
 | Panelernas text i `js/situationer.js` och `index.html`, valet även i ärendelistan | Val, faktum, källa och beskrivning stämmer |
 | Åtagandena under Underlag i `index.html` och `leverantorsinfo.html` | Varje åtagande står ordagrant i leverantörsinformationen |
 | Standardexemplet i `js/prioriteringar.js` och skissen i `index.html` | Namn, värden, ord, kartans punkter och linjer och statusraden stämmer; varje exempel har fem åtgärder med värden 1–5 i ordning efter effekt och utan två på samma punkt |
-| Sidhuvud och sidfot på alla 14 sidor | Identiska, bortsett från sökvägar och startsidans ankarlänkar |
+| Sidhuvud och sidfot på alla sidor | Identiska, bortsett från sökvägar och startsidans ankarlänkar |
 | Delningsmetadata | Varje indexerbar sida har `og:title`, `og:description`, `og:type`, `og:image`, beskrivning och rätt canonical |
 | `id` och `name` i HTML mot de namn skripten läser | Inget element skuggar `window.x`, `document.x` eller en datafils globala konstant (DOM clobbering) |
 
