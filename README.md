@@ -198,7 +198,8 @@ upp, inte på en senare. Arbetskopian ska alltså vara ren vid uppladdningen.
 
 2. **Lägg till en rad i listorna.** Kopiera ett `<a class="article-row">`-block
    överst i listan i `artiklar.html` och i `index.html` och fyll i länk,
-   kategori (`data-kategori`), datum, lästid, rubrik och utdrag. En ny
+   kategori (`data-kategori`), datum, lästid och rubrik. Utdraget står bara
+   i `artiklar.html`; startsidan visar de tre senaste utan utdrag. En ny
    kategori behöver också en egen `filter-btn`-knapp i `artiklar.html`.
 
 3. **Lägg till adressen i `sitemap.xml`.**
