@@ -154,21 +154,20 @@ for (const [variant, mainjs] of [['före', git(FORE_SAMMANSLAGNING, 'js/main.js'
    K06 (spärrad rityta) utgick när ritytan under Arbetssätt togs bort. */
 const FELFALL = [
   ['K07', 'regelfilen har fel form (sektorer: null)', { filer: { '/js/nis2-regler.js': 'const NIS2_REGLER = { verifierad: true, sektorer: null };' } }],
-  ['K07', 'prioriteringsfilen har fel form (exempel: null)', { filer: { '/js/prioriteringar.js': 'const PRIORITERINGAR = { standard: "grund", exempel: null };' } }],
+  ['K07', 'prioriteringsfilen har fel form (exempel: null)', { filer: { '/js/prioriteringar.js': 'const PRIORITERINGAR = { standard: "grund", exempel: null };' }, sida: 'tjanster/sakerhetsgenomgang.html' }],
   ['K08', 'första delen kastar ett fel', { init: () => { const q = Document.prototype.querySelectorAll; Document.prototype.querySelectorAll = function (s) { if (s === 'details.panel') throw new Error('injicerat'); return q.call(this, s); }; } }],
 ];
 for (const [id, beskrivning, opt] of FELFALL) {
   for (const [variant, mainjs] of [['före', git(FORE_KOD, 'js/main.js')], ['efter', git('HEAD', 'js/main.js')]]) {
-    const { ctx, page, logg } = await oppna(B, { ...opt, html: nollaAr, filer: { ...(opt.filer || {}), '/js/main.js': mainjs } });
-    await skriv(page);
+    const { ctx, page, logg } = await oppna(B + (opt.sida || ''), { ...opt, html: nollaAr, filer: { ...(opt.filer || {}), '/js/main.js': mainjs } });
+    if (!opt.sida) await skriv(page);   // mejlförberedaren finns bara på startsidan
     const u = await page.evaluate(() => ({
       ar: document.querySelector('[data-year]').textContent === String(new Date().getFullYear()),
-      mejl: document.getElementById('k-skicka').getAttribute('href').includes('Prov'),
+      mejl: document.getElementById('k-skicka')?.getAttribute('href').includes('Prov') ?? null,
       guide: document.querySelectorAll('#nis2-guide select').length,
-      skiss: !!document.querySelector('input[name="sortering"]'),
     }));
     const fel = logg.undantag.length ? 'ofångat: ' + logg.undantag[0] : (logg.konsol.length ? 'fångat: ' + logg.konsol[0] : 'inget');
-    rad(id, variant, beskrivning, `${fel.slice(0, 70)} | guide ${u.guide}/3, mejl ${u.mejl ? 'ok' : 'DÖD'}, årtal ${u.ar ? 'ok' : 'DÖTT'}`);
+    rad(id, variant, beskrivning, `${fel.slice(0, 70)} | ${opt.sida ? '' : `guide ${u.guide}/3, mejl ${u.mejl ? 'ok' : 'DÖD'}, `}årtal ${u.ar ? 'ok' : 'DÖTT'}`);
     await ctx.close();
   }
 }

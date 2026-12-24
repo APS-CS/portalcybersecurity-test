@@ -147,7 +147,7 @@ Det kontrollerar också det som står på flera ställen och måste hållas lika
 | Färgerna i `css/style.css` | Varje färg står bara i paletten; varje tema sätter samma variabler |
 | Panelernas text i `js/situationer.js` och `index.html`, valet även i ärendelistan | Val, faktum, källa och beskrivning stämmer |
 | Åtagandena under Underlag i `index.html` och `leverantorsinfo.html` | Varje åtagande står ordagrant i leverantörsinformationen |
-| Standardexemplet i `js/prioriteringar.js` och skissen i `index.html` | Namn, värden, ord, kartans punkter och linjer och statusraden stämmer; varje exempel har fem åtgärder med värden 1–5 i ordning efter effekt och utan två på samma punkt |
+| Standardexemplet i `js/prioriteringar.js` och skissen i `tjanster/sakerhetsgenomgang.html` | Namn, värden, ord, kartans punkter och linjer och statusraden stämmer; varje exempel har fem åtgärder med värden 1–5 i ordning efter effekt och utan två på samma punkt |
 | Sidhuvud och sidfot på alla sidor | Identiska, bortsett från sökvägar och startsidans ankarlänkar |
 | Delningsmetadata | Varje indexerbar sida har `og:title`, `og:description`, `og:type`, `og:image`, beskrivning och rätt canonical |
 | `id` och `name` i HTML mot de namn skripten läser | Inget element skuggar `window.x`, `document.x` eller en datafils globala konstant (DOM clobbering) |
@@ -243,7 +243,7 @@ kolumnen; proven körs i Chromium.
 | HTTPS och HSTS | Krypterad förbindelse; webbläsaren går direkt till https | Första besöket kan gå över http och omdirigeras av servern | Med stöd: `server.sh` (F01, F16) och `--url`. Utan stöd: inte provat |
 | CSP nivå 3 och Trusted Types | Skydd mot inbäddad kod och HTML-skrivning | Skydden gäller inte, men inget i sajten beror på dem | Med stöd: `klientkod.mjs`, KTRL. Utan stöd: inte provat |
 | View Transitions | Rörelse när ordningen byts | Ändringen sker direkt, som vid reducerad rörelse; en avbruten övergång ger inget fel | `prioriteringar_tillstand.mjs`, del 4 och 5 |
-| `IntersectionObserver` | Menyn markerar aktuell sektion; skissen byter exempel tyst när den inte syns | Ingen markering i menyn; skissen räknas som osynlig tills besökaren rör vid den | Inte provat |
+| `IntersectionObserver` | Menyn markerar aktuell sektion | Ingen markering i menyn | Inte provat |
 | Unicode-egenskaper i reguljära uttryck (`\p{…}`) | `ren()` i mejlförberedaren | En uppräknad lista för tecken i BMP | `fuzz_ren.mjs` med `RESERV=1` |
 | `prefers-reduced-motion` | Ingen rörelse | – | `prioriteringar_tillstand.mjs`, del 4 |
 
@@ -334,11 +334,10 @@ som i incidentexemplet. CIS och art. 33 är inte lästa i original vid
 åtgärderna. Alla rader har `verifierad: false` tills innehavaren har gått
 igenom dem.
 
-Vilket exempel som visas följer besökarens val på sidan: panel eller ärende
-(`från_val`), svaret i NIS2-guiden (ett meddelande inne i `main.js`, inte en
-händelse på `document`; det kan inte förfalskas eller avlyssnas som händelse,
-men kod som redan körs i sidan når sidan direkt) eller listan
-"Exempel för", som låser valet. Ingenting sparas eller skickas.
+Skissen står på `tjanster/sakerhetsgenomgang.html` sedan 2026-12-24.
+Besökaren väljer själv exempel i listan "Exempel för". Tidigare stod den på
+startsidan och följde även panelen, ärendet och svaret i NIS2-guiden; den
+kopplingen togs bort vid flytten. Ingenting sparas eller skickas.
 
 **Tjänstesidorna (`tjanster/`).** Texterna skrevs av en AI-assistent
 2026-11-30 och är inte godkända av innehavaren. Fakta om lag och

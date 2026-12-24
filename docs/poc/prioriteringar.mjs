@@ -1,7 +1,6 @@
-// Prov för prioriteringsskissen på startsidan: vilket exempel som visas
-// efter panel, ärende och NIS2-guidens svar, att eget val låser, att byten
-// utom synhåll är tysta och att HTML står kvar när js/prioriteringar.js
-// saknas eller har fel form.
+// Prov för prioriteringsskissen på tjanster/sakerhetsgenomgang.html: listan
+// "Exempel för", knapparna till andra exempel, sorteringen och att HTML står
+// kvar när js/prioriteringar.js saknas eller har fel form.
 //
 //   PLAYWRIGHT_CORE=… node --import ./docs/poc/natvakt.mjs docs/poc/prioriteringar.mjs [BILDKATALOG]
 //
@@ -21,7 +20,7 @@ async function sida(byt) {
   p.on('console', m => { if (m.type() === 'error') logg.push(m.text()); });
   await p.addInitScript(() => document.addEventListener('securitypolicyviolation', e => console.error('CSP: ' + e.violatedDirective)));
   if (byt) await p.route('**/js/prioriteringar.js', r => r.fulfill(byt));
-  await p.goto('https://portalcs.se/', { waitUntil: 'load' });
+  await p.goto('https://portalcs.se/tjanster/sakerhetsgenomgang.html', { waitUntil: 'load' });
   return { ctx, p, logg };
 }
 const las = p => p.evaluate(() => ({
@@ -30,7 +29,6 @@ const las = p => p.evaluate(() => ({
   alternativ: document.getElementById('skiss-profil').options.length,
   forsta: document.querySelector('#prio-rader th').firstChild.nodeValue.trim(),
   status: document.getElementById('skiss-status').textContent,
-  live: document.getElementById('skiss-status').getAttribute('aria-live'),
   skal: document.getElementById('skiss-anpassat').hidden ? null : document.getElementById('skiss-anpassat').textContent,
   knappar: [...document.querySelectorAll('.skiss-byt')].map(k => k.textContent),
 }));
@@ -39,23 +37,14 @@ const vanta = p => p.waitForTimeout(500);
 { const { ctx, p, logg } = await sida();
   let s = await las(p);
   prov('standard: allmänt exempel, fem val i listan', s.val === 'grund' && s.valSyns && s.alternativ === 5 && s.skal === null, s.forsta);
-  await p.click('#val-4 summary'); await vanta(p); s = await las(p);
-  prov('panel 4 ger incidentexemplet', s.val === 'incident' && s.forsta.startsWith('Kontaktlista'), s.forsta);
-  prov('skälet visas', s.skal && s.skal.includes('Visas eftersom ni valde ”Vi har haft en incident'), s.skal);
-  prov('bytet utom synhåll är tyst', s.live === 'off', String(s.live));
-  await p.locator('.skiss').scrollIntoViewIfNeeded(); await vanta(p); s = await las(p);
-  prov('statusraden hörs igen när skissen syns', s.live === null, String(s.live));
-  await p.click('#val-1 summary');
-  await p.selectOption('#g-sektor', 'osaker'); await p.selectOption('#g-storlek', 'liten'); await p.selectOption('#g-koncern', 'nej'); await vanta(p); s = await las(p);
-  prov('guiden "går inte att avgöra" ger lagexemplet, villkorat', s.val === 'nis2' && s.forsta.startsWith('Avgör om ni omfattas') && s.skal.includes('NIS2-guiden svarade ”Det går inte att avgöra med de här frågorna”') && s.skal.includes('Omfattas ni, krävs'), s.skal);
-  await p.selectOption('#g-sektor', 'energi'); await p.selectOption('#g-storlek', 'stor'); await p.selectOption('#g-koncern', 'nej'); await vanta(p); s = await las(p);
-  prov('guiden "väsentlig" ger lagexemplet med not', s.val === 'nis2' && s.skal.includes('NIS2-guiden svarade ”Ni omfattas sannolikt, som väsentlig verksamhetsutövare”') && s.skal.includes('Omfattas ni, krävs allt utom certifieringen'), s.skal);
-  await p.selectOption('#g-sektor', 'ingen'); await vanta(p); s = await las(p);
-  prov('guiden "omfattas sannolikt inte" ger leverantörsexemplet', s.val === 'krav' && s.knappar.some(k => k.includes('ställer krav')), s.knappar.join(' | '));
+  await p.selectOption('#skiss-profil', 'incident'); await vanta(p); s = await las(p);
+  prov('listan ger incidentexemplet', s.val === 'incident' && s.forsta.startsWith('Kontaktlista'), s.forsta);
+  await p.selectOption('#skiss-profil', 'nis2'); await vanta(p); s = await las(p);
+  prov('lagexemplet visas med sin not', s.val === 'nis2' && s.forsta.startsWith('Avgör om ni omfattas') && s.skal && s.skal.includes('Omfattas ni, krävs allt utom certifieringen'), s.skal);
+  await p.selectOption('#skiss-profil', 'krav'); await vanta(p); s = await las(p);
+  prov('leverantörsexemplet har en väg till inköparens', s.val === 'krav' && s.knappar.some(k => k.includes('ställer krav')), s.knappar.join(' | '));
   await p.locator('.skiss-byt', { hasText: 'ställer krav' }).click(); await vanta(p); s = await las(p);
   prov('knappen byter till inköparens exempel', s.val === 'inkop' && s.forsta.startsWith('Lista leverantörerna'), s.forsta);
-  await p.click('#val-4 summary'); await vanta(p); s = await las(p);
-  prov('eget val låser: panel 4 ändrar inte längre', s.val === 'inkop', s.val);
   await p.locator('.skiss').scrollIntoViewIfNeeded();
   await p.check('input[value=kostnad]'); await vanta(p); s = await las(p);
   prov('dyrast först i inköparens exempel', s.forsta.startsWith('Revision') && s.status.startsWith('Dyrast först: Revision på plats') && s.status.includes('medelhög effekt'), s.status);
@@ -82,9 +71,8 @@ for (const [namn, byt] of [
   prov(namn + ': HTML står kvar, listan dold', !s.valSyns && s.forsta.startsWith('Automatiska'), s.forsta);
   await p.check('input[value=kostnad]'); await vanta(p); s = await las(p);
   prov(namn + ': sorteringen fungerar ändå', s.forsta.startsWith('Övervakning dygnet runt') && s.status.startsWith('Dyrast först: Övervakning dygnet runt'), s.status);
-  await p.click('#val-4 summary'); await vanta(p); s = await las(p);
-  const mejl = await p.evaluate(() => document.querySelector('a[data-boka="val-4"]').href.includes('subject='));
-  prov(namn + ': panel, guide och mejl opåverkade', mejl && s.forsta.startsWith('Övervakning dygnet runt'), logg.join(' | ').slice(0, 80));
+  const ar = await p.evaluate(() => document.querySelector('[data-year]').textContent === String(new Date().getFullYear()));
+  prov(namn + ': övriga delar opåverkade', ar && logg.filter(l => !/404/.test(l)).length === 0, logg.join(' | ').slice(0, 80));
   await ctx.close();
 }
 await b.close();

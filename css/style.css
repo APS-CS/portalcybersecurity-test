@@ -340,6 +340,8 @@ section { padding: var(--section) 0; }
 .principer { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.75rem clamp(2rem, 4vw, 4rem); }
 .princip { border-top: 2px solid var(--ink); padding-top: 1.5rem; }
 .princip h3 { font-size: clamp(1.45rem, 1.2rem + .9vw, 1.9rem); margin-bottom: .75rem; }
+.princip .princip-mer { margin-top: 1rem; }
+.princip-mer a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .princip p { color: var(--ink-2); font-size: clamp(1.05rem, 1rem + .25vw, 1.15rem); margin: 0; max-width: 26em; }
 @media (max-width: 800px) { .principer { grid-template-columns: minmax(0, 1fr); } }
 
@@ -360,6 +362,16 @@ section { padding: var(--section) 0; }
 .skiss-val legend { padding: 0; font-weight: 700; margin-bottom: .25rem; }
 .skiss-val .val { border: 0; }
 .skiss-status { margin: 2rem 0 0; color: var(--ink); font-weight: 600; min-height: 3.3em; }
+/* På tjänstesidan står skissen mitt i löptexten men får mer bredd än den. */
+.prose .skiss {
+  --bredd: min(62rem, 100vw - 2 * var(--gutter) - 20px);
+  width: var(--bredd); margin: 3rem calc((100% - var(--bredd)) / 2) 0; font-size: 1rem;
+}
+@media (max-width: 760px) { .prose .skiss { width: auto; margin-inline: 0; } }
+.prose .skiss-rubrik { margin-top: 0; }
+.prose .skiss-status { margin-bottom: 0; color: var(--ink); }
+.prose .skiss-anpassat p { margin: 0; }
+.prose .skiss-anpassat .skiss-exempelnot { color: var(--ink); }
 
 .prio { width: 100%; border-collapse: collapse; counter-reset: prio; font-size: .95rem; }
 .prio th, .prio td { text-align: left; padding: 1rem .75rem 1rem 0; vertical-align: middle; border-top: 1px solid var(--rule); }

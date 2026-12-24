@@ -6,24 +6,23 @@
    Åtgärderna står i ordning efter effekt, störst först. Vid lika
    effekt står den billigaste först.
 
-   Det första exemplet ("grund") står också i index.html, så att
-   skissen går att läsa utan skript. Ändras det här ska index.html
-   följa med; kontrollera_publicering.py --lokalt jämför dem.
+   Det första exemplet ("grund") står också i skissen i
+   tjanster/sakerhetsgenomgang.html, så att den går att läsa utan
+   skript. Ändras det här ska HTML följa med; kontrollera_publicering.py --lokalt jämför dem.
 
    Varje åtgärd har fält för källa och verifierad. verifierad: false
    betyder att uppgiften inte är bekräftad av innehavaren. Det gäller
    särskilt raderna som återger krav i lag eller föreskrift.
 
    Formkrav. js/main.js använder exemplen bara om allt här stämmer;
-   annars står det fasta exemplet i index.html kvar och listan
+   annars står det fasta exemplet i HTML kvar och listan
    "Exempel för" visas inte:
    - exempel: icke-tom lista utan luckor; varje exempel har id och
      etikett som text, id förekommer en gång, not och alternativ är
      text eller null
    - åtgärder: exakt fem utan luckor, namn som text, effekt och
      kostnad heltal 1–5
-   - standard, varje värde i från_val och varje alternativ pekar på
-     ett exempel som finns
+   - standard och varje alternativ pekar på ett exempel som finns
    Ett dubbelt kommatecken i en lista räknas som en lucka.
 
    Lästa i originaltext 2026-11-16:
@@ -44,16 +43,6 @@
    ================================================================= */
 const PRIORITERINGAR = {
   standard: "grund",
-
-  /* Panelerna och ärendena på sidan pekar på var sitt exempel.
-     NIS2-guiden skickar "val-2" när verksamheten sannolikt inte
-     omfattas direkt, annars "val-1". */
-  från_val: {
-    "val-1": "nis2",
-    "val-2": "krav",
-    "val-3": "grund",
-    "val-4": "incident"
-  },
 
   exempel: [
     {

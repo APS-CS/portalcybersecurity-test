@@ -7,8 +7,7 @@
      Situationer              förifyllda mejl, öppna panel från #val-n
      NIS2-guiden              tre frågor, svar ur js/nis2-regler.js
      Prioriteringsskissen     sortera åtgärderna efter effekt eller kostnad,
-                              exempel ur js/prioriteringar.js efter det
-                              besökaren gjort på sidan
+                              välj exempel ur js/prioriteringar.js
      Mejlförberedaren         fälten fyller i en mailto-länk
      Artikelfilter            visa en kategori i artikelöversikten
      Aktuell sektion          menyn markerar var på sidan man är
@@ -69,20 +68,6 @@ if (window.top !== window.self) {
     if (!Array.isArray(lista) || !lista.length) { return false; }
     for (var i = 0; i < lista.length; i++) { if (!fn(lista[i])) { return false; } }
     return true;
-  }
-
-  /* Delarna talar med varandra här, inne i skriptet, och inte genom
-     händelser på document. En händelse på document kan skickas och läsas
-     av vilken annan kod som helst på sidan: den kunde både lägga egen
-     text i skissen och läsa besökarens svar i NIS2-guiden. Ett fel hos
-     en mottagare stoppar inte avsändaren. */
-  var mottagare = [];
-  function lyssna(fn) { mottagare.push(fn); }
-  function meddela(meddelande) {
-    mottagare.forEach(function (fn) {
-      try { fn(meddelande); }
-      catch (fel) { if (window.console && console.error) { console.error(fel); } }
-    });
   }
 
   /* Varje del körs för sig. Ett fel i en del (en datafil som inte
@@ -226,24 +211,16 @@ if (window.top !== window.self) {
         delar.push(vidare);
       }
       svar.replaceChildren.apply(svar, delar);
-      /* Skissen under Arbetssätt följer svaret: "omfattas sannolikt inte" ger
-         exemplet för leverantörer som får krav, allt annat exemplet för lagen. */
-      meddela({ val: u.vidare || 'val-1', skal: 'Visas eftersom NIS2-guiden svarade ”' + u.status + '”.' });
     }
     [sektor.val, storlek.val, koncern.val].forEach(function (s) { s.addEventListener('change', visa); });
     plats.append(fragor, svar);
   });
 
-  /* ---------- Prioriteringsskissen (startsidan) ----------
+  /* ---------- Prioriteringsskissen (tjanster/sakerhetsgenomgang.html) ----------
      Exemplen står i js/prioriteringar.js; standardexemplet står också i
-     HTML, så att skissen går att läsa utan skript. Vilket exempel som
-     visas följer det besökaren själv gjort på sidan:
-       1. eget val i "Exempel för" låser exemplet,
-       2. annars svaret i NIS2-guiden (meddela() ovan),
-       3. annars ärendet i kontaktdelen, som följer den öppnade panelen.
-     Det senaste av 2 och 3 gäller. Ett byte medan skissen inte syns sker
-     tyst: utan uppläsning och utan rörelse. Ingenting sparas eller skickas.
-     Har datafilen fel form står HTML kvar som den är. */
+     HTML, så att skissen går att läsa utan skript. Besökaren väljer
+     exempel och ordning. Ingenting sparas eller skickas. Har datafilen
+     fel form står HTML kvar som den är. */
   modul(function () {
     var skiss = document.querySelector('.skiss');
     var kropp = document.getElementById('prio-rader');
@@ -261,8 +238,7 @@ if (window.top !== window.self) {
        exemplet i HTML än ett som är halvt utbytt. */
     var P = (typeof PRIORITERINGAR !== 'undefined' && PRIORITERINGAR) ? PRIORITERINGAR : null;
     var EX = Object.create(null), ordning = [];
-    var giltig = !!(P && Array.isArray(P.exempel) && P.exempel.length
-      && P.från_val && typeof P.från_val === 'object' && !Array.isArray(P.från_val));
+    var giltig = !!(P && Array.isArray(P.exempel) && P.exempel.length);
     if (giltig) {
       giltig = varje(P.exempel, function (e) {
         var ok = e && text(e.id) && !har(EX, e.id) && text(e.etikett)
@@ -275,8 +251,7 @@ if (window.top !== window.self) {
       /* Allt som pekar på ett exempel ska peka på ett som finns. Bara egna
          nycklar räknas, så att ett ärvt värde aldrig blir ett val. */
       giltig = giltig && text(P.standard) && har(EX, P.standard)
-        && ordning.every(function (id) { var a = EX[id].alternativ; return a === null || a === undefined || har(EX, a); })
-        && Object.keys(P.från_val).every(function (k) { return text(P.från_val[k]) && har(EX, P.från_val[k]); });
+        && ordning.every(function (id) { var a = EX[id].alternativ; return a === null || a === undefined || har(EX, a); });
     }
     /* Markupen ska ha alla fem rader och punkter innan något byts ut.
        Annars kunde ett exempel bli halvt inskrivet. */
@@ -287,21 +262,6 @@ if (window.top !== window.self) {
     });
     var nu = giltig ? P.standard : '';
     var sortering = 'effekt';
-    var last = false;
-
-    /* Synlighet styr om ett byte får synas och höras. Utan stöd för
-       IntersectionObserver räknas skissen som osynlig tills besökaren
-       rör vid den. */
-    var synlig = false;
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (p) {
-        synlig = p[0].isIntersecting;
-        if (synlig) { horbar(); }
-      }).observe(skiss);
-    }
-    function horbar() { if (status) { status.removeAttribute('aria-live'); } }
-    function tyst() { if (status) { status.setAttribute('aria-live', 'off'); } }
-    skiss.addEventListener('focusin', function () { synlig = true; horbar(); });
 
     function sorterad(lista, nyckel) {
       return lista.map(function (x, i) { return { x: x, i: i }; })
@@ -377,8 +337,8 @@ if (window.top !== window.self) {
       });
     }
 
-    /* Raden under bildtexten: varför exemplet visas, exemplets egen not
-       och vägar till ett annat exempel. Byggs med textContent. */
+    /* Raden under bildtexten: exemplets egen not och vägar till ett annat
+       exempel. Byggs med textContent. */
     var anpassat = document.getElementById('skiss-anpassat');
     var profilfalt = skiss.querySelector('.skiss-profil');
     var profilval = document.getElementById('skiss-profil');
@@ -386,17 +346,12 @@ if (window.top !== window.self) {
     function knapp(etikett, mal) {
       var k = document.createElement('button');
       k.type = 'button'; k.className = 'skiss-byt'; k.textContent = etikett;
-      k.addEventListener('click', function () { last = true; byt(mal, '', true); });
+      k.addEventListener('click', function () { byt(mal); });
       return k;
     }
-    function visaSkal(skal) {
+    function visaNot() {
       if (!anpassat) { return; }
       var delar = [];
-      if (skal) {
-        var p = document.createElement('p');
-        p.textContent = skal;
-        delar.push(p);
-      }
       if (EX[nu].not) {
         var n = document.createElement('p');
         n.className = 'skiss-exempelnot';
@@ -410,24 +365,21 @@ if (window.top !== window.self) {
       anpassat.hidden = !delar.length;
     }
 
-    function byt(id, skal, avBesokaren) {
+    function byt(id) {
       if (!giltig || !EX[id]) { return; }
-      var andring = function () {
+      flytta(function () {
         nu = id;
         skrivIn();
         sortera();
         if (profilval && profilval.value !== id) { profilval.value = id; }
-        visaSkal(skal);
-      };
-      if (avBesokaren || synlig) { horbar(); flytta(andring); }
-      else { tyst(); andring(); }
+        visaNot();
+      });
     }
 
     radios.forEach(function (r) {
       r.addEventListener('change', function () {
         if (!r.checked || (r.value !== 'effekt' && r.value !== 'kostnad')) { return; }
         sortering = r.value;
-        horbar();
         flytta(sortera);
       });
     });
@@ -447,27 +399,7 @@ if (window.top !== window.self) {
       profilval.value = nu;
       profilfalt.hidden = false;
       profilval.addEventListener('change', function () {
-        if (!EX[profilval.value]) { return; }
-        last = true;
-        byt(profilval.value, '', true);
-      });
-    }
-
-    /* Signaler från resten av sidan. Ett okänt värde ändrar ingenting,
-       och efter ett eget val i skissen ändrar de ingenting alls. */
-    function signal(val, skal) {
-      if (last || typeof val !== 'string' || !har(P.från_val, val)) { return; }
-      var id = P.från_val[val];
-      if (id !== nu || skal) { byt(id, skal, false); }
-    }
-    lyssna(function (d) {
-      if (d && typeof d === 'object') { signal(d.val, typeof d.skal === 'string' ? d.skal : ''); }
-    });
-    var arende = document.getElementById('k-arende');
-    if (arende) {
-      arende.addEventListener('change', function () {
-        var o = arende.options[arende.selectedIndex];
-        signal(arende.value, o ? 'Visas eftersom ni valde ”' + o.textContent.trim() + '”.' : '');
+        byt(profilval.value);
       });
     }
   });

@@ -564,12 +564,13 @@ def situationer_lika(lok):
 
 def prioriteringar_lika(lok):
     """Exemplen till prioriteringsskissen står i js/prioriteringar.js, och
-    standardexemplet också i index.html (så att skissen går att läsa utan
-    skript). Kontrollerar att varje exempel har rätt form och att HTML visar
+    standardexemplet också i tjanster/sakerhetsgenomgang.html (så att skissen
+    går att läsa utan skript). Kontrollerar att varje exempel har rätt form och att HTML visar
     standardexemplet: namn, värden, ord, kartans punkter och linjer och
     statusraden."""
     fel = []
-    js, html = las('js/prioriteringar.js'), las('index.html')
+    sida = 'tjanster/sakerhetsgenomgang.html'
+    js, html = las('js/prioriteringar.js'), las(sida)
     ord_ = ['', 'Mycket låg', 'Låg', 'Medel', 'Hög', 'Mycket hög']
     adj = ['', 'mycket låg', 'låg', 'medelhög', 'hög', 'mycket hög']
     exempel = {}
@@ -588,10 +589,9 @@ def prioriteringar_lika(lok):
             fel.append('DUBBLETT  prioriteringar.js: åtgärderna i %s står inte i ordning efter effekt' % m.group(1))
     if not exempel:
         return ['DUBBLETT  inga exempel hittades i js/prioriteringar.js']
-    for vad, monster in (('från_val', r'"val-\d+": "([\w-]+)"'), ('alternativ', r'alternativ: "([\w-]+)"')):
-        for mal in re.findall(monster, js):
-            if mal not in exempel:
-                fel.append('DUBBLETT  prioriteringar.js: %s pekar på %s, som saknas' % (vad, mal))
+    for mal in re.findall(r'alternativ: "([\w-]+)"', js):
+        if mal not in exempel:
+            fel.append('DUBBLETT  prioriteringar.js: alternativ pekar på %s, som saknas' % mal)
     m = re.search(r'standard: "([\w-]+)"', js)
     if not m or m.group(1) not in exempel:
         return fel + ['DUBBLETT  prioriteringar.js: standardexemplet saknas']
@@ -610,7 +610,7 @@ def prioriteringar_lika(lok):
                        r'<td><span class="matare matare--kostnad" data-v="(\d)"[^>]*></span>([^<]*)</td>' % b, fig, re.S)
         vantat = (str(e), str(k), '%s ' % namn, str(e), ord_[e], str(k), ord_[k])
         if not tr or tr.groups() != vantat:
-            fel.append('DUBBLETT  skissens rad %s skiljer mellan prioriteringar.js och index.html' % b.upper())
+            fel.append('DUBBLETT  skissens rad %s skiljer mellan prioriteringar.js och %s' % (b.upper(), sida))
         x, y = 8 + 46 * k, 26 + 36 * (5 - e)
         g = re.search(r'<g class="karta-pkt pkt-%s%s"><circle class="karta-ring" cx="%d" cy="%d" r="10"/>'
                       r'<circle class="karta-prick" cx="%d" cy="%d" r="4.5"/></g>'
@@ -628,9 +628,9 @@ def prioriteringar_lika(lok):
     status = ('Störst effekt först: %s görs först. Den ger %s effekt till %s kostnad.' % (namn, adj[e], adj[k]))
     if '<p class="skiss-status" id="skiss-status" role="status">%s</p>' % status not in fig:
         fel.append('DUBBLETT  skissens statusrad stämmer inte med prioriteringar.js')
-    if (html.count('<script src="js/prioriteringar.js">') != 1
-            or '<script src="js/prioriteringar.js"></script>\n  <script src="js/main.js">' not in html):
-        fel.append('DUBBLETT  index.html laddar inte js/prioriteringar.js en gång, direkt före main.js')
+    if (html.count('<script src="../js/prioriteringar.js">') != 1
+            or '<script src="../js/prioriteringar.js"></script>\n  <script src="../js/main.js">' not in html):
+        fel.append('DUBBLETT  %s laddar inte js/prioriteringar.js en gång, direkt före main.js' % sida)
     return fel
 
 

@@ -7,9 +7,10 @@
 // hämtas från Node-sidan och inget värdnamn når nätet.
 //
 // Delar:
-//   1. Hela tillståndsrummet: varje exempel i båda sorteringarna, alla
-//      paneler och ärenden, alla 171 svar i NIS2-guiden, med och utan låst val.
-//   2. Signalen från guiden: kan den förfalskas eller avlyssnas av annan kod?
+//   1. Hela tillståndsrummet: varje exempel i båda sorteringarna. Skissen
+//      och NIS2-guiden står på var sin sida sedan 2026-12-24, så signalerna
+//      mellan dem är borttagna och provas inte längre.
+//   2. Händelser på document: kan annan kod styra skissen eller avlyssna guiden?
 //   3. Markup som saknar en rad: blir exemplet halvt utbytt?
 //   4. Egenskapsprov: slumpade förvanskningar av js/prioriteringar.js. Invarianter
 //      som alltid ska hålla, oavsett vad som förvanskats.
@@ -25,12 +26,14 @@ const DATA = new Function(KALLA + '; return JSON.parse(JSON.stringify(PRIORITERI
 const ORD = ['', 'Mycket låg', 'Låg', 'Medel', 'Hög', 'Mycket hög'];
 const ADJ = ['', 'mycket låg', 'låg', 'medelhög', 'hög', 'mycket hög'];
 const L = ['a', 'b', 'c', 'd', 'e'];
+// Skissen och guiden står på var sin sida.
+const SKISS_FIL = 'tjanster/sakerhetsgenomgang.html', GUIDE_FIL = '';
 
 const browser = await webblasare();
 let fel = 0;
 const rad = (id, prov, utfall, ok) => { if (!ok) fel++; console.log(`${id.padEnd(4)} ${VARIANT.padEnd(5)} ${ok ? 'ok ' : 'FEL'} ${prov.padEnd(60)} ${utfall}`); };
 
-async function oppna({ data, html, rorelse = 'no-preference' } = {}) {
+async function oppna({ data, html, rorelse = 'no-preference', sida = SKISS_FIL } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: rorelse });
   const page = await ctx.newPage();
   const logg = [];
@@ -40,11 +43,11 @@ async function oppna({ data, html, rorelse = 'no-preference' } = {}) {
   await page.route(B + 'js/main.js', r => r.fulfill({ contentType: 'text/javascript', body: MAIN }));
   if (data !== undefined) await page.route(B + 'js/prioriteringar.js', r => r.fulfill({ contentType: 'text/javascript', body: data }));
   if (html) {
-    const original = fs.readFileSync(ROT + 'index.html', 'utf8');
-    await page.route(B, r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html(original),
+    const original = fs.readFileSync(ROT + (sida || 'index.html'), 'utf8');
+    await page.route(B + sida, r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html(original),
       headers: { 'content-security-policy': csp } }));
   }
-  await page.goto(B, { waitUntil: 'load' });
+  await page.goto(B + sida, { waitUntil: 'load' });
   return { ctx, page, logg };
 }
 // Sidans CSP, så att utbytt HTML provas under samma policy som den riktiga.
@@ -137,51 +140,7 @@ function konsekvent(s, ex, sort) {
   rad('K21', `exempel × sortering: ${antal} lägen`, brott.length ? brott.slice(0, 3).join(' | ') + (brott.length > 3 ? ` (+${brott.length - 3})` : '') : 'alla konsekventa, inga punkter krockar', brott.length === 0);
   await ctx.close();
 }
-{
-  // Signalerna, utan låst val: paneler, ärenden och alla svar i guiden.
-  const { ctx, page, logg } = await oppna();
-  const brott = []; let antal = 0;
-  const ex = id => DATA.exempel.find(e => e.id === id);
-  for (const n of [1, 2, 3, 4, 3, 2, 1]) {
-    await page.click(`#val-${n} summary`);
-    await page.waitForTimeout(60);
-    const s = await las(page); antal++;
-    const mal = DATA.från_val['val-' + n];
-    if (s.profil !== mal) brott.push(`panel ${n} gav ${s.profil}, väntat ${mal}`);
-    else konsekvent(s, ex(mal), 'effekt').forEach(b => brott.push(`panel ${n}: ${b}`));
-  }
-  await page.click('#val-1 summary');
-  const kombinationer = await page.evaluate(() => {
-    const v = id => [...document.getElementById(id).options].map(o => o.value).filter(Boolean);
-    return v('g-sektor').flatMap(a => v('g-storlek').flatMap(b => v('g-koncern').map(c => [a, b, c])));
-  });
-  for (const [a, b, c] of kombinationer) {
-    await page.evaluate(([a, b, c]) => {
-      for (const [id, v] of [['g-sektor', a], ['g-storlek', b], ['g-koncern', c]]) {
-        const s = document.getElementById(id); s.value = v; s.dispatchEvent(new Event('change'));
-      }
-    }, [a, b, c]);
-    const s = await las(page); antal++;
-    const status = await page.evaluate(() => document.querySelector('.guide-status')?.textContent || '');
-    const mal = DATA.från_val[status.startsWith('Ni omfattas sannolikt inte') ? 'val-2' : 'val-1'];
-    if (s.profil !== mal) brott.push(`${a}/${b}/${c} "${status}" gav ${s.profil}, väntat ${mal}`);
-    else if (!s.anpassat.includes(`NIS2-guiden svarade ”${status}”`)) brott.push(`${a}/${b}/${c}: skälet saknas`);
-  }
-  for (const o of ['val-1', 'val-2', 'val-3', 'val-4', 'annat', '']) {
-    const fore = (await las(page)).profil;
-    await page.evaluate(v => { const s = document.getElementById('k-arende'); s.value = v; s.dispatchEvent(new Event('change')); }, o);
-    const s = await las(page); antal++;
-    const mal = DATA.från_val[o] || fore;
-    if (s.profil !== mal) brott.push(`ärende ${o || '(tomt)'} gav ${s.profil}, väntat ${mal}`);
-  }
-  // Låst: efter eget val ändrar ingen signal exemplet.
-  await page.selectOption('#skiss-profil', 'inkop');
-  for (const n of [1, 2, 3, 4]) { await page.click(`#val-${n} summary`); await page.waitForTimeout(80); antal++; if ((await las(page)).profil !== 'inkop') brott.push(`låst, panel ${n} bytte exempel`); }
-  rad('K21', `signaler: ${antal} lägen (paneler, ${kombinationer.length} guidesvar, ärenden, låst)`, brott.length ? brott.slice(0, 2).join(' | ') : 'alla gav rätt exempel och skäl', brott.length === 0 && logg.length === 0);
-  await ctx.close();
-}
-
-/* ---------- 2. Signalen från guiden ---------- */
+/* ---------- 2. Händelser på document ---------- */
 {
   const { ctx, page } = await oppna();
   const ut = await page.evaluate(() => new Promise(klar => setTimeout(() => {
@@ -191,7 +150,11 @@ function konsekvent(s, ex, sort) {
   }, 0)));
   const forfalskad = ut.text.includes('FÖRFALSKAD');
   rad('K18', 'förfalskad händelse med egen text från annan kod', forfalskad ? `TEXTEN VISAS som sajtens egen, exempel ${ut.fore} -> ${ut.efter}` : `ignoreras, exempel ${ut.fore} -> ${ut.efter}`, VARIANT === 'före' || !forfalskad);
+  await ctx.close();
+}
+{
   // Avlyssning: kan annan kod läsa besökarens svar i guiden?
+  const { ctx, page } = await oppna({ sida: GUIDE_FIL });
   await page.evaluate(() => { window.__hort = []; document.addEventListener('kundsignal', h => window.__hort.push(h.detail && h.detail.skal)); });
   await page.click('#val-1 summary');
   for (const [id, v] of [['g-sektor', 'vard'], ['g-storlek', 'medelstor'], ['g-koncern', 'nej']]) await page.selectOption('#' + id, v);
@@ -200,19 +163,20 @@ function konsekvent(s, ex, sort) {
   // Begränsning: kod som redan körs i sidan når fortfarande sidan direkt.
   const direkt = await page.evaluate(() => {
     const las = document.querySelector('.guide-status')?.textContent || '';
-    const ruta = document.getElementById('skiss-anpassat');
-    ruta.hidden = false; ruta.textContent = 'DIREKT SKRIVET';
-    return { las, skrev: document.getElementById('skiss-anpassat').textContent === 'DIREKT SKRIVET' };
+    const ruta = document.querySelector('.guide-svar');
+    ruta.textContent = 'DIREKT SKRIVET';
+    return { las, skrev: document.querySelector('.guide-svar').textContent === 'DIREKT SKRIVET' };
   });
-  rad('K18', 'begränsning: kod i sidan läser och skriver sidan direkt', `läser guidens svar: ${direkt.las ? '"' + direkt.las + '"' : 'nej'}, skriver i skissen: ${direkt.skrev}`, true);
+  rad('K18', 'begränsning: kod i sidan läser och skriver sidan direkt', `läser guidens svar: ${direkt.las ? '"' + direkt.las + '"' : 'nej'}, skriver i svaret: ${direkt.skrev}`, true);
   await ctx.close();
 }
 
 /* ---------- 3. Markup som saknar en rad ---------- */
 {
   const { ctx, page, logg } = await oppna({ html: s => s.replace(/<tr data-a="c"[\s\S]*?<\/tr>/, '') });
-  await page.click('#val-4 summary');
-  await page.waitForTimeout(100);
+  // Listan är dold när markupen är trasig; koden ska inte byta ens om någon väljer i den.
+  await page.evaluate(() => { const v = document.getElementById('skiss-profil'); v.add(new Option('x', 'incident')); v.value = 'incident'; v.dispatchEvent(new Event('change')); });
+  await page.waitForTimeout(500);
   const s = await las(page);
   // Koden före 5ea9e7b satte en bokstav före namnet ("A. Kontaktlista").
   const fran = s.rader.map(r => r.namn.replace(/^[A-E]\. /, ''));
@@ -222,7 +186,7 @@ function konsekvent(s, ex, sort) {
   // en rad har bytts; Övervakning dygnet runt står i båda sedan 2026-12-02.
   const blandat = fran.some(n => incident.includes(n) && !grund.includes(n)) && (s.punkter.c && s.punkter.c.x !== 8 + 46 * DATA.exempel.find(e => e.id === 'incident').åtgärder[2].kostnad);
   const helt = fran.every(n => grund.includes(n));
-  rad('K20', 'raden C saknas i HTML, panel 4 öppnas', blandat ? `HALVT UTBYTT: raderna ${fran.map(n => n[0]).join('')} är incidentexemplet, punkt C står kvar från standardexemplet` : helt ? 'HTML står kvar som den är, listan dold: ' + !s.profilSyns : 'annat: ' + fran.join(' | ').slice(0, 80), VARIANT === 'före' || (!blandat && helt && logg.length === 0));
+  rad('K20', 'raden C saknas i HTML, incidentexemplet väljs', blandat ? `HALVT UTBYTT: raderna ${fran.map(n => n[0]).join('')} är incidentexemplet, punkt C står kvar från standardexemplet` : helt ? 'HTML står kvar som den är, listan dold: ' + !s.profilSyns : 'annat: ' + fran.join(' | ').slice(0, 80), VARIANT === 'före' || (!blandat && helt && logg.length === 0));
   await ctx.close();
 }
 
@@ -231,8 +195,8 @@ function konsekvent(s, ex, sort) {
   // Ett dubbelt kommatecken i en lista är ett troligt skrivfel: [a, , c, d, e].
   const fil = KALLA.replace(/(id: "nis2"[\s\S]*?åtgärder: \[\s*)(\{[^\n]*\},)\s*\n\s*(\{[^\n]*\},)/, '$1$2 ,\n');
   const { ctx, page, logg } = await oppna({ data: fil, rorelse: 'reduce' });
-  await page.click('#val-1 summary');
-  await page.waitForTimeout(80);   // toggle på <details> skickas i en senare uppgift
+  await page.evaluate(() => { const v = document.getElementById('skiss-profil'); if (![...v.options].some(o => o.value === 'nis2')) v.add(new Option('x', 'nis2')); v.value = 'nis2'; v.dispatchEvent(new Event('change')); });
+  await page.waitForTimeout(80);
   const s = await las(page);
   const nis2 = DATA.exempel.find(e => e.id === 'nis2').åtgärder.map((x, i) => x.namn);
   const grund = DATA.exempel[0].åtgärder.map((x, i) => x.namn);
@@ -285,7 +249,7 @@ function vagar(o, pre = []) {
   return ut;
 }
 function forvanska(d) {
-  const op = valj(['satt', 'satt', 'satt', 'ta bort', 'dubbel id', 'extra åtgärd', 'färre åtgärder', 'okänd standard', 'från_val okänd', 'alternativ okänd', 'not typ', 'proto']);
+  const op = valj(['satt', 'satt', 'satt', 'ta bort', 'dubbel id', 'extra åtgärd', 'färre åtgärder', 'okänd standard', 'alternativ okänd', 'not typ', 'proto']);
   const ex = valj(d.exempel || [{}]);
   try {
     switch (op) {
@@ -299,10 +263,9 @@ function forvanska(d) {
       case 'extra åtgärd': ex.åtgärder.push({ namn: 'Extra', effekt: 1, kostnad: 1 }); return 'sex åtgärder i ' + ex.id;
       case 'färre åtgärder': ex.åtgärder.pop(); return 'fyra åtgärder i ' + ex.id;
       case 'okänd standard': d.standard = 'saknas'; return 'okänd standard';
-      case 'från_val okänd': d.från_val['val-1'] = valj(['saknas', '__proto__', 'constructor', '']); return 'från_val val-1 = ' + d.från_val['val-1'];
       case 'alternativ okänd': ex.alternativ = valj(['saknas', ex.id, '__proto__', 5]); return 'alternativ i ' + ex.id + ' = ' + ex.alternativ;
       case 'not typ': ex.not = valj([{}, [], 5, true, '']); return 'not i ' + ex.id + ' = ' + JSON.stringify(ex.not);
-      case 'proto': d.från_val = JSON.parse('{"__proto__": {"val-1": "krav"}, "val-2": "krav"}'); return 'från_val med __proto__';
+      case 'proto': ex.id = valj(['__proto__', 'constructor', 'toString']); return 'id = ' + ex.id;
     }
   } catch (e) { return 'ingen ändring (' + op + ')'; }
 }
@@ -325,9 +288,10 @@ for (let n = 0; n < Number(ANTAL); n++) {
   try {
     const tillstand = [];
     tillstand.push(await las(page));
-    for (const panel of [1, 2, 4]) { await page.click(`#val-${panel} summary`); await page.waitForTimeout(80); tillstand.push(await las(page)); }
     const val = tillstand[0].alternativ;
     if (tillstand[0].profilSyns) for (const v of val.slice(0, 5)) { await page.selectOption('#skiss-profil', v); tillstand.push(await las(page)); }
+    // Knapparna under bildtexten ("Visa i stället", "Visa det allmänna exemplet").
+    for (let k = 0; k < 2 && await page.locator('.skiss-byt').count(); k++) { await page.locator('.skiss-byt').first().click(); tillstand.push(await las(page)); }
     await page.check('input[name="sortering"][value="kostnad"]'); tillstand.push(await las(page));
     for (const s of tillstand) {
       // I1: inga fel i konsolen (modul() loggar fångade fel) och inga CSP-brott.
@@ -362,17 +326,16 @@ for (const [b, exempel] of slag.slice(0, 8)) console.log(`          ${String(exe
   const { ctx, page, logg } = await oppna();
   await page.locator('.skiss').scrollIntoViewIfNeeded();
   for (let v = 0; v < 3; v++) {
-    for (const n of [1, 2, 3, 4]) await page.click(`#val-${n} summary`, { delay: 0 });
+    for (const id of ['nis2', 'krav', 'grund', 'incident']) await page.selectOption('#skiss-profil', id);
     for (const s of ['kostnad', 'effekt', 'kostnad']) await page.check(`input[name="sortering"][value="${s}"]`);
   }
-  // Byten i listan "Exempel för" görs av besökaren och sker alltid med övergång.
   for (const id of ['nis2', 'krav', 'inkop', 'incident', 'grund', 'incident']) await page.selectOption('#skiss-profil', id);
   await page.waitForTimeout(800);
   const s = await las(page);
   const ex = DATA.exempel.find(e => e.id === 'incident');
   const slut = konsekvent(s, ex, 'kostnad');
   const avbrutna = logg.filter(l => /Transition was skipped|AbortError|InvalidStateError/.test(l));
-  rad('K22', 'arton snabba byten med övergångar', `ohanterade fel: ${avbrutna.length}${avbrutna[0] ? ' (' + avbrutna[0].slice(0, 70) + ')' : ''}; slutläget ${slut.length ? 'FEL: ' + slut[0] : 'rätt'}`, VARIANT === 'före' || (avbrutna.length === 0 && slut.length === 0 && logg.length === 0));
+  rad('K22', 'snabba byten med övergångar', `ohanterade fel: ${avbrutna.length}${avbrutna[0] ? ' (' + avbrutna[0].slice(0, 70) + ')' : ''}; slutläget ${slut.length ? 'FEL: ' + slut[0] : 'rätt'}`, VARIANT === 'före' || (avbrutna.length === 0 && slut.length === 0 && logg.length === 0));
   await ctx.close();
 }
 
@@ -401,19 +364,25 @@ for (const [b, exempel] of slag.slice(0, 8)) console.log(`          ${String(exe
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage(); const logg = [];
   page.on('console', m => { if (m.type() === 'error') logg.push(m.text().split('\n')[0]); });
+  await page.goto(B + SKISS_FIL, { waitUntil: 'load' });
+  const s = await page.evaluate(() => ({
+    dolda: [...document.querySelectorAll('.kraver-js')].every(e => getComputedStyle(e).display === 'none'),
+    antalDolda: document.querySelectorAll('.kraver-js').length,
+    // Raderna har ingen bokstav i namnet sedan 5ea9e7b; ordningen läses ur data-a.
+    rader: [...document.querySelectorAll('#prio-rader tr')].map(tr => tr.dataset.a).join('').toUpperCase(),
+    status: document.getElementById('skiss-status').textContent.startsWith('Störst effekt först: ' + document.querySelector('#prio-rader th').firstChild.nodeValue.trim() + ' görs först.'),
+  }));
+  rad('K21', 'utan JavaScript: skissen', `${s.antalDolda} skriptdelar dolda: ${s.dolda}, skissen ${s.rader} med statusrad: ${s.status}${logg.length ? ', ' + logg[0] : ''}`, s.antalDolda > 0 && s.dolda && s.rader === 'ABCDE' && s.status && logg.length === 0);
   await page.goto(B, { waitUntil: 'load' });
   await page.click('#val-2 summary');
   const u = await page.evaluate(() => ({
     panel: document.getElementById('val-2').open,
     dolda: [...document.querySelectorAll('.kraver-js')].every(e => getComputedStyle(e).display === 'none'),
     antalDolda: document.querySelectorAll('.kraver-js').length,
-    // Raderna har ingen bokstav i namnet sedan 5ea9e7b; ordningen läses ur data-a.
-    rader: [...document.querySelectorAll('#prio-rader tr')].map(tr => tr.dataset.a).join('').toUpperCase(),
-    status: document.getElementById('skiss-status').textContent.startsWith('Störst effekt först: ' + document.querySelector('#prio-rader th').firstChild.nodeValue.trim() + ' görs först.'),
     mejl: document.getElementById('k-skicka').getAttribute('href'),
   }));
-  const ok = u.panel && u.dolda && u.rader === 'ABCDE' && u.status && u.mejl === 'mailto:info@portalcs.se' && logg.length === 0;
-  rad('K21', 'utan JavaScript', `panel öppnas: ${u.panel}, ${u.antalDolda} skriptdelar dolda: ${u.dolda}, skissen ${u.rader} med statusrad: ${u.status}, mejl: ${u.mejl}${logg.length ? ', ' + logg[0] : ''}`, ok);
+  const ok = u.panel && u.dolda && u.mejl === 'mailto:info@portalcs.se' && logg.length === 0;
+  rad('K21', 'utan JavaScript: startsidan', `panel öppnas: ${u.panel}, ${u.antalDolda} skriptdelar dolda: ${u.dolda}, mejl: ${u.mejl}${logg.length ? ', ' + logg[0] : ''}`, ok);
   await ctx.close();
 }
 
