@@ -880,7 +880,7 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
   .rull { grid-template-columns: minmax(0, 1fr); }
   .rull-bild { top: 0; z-index: 2; background: var(--bg-alt); padding: .5rem 0; }
   .rull-yta { max-width: none; width: auto; height: 30vh; margin-inline: auto; }
-  .rull-steg .princip { min-height: 32vh; }
+  .rull-steg .princip { min-height: max(32vh, 14rem); }   /* rem-golvet: luft även när telefonen ligger ned */
 }
 @media (scripting: none) {
   .rull { grid-template-columns: minmax(0, 1fr); }
