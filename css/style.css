@@ -292,6 +292,7 @@ section { padding: var(--section) 0; }
 @media (max-width: 720px) {
   html { scroll-padding-top: 16px; }
   .site-header { position: static; }
+  .framsteg { display: none; }   /* hör till ett sidhuvud som följer med */
   .header-inner { flex-wrap: wrap; gap: 0 1rem; padding-top: .6rem; }
   .logo-img { height: 28px; }
   .header-cta { margin-left: auto; min-height: var(--tap); padding: .5em 1em; font-size: .95rem; }
@@ -803,6 +804,20 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
   @media (prefers-reduced-motion: no-preference) and (min-height: 620px) and (max-width: 900px) {
     .scen { --px: 50%; --py: 76%; --rx: 92px; --ry: 108px; --topp: 0px; }
     .scen-ute, .scen-inne { align-items: start; padding-top: clamp(24px, 5vh, 56px); }
+  }
+  /* Mobil: kortare scen. Ramen är lägre än skärmen, så att valen syns
+     under frågan så fort portalen har öppnats, och portalen öppnas på
+     halva rullsträckan. exit-crossing 0 = scenens överkant når skärmens. */
+  @media (prefers-reduced-motion: no-preference) and (min-height: 620px) and (max-width: 720px) {
+    .scen { --ram: max(76vh, 37rem); --ram: max(76svh, 37rem); --py: calc(100% - var(--ry) - 24px); height: calc(var(--ram) + 45vh); }
+    .scen-fast { height: var(--ram); }
+    .scen-oga.bildplats--portal { margin: 0; }   /* mitt i portalen */
+    /* Smal skärm: texten tar fler rader, så portalen behöver mer plats under. */
+    @media (max-width: 385px) { .scen { --ram: max(76vh, 44rem); } }
+    .scen-inne { animation-range: exit-crossing 0px exit-crossing 38vh; }
+    .scen-ring { animation-range: exit-crossing 0px exit-crossing 20vh; }
+    .scen-text { animation-range: exit-crossing 4vh exit-crossing 22vh; }
+    .scen-fraga { animation-range: exit-crossing 16vh exit-crossing 36vh; }
   }
 }
 
