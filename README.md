@@ -58,6 +58,7 @@ Hittar du ett säkerhetsproblem? Se [SECURITY.md](SECURITY.md).
 ```
 ├── index.html                     ← Startsidan
 ├── artiklar.html                  ← Artikelöversikt med kategorifilter
+├── pagaende-incident.html         ← Vad man gör när en incident pågår; länkas från sidhuvudet
 ├── integritetspolicy.html         ← Så här behandlar vi dina uppgifter
 ├── leverantorsinfo.html           ← Information till potentiella kunder/partners
 ├── sarbarhetsrapportering.html    ← Villkor för att rapportera sårbarheter i webbplatsen

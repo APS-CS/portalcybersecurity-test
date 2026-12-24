@@ -55,7 +55,7 @@ ErrorDocument 503 /404.html
   RedirectMatch 301 ^/favicon\.svg$ https://portalcs.se/bilder/favicon.svg
   RedirectMatch 301 ^/apple-touch-icon(-precomposed)?\.png$ https://portalcs.se/bilder/apple-touch-icon.png
   RedirectMatch 301 ^/og-image\.png$ https://portalcs.se/bilder/og-image.png
-  RedirectMatch 301 ^/(integritetspolicy|leverantorsinfo|sarbarhetsrapportering)$ https://portalcs.se/$1.html
+  RedirectMatch 301 ^/(integritetspolicy|leverantorsinfo|pagaende-incident|sarbarhetsrapportering)$ https://portalcs.se/$1.html
   RedirectMatch 404 ^/(js|css|bilder)/?$
   # Äldre sökväg för security.txt (RFC 9116 avsnitt 3).
   RedirectMatch 301 ^/security\.txt$ https://portalcs.se/.well-known/security.txt

@@ -676,8 +676,8 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
 
 /* =================================================================
    SITUATIONER — "Vad stämmer bäst in på er?"
-   Scenen (hero → portal → fråga), de fyra panelerna och rutan
-   "Pågår det just nu?". Panelerna är <details> och fungerar utan
+   Scenen (hero → portal → fråga), de fyra panelerna och raden
+   "Pågår en incident just nu?". Panelerna är <details> och fungerar utan
    JavaScript. Scenen ligger bakom @supports och visas annars i
    vanlig följd.
    ================================================================= */
@@ -733,22 +733,10 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
   .panel summary { grid-template-columns: 2.5rem minmax(0, 1fr) auto; }
 }
 .situation-alla { margin: 1.75rem 0 0; }
-
-/* ---------- Pågår det just nu? ---------- */
-/* Egen ram, ingen alarmfärg. Ska kunna återanvändas på incidentsidan. */
-.pagar {
-  margin-top: clamp(4rem, 7vw, 6rem); max-width: 46rem;
-  border: 1px solid var(--line); border-left: 4px solid var(--ink); border-radius: var(--radius);
-  padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.4rem, 3.5vw, 2.75rem);
-  background: var(--surface);
-}
-.pagar h2 { font-family: var(--font-body); font-size: 1.2rem; font-weight: 700; letter-spacing: 0; margin-bottom: .75rem; }
-.pagar p { margin: 0 0 1.25rem; }
-.pagar ol { margin: 0; padding-left: 1.4rem; color: var(--ink-2); }
-.pagar li { margin-bottom: 1rem; padding-left: .25rem; }
-.pagar li:last-child { margin-bottom: 0; }
-.pagar a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-
+/* Ankaret #pagar står kvar för gamla länkar; stegen finns på pagaende-incident.html. */
+.situation-akut { margin: 1rem 0 0; color: var(--ink-2); }
+.situation-akut strong { color: var(--ink); }
+.situation-akut a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 /* En tjänst som pekas ut av en panel markeras när man kommer dit. */
 .tjanst:target { background: var(--bg-alt); box-shadow: -1rem 0 0 var(--bg-alt), 1rem 0 0 var(--bg-alt); border-top-color: var(--mark); }
 
@@ -931,15 +919,6 @@ h2.stor-rubrik { margin-bottom: 0; }
 /* Artiklar till vänster, det som styrker arbetssättet till höger. */
 
 /* Kontakt. */
-
-/* Rutan "Pågår det just nu?" över hela bredden, med stegen till höger.
-   Ordningen i koden är oförändrad: rubrik, inledning, steg, avslutning. */
-.pagar { max-width: none; }
-@media (min-width: 901px) {
-  .pagar { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(2.5rem, 6vw, 5.5rem); align-content: start; }
-  .pagar > * { grid-column: 1; }
-  .pagar ol { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
-}
 
 /* ---------- Bildplatser ---------- */
 /* Förslag på var bilder kan stå. Inga bilder är framtagna. */
