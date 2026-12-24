@@ -464,24 +464,12 @@ section { padding: var(--section) 0; }
 .filter-btn[aria-pressed="true"]::before { content: "✓ "; }
 
 /* ===================== UNDERLAG (trovärdighet) ===================== */
-.underlag-rutnat {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 5rem;
-}
 .aatagande-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem clamp(1.75rem, 3.5vw, 3.5rem); }
 .aatagande { border-top: 2px solid var(--ink); padding-top: 1.5rem; }
 .aatagande p { margin: 0; color: var(--ink-2); font-size: .98rem; }
 .aatagande .aatagande-stor { font-family: var(--font-display); font-size: clamp(1.7rem, 1.2rem + 1.4vw, 2.3rem); line-height: 1.08; letter-spacing: -.02em; color: var(--ink); margin: 0 0 1rem; }
 .aatagande-mer { margin: 2.25rem 0 0; }
-.underlag { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem clamp(2.5rem, 6vw, 5.5rem); }
-.underlag-del { border-top: 2px solid var(--ink); padding-top: 1.5rem; }
-.underlag-del h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; letter-spacing: 0; margin-bottom: 1rem; }
-.underlag-del p, .underlag-del li { color: var(--ink-2); font-size: .98rem; }
-.underlag-del p { margin-bottom: 1rem; max-width: var(--measure); }
-.underlag-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
-.underlag-lista a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.underlag-lista span { display: block; }
 @media (max-width: 800px) { .aatagande-lista { grid-template-columns: minmax(0, 1fr); gap: 3.25rem; } }
-@media (max-width: 640px) { .underlag { grid-template-columns: minmax(0, 1fr); } }
 
 /* Platshållare: innehåll som saknas och väntar på beslut. Ska inte
    följa med till produktion. */
