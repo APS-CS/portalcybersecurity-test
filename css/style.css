@@ -65,7 +65,7 @@
   --header-h:  68px;
   --gutter:    clamp(20px, 5.5vw, 40px);
   --tap:       44px;       /* minsta träffyta för finger */
-  --section:   clamp(56px, 9vw, 120px);
+  --section:   clamp(80px, 60px + 5vw, 120px);   /* 80 px på mobil: tydligt mer än luften inne i avsnitten */
 }
 
 /* --- Teman ---
@@ -331,7 +331,7 @@ section { padding: var(--section) 0; }
   font-size: .9rem; font-weight: 700; letter-spacing: .08em; line-height: 2.2;
   color: var(--accent); font-variant-numeric: tabular-nums;
 }
-.tjanst h3 { grid-column: 2; font-size: clamp(1.3rem, 1.1rem + .6vw, 1.55rem); margin-bottom: .35rem; }
+.tjanst h3 { grid-column: 2; font-size: clamp(1.3rem, 1.1rem + .6vw, 1.55rem); margin-bottom: .65rem; }
 .tjanst p { grid-column: 2; color: var(--ink-2); margin: 0; max-width: 38em; }
 .tjanst .tjanst-mer { margin-top: .75rem; }
 
@@ -388,9 +388,29 @@ section { padding: var(--section) 0; }
 .matare[data-v="3"]::before { width: 60%; }
 .matare[data-v="4"]::before { width: 80%; }
 .matare[data-v="5"]::before { width: 100%; }
-@media (max-width: 480px) {
-  .prio .ordning { width: 1.6rem; }
-  .matare { width: 3.5rem; }
+/* Smal skärm: varje åtgärd blir ett kort, med effekt och kostnad sida vid
+   sida under namnet. Etiketterna ersätter kolumnrubrikerna, som bara döljs visuellt. */
+@media (max-width: 600px) {
+  .prio, .prio tbody { display: block; }
+  .prio thead {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .prio tbody tr {
+    display: grid; grid-template-columns: 1.75rem repeat(2, minmax(0, 1fr)); gap: .75rem .5rem;
+    padding: 1.1rem 0; border-top: 1px solid var(--rule);
+  }
+  .prio tbody tr:first-child { border-top: 2px solid var(--mark); }
+  .prio tbody tr th, .prio tbody tr td,
+  .prio tbody tr:first-child th, .prio tbody tr:first-child td { border-top: 0; padding: 0; }
+  .prio .ordning { width: auto; }
+  .prio tbody th { grid-column: 2 / -1; }
+  .prio tbody td:nth-of-type(2) { grid-column: 2; }
+  .prio tbody td:nth-of-type(2)::before, .prio tbody td:nth-of-type(3)::before {
+    display: block; margin-bottom: .2rem; font-size: .85rem; color: var(--ink-2);
+  }
+  .prio tbody td:nth-of-type(2)::before { content: "Effekt"; }
+  .prio tbody td:nth-of-type(3)::before { content: "Kostnad"; }
   .prio .borja { display: none !important; }
 }
 
@@ -406,7 +426,7 @@ section { padding: var(--section) 0; }
   font-size: .85rem; color: var(--ink-2); margin-bottom: .5rem;
 }
 .row-meta .cat, .tag { color: var(--accent); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .8rem; }
-.article-row h2, .article-row h3 { font-size: clamp(1.25rem, 1.1rem + .7vw, 1.5rem); margin-bottom: .35rem; }
+.article-row h2, .article-row h3 { font-size: clamp(1.25rem, 1.1rem + .7vw, 1.5rem); margin-bottom: .6rem; }
 .article-row p { color: var(--ink-2); margin: 0; max-width: var(--measure); }
 @media (hover: hover) {
   .article-row:hover h2, .article-row:hover h3 { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
@@ -430,18 +450,14 @@ section { padding: var(--section) 0; }
 
 /* ===================== UNDERLAG (trovärdighet) ===================== */
 .underlag-rutnat {
-  display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-  grid-template-areas: "huvud bild" "dok dok";
-  gap: 3.5rem clamp(2.5rem, 6vw, 5.5rem); align-items: start;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 3.5rem;
 }
-.underlag-huvud { grid-area: huvud; }
-.underlag-rutnat .bildplats--portratt { grid-area: bild; margin-top: 0; max-width: none; width: 100%; }
 .aatagande-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.75rem; }
 .aatagande { border-top: 2px solid var(--ink); padding-top: 1rem; }
 .aatagande p { margin: 0; color: var(--ink-2); font-size: .98rem; }
 .aatagande .aatagande-stor { font-family: var(--font-display); font-size: clamp(1.7rem, 1.2rem + 1.4vw, 2.3rem); line-height: 1.08; letter-spacing: -.02em; color: var(--ink); margin: 0 0 .75rem; }
 .aatagande-mer { margin: 1.5rem 0 0; }
-.underlag { grid-area: dok; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(2.5rem, 6vw, 5.5rem); }
+.underlag { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(2.5rem, 6vw, 5.5rem); }
 .underlag-del { border-top: 2px solid var(--ink); padding-top: 1rem; }
 .underlag-del h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; letter-spacing: 0; margin-bottom: .6rem; }
 .underlag-del p, .underlag-del li { color: var(--ink-2); font-size: .98rem; }
@@ -449,11 +465,7 @@ section { padding: var(--section) 0; }
 .underlag-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
 .underlag-lista a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .underlag-lista span { display: block; }
-@media (max-width: 1100px) { .aatagande-lista { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 900px) {
-  .underlag-rutnat { grid-template-columns: minmax(0, 1fr); grid-template-areas: "huvud" "dok" "bild"; }
-  .underlag-rutnat .bildplats--portratt { max-width: 300px; }
-}
+@media (max-width: 800px) { .aatagande-lista { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; } }
 @media (max-width: 640px) { .underlag { grid-template-columns: minmax(0, 1fr); } }
 
 /* Platshållare: innehåll som saknas och väntar på beslut. Ska inte
@@ -608,12 +620,15 @@ main > article { padding-bottom: var(--section); }
   font-family: var(--font-display); font-size: 2rem; font-weight: 400; letter-spacing: 0; line-height: 1.1;
   font-variant-numeric: lining-nums tabular-nums;
 }
+/* Smalare sifferkolumn på mobil, så att texten får mer bredd. */
+@media (max-width: 800px) { .tjanst { grid-template-columns: 2.5rem minmax(0, 1fr); } }
 
 /* ---------- Prioriteringskartan ---------- */
 .skiss-kropp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 264px); gap: 1.5rem 2.5rem; align-items: center; }
 @media (max-width: 760px) {
   .skiss-kropp { grid-template-columns: minmax(0, 1fr); }
-  .karta { max-width: 320px; }
+  /* Kartan upprepar tabellen och är dold för skärmläsare. Här får den utgå. */
+  .karta { display: none; }
 }
 .karta { width: 100%; height: auto; overflow: visible; }
 .karta text { font-family: var(--font-body); fill: var(--ink-2); }
@@ -864,8 +879,8 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
 @media (max-width: 900px) {
   .rull { grid-template-columns: minmax(0, 1fr); }
   .rull-bild { top: 0; z-index: 2; background: var(--bg-alt); padding: .5rem 0; }
-  .rull-yta { max-width: none; width: auto; height: 38vh; margin-inline: auto; }
-  .rull-steg .princip { min-height: 52vh; }
+  .rull-yta { max-width: none; width: auto; height: 30vh; margin-inline: auto; }
+  .rull-steg .princip { min-height: 32vh; }
 }
 @media (scripting: none) {
   .rull { grid-template-columns: minmax(0, 1fr); }
@@ -896,7 +911,7 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
    Etikett, stor rubrik över hela bredden, sedan innehållet. Rubrikerna
    har samma grad, så att sidan läses som en följd av kapitel.
    ================================================================= */
-.sektionshuvud { margin-bottom: clamp(2rem, 5vw, 4rem); }
+.sektionshuvud { margin-bottom: clamp(2.75rem, 5vw, 4rem); }
 .sektionshuvud--rad { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem 3rem; }
 .sektionshuvud p:not(.eyebrow):not(.articles-more) { font-size: clamp(1.1rem, 1rem + .5vw, 1.3rem); color: var(--ink-2); margin: 1.1rem 0 0; max-width: 30em; }
 .sektionshuvud .articles-more { margin: 0; }
@@ -934,14 +949,13 @@ h2.stor-rubrik { margin-bottom: 0; }
 .bildplats strong { color: var(--accent); font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
 .bildplats-format { font-size: .85rem; font-variant-numeric: tabular-nums; }
 .bildplats--bred { aspect-ratio: 21 / 9; margin-bottom: clamp(2.5rem, 6vw, 5rem); }
-.bildplats--portratt { aspect-ratio: 4 / 5; max-width: 300px; }
 .bildplats--portal { width: calc(var(--rx) * 2); height: calc(var(--ry) * 2); border-radius: 50%; margin: 2.5rem auto 0; }
 .bildplats--portal figcaption { padding: 0 2.2rem; font-size: .85rem; }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) and (min-height: 620px) {
-    /* Bildplatserna täcks av från vänster när de kommer in i bild. */
-    .bildplats--bred, .bildplats--portratt { animation: tack-av linear both; animation-timeline: view(); animation-range: entry 5% cover 35%; }
+    /* Bildplatsen täcks av från vänster när den kommer in i bild. */
+    .bildplats--bred { animation: tack-av linear both; animation-timeline: view(); animation-range: entry 5% cover 35%; }
     @keyframes tack-av { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
   }
   @media (prefers-reduced-motion: no-preference) and (min-height: 620px) and (max-width: 900px) {

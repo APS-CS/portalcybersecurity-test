@@ -683,7 +683,9 @@ if (window.top !== window.self) {
       var vh = window.innerHeight, t = 0;
       steg.forEach(function (el) {
         var r = el.getBoundingClientRect();
-        t += kläm((vh * 0.9 - r.top) / r.height);
+        /* Ett steg är klart när dess överkant nått 38 % av skärmhöjden. Låga
+           steg (mobil) börjar därför senare, så att bilden följer texten. */
+        t += kläm((Math.min(vh * 0.9, vh * 0.38 + r.height) - r.top) / r.height);
       });
       return t;
     }
