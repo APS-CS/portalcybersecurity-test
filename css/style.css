@@ -848,6 +848,20 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
   .header-inner { padding-top: 0; }
   .header-akut { margin-bottom: .5rem; }
 }
+/* Liggande telefon: skärmen är låg, så allt i sidhuvudet står på en rad.
+   Upp till 720 px gäller mobilens sidhuvud, som inte följer med. */
+@media (max-height: 480px) and (orientation: landscape) and (min-width: 721px) {
+  :root { --header-h: 52px; }
+  .header-inner { gap: 0 1.1rem; }
+  .nav-links { gap: 0 1.1rem; }
+  .nav-links a { font-size: .95rem; }
+  .header-akut { order: 0; flex: none; border-bottom: 0; font-size: .9rem; }
+  .header-cta { min-height: var(--tap); padding: .4em .9em; font-size: .9rem; }
+  .rull .rull-bild { top: var(--header-h); }   /* under sidhuvudet, inte bakom */
+}
+@media (max-height: 480px) and (orientation: landscape) and (min-width: 721px) and (max-width: 790px) {
+  .header-inner, .nav-links { column-gap: .6rem; }
+}
 
 /* ---------- NIS2-guiden ---------- */
 .guide-fragor { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem 1.5rem; margin-top: 1.25rem; }
