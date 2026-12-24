@@ -58,7 +58,7 @@ Hittar du ett säkerhetsproblem? Se [SECURITY.md](SECURITY.md).
 ```
 ├── index.html                     ← Startsidan
 ├── artiklar.html                  ← Artikelöversikt med kategorifilter
-├── pagaende-incident.html         ← Vad man gör när en incident pågår; länkas från sidhuvudet
+├── pagaende-incident.html         ← Vad man gör när en incident pågår; länkas från startsidan
 ├── integritetspolicy.html         ← Så här behandlar vi dina uppgifter
 ├── leverantorsinfo.html           ← Information till potentiella kunder/partners
 ├── sarbarhetsrapportering.html    ← Villkor för att rapportera sårbarheter i webbplatsen
@@ -349,17 +349,15 @@ Uppdateringsrutan i artikeln om cybersäkerhetslagen (samma dag) bygger på
 att MCFFS 2026:11 gäller säkerhetsåtgärder och att flera krav gäller från
 2026-10-01; ikraftträdandet är inte läst i föreskriftens originaltext.
 
-**Rutan "Pågående incident?" (`index.html`).** När det finns ett avtal med en
-partner för akut hjälp ska en rad läggas överst i rutan: "Akut hjälp dygnet
+**Sidan `pagaende-incident.html`.** När det finns ett avtal med en
+partner för akut hjälp ska en rad läggas överst på sidan: "Akut hjälp dygnet
 runt via vår partner [PARTNER], [KONTAKTVÄG]." Hänvisningarna till CERT-SE och
 IMY ska stå kvar under den.
 
 **Avsnittet Underlag (`index.html`).** De tre åtagandena överst ("30 dagar",
 "Utan dröjsmål", "Era kanaler") är ordagranna meningar ur
 `leverantorsinfo.html`, och `--lokalt` kontrollerar att de fortfarande står
-där. Ändras en text ska den andra följa med. Porträttplatshållaren till höger
-väntar på foto, namn, roll och en mening om bakgrund. När det finns uppdrag
-som får nämnas läggs en del "Referenser" till bredvid Ramverk och Dokument.
+där. Ändras en text ska den andra följa med.
 
 Planerat: en egen incidentsida (`incident.html`). När den finns läggs en länk
 sist i rutan: "Mer om vad ni gör vid en incident".
