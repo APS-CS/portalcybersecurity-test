@@ -1,7 +1,7 @@
 /* =================================================================
    NIS2-GUIDEN — REGLER
    =================================================================
-   Underlag till de tre frågorna i panelen "Vi kan beröras av NIS2".
+   Underlag till de tre frågorna på tjanster/nis2-cybersakerhetslagen.html.
    Guiden ger ingen bedömning av den enskilda verksamheten. Den svarar
    "sannolikt" eller att det inte går att avgöra, och verksamhetsutövaren
    bedömer själv. Undantaget är kommuner och regioner, som omfattas
@@ -21,7 +21,8 @@
      eller null, och punkter som en icke-tom lista med text utan luckor
      eller null. Ett förbehåll i en utfallspost ersätter det allmänna;
      det används där lagen säger att verksamheten omfattas.
-   - förbehåll och vidare_text: text
+   - förbehåll och vidare_text: text. vidare är id för det avsnitt på
+     samma sida som länken vidare_text går till
    - punkter_text: text, om något utfall har punkter
    Ett dubbelt kommatecken i en lista ([a, , b]) räknas som en lucka.
 
@@ -106,8 +107,8 @@ const NIS2_REGLER = {
       förklaring: "I en koncern räknas bolagen samman, så verksamheten kan räknas som större än den är." },
     { om: { koncern: "osaker", storlek: "liten" }, status: "Det går inte att avgöra med de här frågorna",
       förklaring: "I en koncern räknas bolagen samman, så verksamheten kan räknas som större än den är." },
-    { om: { sektor: "ingen" }, status: "Ni omfattas sannolikt inte av lagen", vidare: "val-2" },
-    { om: { storlek: "liten" }, status: "Ni omfattas sannolikt inte av lagen", vidare: "val-2" },
+    { om: { sektor: "ingen" }, status: "Ni omfattas sannolikt inte av lagen", vidare: "krav-genom-avtal" },
+    { om: { storlek: "liten" }, status: "Ni omfattas sannolikt inte av lagen", vidare: "krav-genom-avtal" },
     { om: { bilaga: 1, storlek: "stor" }, status: "Ni omfattas sannolikt, som väsentlig verksamhetsutövare",
       punkter: ["skydda era it-system och er information", "anmäla allvarliga incidenter", "räkna med regelbundna kontroller"] },
     { om: { bilaga: 1, storlek: "medelstor" }, status: "Ni omfattas sannolikt, som viktig verksamhetsutövare",

@@ -120,10 +120,11 @@ if (window.top !== window.self) {
     }
   });
 
-  /* ---------- NIS2-guiden (panel 1) ----------
+  /* ---------- NIS2-guiden (tjanster/nis2-cybersakerhetslagen.html) ----------
      Tre frågor ger en fingervisning ur js/nis2-regler.js. Svaret är en
      rubrik och en kort förklaring; vad guiden svarar, och varför, står i
-     datafilen. Ingenting skickas eller sparas. */
+     datafilen. Guiden är dold i HTML och visas först när den är byggd.
+     Ingenting skickas eller sparas. */
   modul(function () {
     var plats = document.getElementById('nis2-guide');
     if (!plats || typeof NIS2_REGLER === 'undefined' || !NIS2_REGLER) { return; }
@@ -199,21 +200,16 @@ if (window.top !== window.self) {
       delar.push(el('p', 'guide-forbehall', u.förbehåll || R.förbehåll));
       if (R.verifierad !== true) { delar.push(el('p', 'guide-utkast', 'Preliminärt svar. Stäm av med er tillsynsmyndighet innan ni fattar beslut.')); }
       if (u.vidare) {
-        var vidare = el('button', 'guide-vidare', R.vidare_text);
-        vidare.type = 'button';
-        vidare.addEventListener('click', function () {
-          var d = document.getElementById(u.vidare);
-          if (!d) { return; }
-          d.open = true;
-          var s = d.querySelector('summary');
-          if (s) { s.focus(); }
-        });
+        /* Till det avsnitt på samma sida som regeln pekar på. */
+        var vidare = el('a', 'guide-vidare', R.vidare_text);
+        vidare.setAttribute('href', '#' + u.vidare);
         delar.push(vidare);
       }
       svar.replaceChildren.apply(svar, delar);
     }
     [sektor.val, storlek.val, koncern.val].forEach(function (s) { s.addEventListener('change', visa); });
     plats.append(fragor, svar);
+    plats.hidden = false;
   });
 
   /* ---------- Prioriteringsskissen (tjanster/sakerhetsgenomgang.html) ----------

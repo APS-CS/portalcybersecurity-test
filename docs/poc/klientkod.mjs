@@ -10,6 +10,7 @@
 //
 // Nätvakt, incheckningar, webbläsare och lokal() kommer från gemensamt.mjs.
 import { ROT, B, REF, git, lokal, webblasare } from './gemensamt.mjs';
+const GUIDE = 'tjanster/nis2-cybersakerhetslagen.html', SKISS = 'tjanster/sakerhetsgenomgang.html';
 const FORE = REF.FORE_HARDNING, FORE_SAMMANSLAGNING = REF.FORE_SAMMANSLAGNING, FORE_KOD = REF.FORE_KODHARDNING;
 
 const browser = await webblasare();
@@ -144,18 +145,18 @@ for (const [variant, mainjs] of [['före', git(FORE_SAMMANSLAGNING, 'js/main.js'
   const u = await page.evaluate(() => ({
     ar: document.querySelector('[data-year]').textContent === String(new Date().getFullYear()),
     mejl: document.getElementById('k-skicka').getAttribute('href').includes('Prov'),
-    guide: document.querySelectorAll('#nis2-guide select').length,
   }));
-  rad('K05', variant, 'data-boka="saknas)" i markup', `undantag: ${logg.undantag[0] || logg.konsol[0] || 'inget'} | guide ${u.guide}/3, mejl ${u.mejl ? 'ok' : 'DÖD'}, årtal ${u.ar ? 'ok' : 'DÖTT'}`);
+  rad('K05', variant, 'data-boka="saknas)" i markup', `undantag: ${logg.undantag[0] || logg.konsol[0] || 'inget'} | mejl ${u.mejl ? 'ok' : 'DÖD'}, årtal ${u.ar ? 'ok' : 'DÖTT'}`);
   await ctx.close();
 }
 
 /* ---------- K07–K08 Ett fel i en del stoppar resten ----------
    K06 (spärrad rityta) utgick när ritytan under Arbetssätt togs bort. */
 const FELFALL = [
-  ['K07', 'regelfilen har fel form (sektorer: null)', { filer: { '/js/nis2-regler.js': 'const NIS2_REGLER = { verifierad: true, sektorer: null };' } }],
-  ['K07', 'prioriteringsfilen har fel form (exempel: null)', { filer: { '/js/prioriteringar.js': 'const PRIORITERINGAR = { standard: "grund", exempel: null };' }, sida: 'tjanster/sakerhetsgenomgang.html' }],
+  ['K07', 'regelfilen har fel form (sektorer: null)', { filer: { '/js/nis2-regler.js': 'const NIS2_REGLER = { verifierad: true, sektorer: null };' }, sida: GUIDE }],
+  ['K07', 'prioriteringsfilen har fel form (exempel: null)', { filer: { '/js/prioriteringar.js': 'const PRIORITERINGAR = { standard: "grund", exempel: null };' }, sida: SKISS }],
   ['K08', 'första delen kastar ett fel', { init: () => { const q = Document.prototype.querySelectorAll; Document.prototype.querySelectorAll = function (s) { if (s === 'details.panel') throw new Error('injicerat'); return q.call(this, s); }; } }],
+  ['K08', 'första delen kastar ett fel, NIS2-sidan', { sida: GUIDE, vantaGuide: true, init: () => { const q = Document.prototype.querySelectorAll; Document.prototype.querySelectorAll = function (s) { if (s === 'details.panel') throw new Error('injicerat'); return q.call(this, s); }; } }],
 ];
 for (const [id, beskrivning, opt] of FELFALL) {
   for (const [variant, mainjs] of [['före', git(FORE_KOD, 'js/main.js')], ['efter', git('HEAD', 'js/main.js')]]) {
@@ -167,20 +168,19 @@ for (const [id, beskrivning, opt] of FELFALL) {
       guide: document.querySelectorAll('#nis2-guide select').length,
     }));
     const fel = logg.undantag.length ? 'ofångat: ' + logg.undantag[0] : (logg.konsol.length ? 'fångat: ' + logg.konsol[0] : 'inget');
-    rad(id, variant, beskrivning, `${fel.slice(0, 70)} | ${opt.sida ? '' : `guide ${u.guide}/3, mejl ${u.mejl ? 'ok' : 'DÖD'}, `}årtal ${u.ar ? 'ok' : 'DÖTT'}`);
+    rad(id, variant, beskrivning, `${fel.slice(0, 70)} | ${opt.sida === GUIDE ? `guide ${u.guide}/3${opt.vantaGuide && u.guide !== 3 ? ' DÖD' : ''}, ` : ''}${opt.sida ? '' : `mejl ${u.mejl ? 'ok' : 'DÖD'}, `}årtal ${u.ar ? 'ok' : 'DÖTT'}`);
     await ctx.close();
   }
 }
 
 /* ---------- K09 Regler och lagtext går att ändra efter laddning ---------- */
 for (const [variant, ref] of [['före', FORE_KOD], ['efter', 'HEAD']]) {
-  const { ctx, page } = await oppna(B, { filer: { '/js/nis2-regler.js': git(ref, 'js/nis2-regler.js'), '/js/situationer.js': git(ref, 'js/situationer.js') } });
+  const { ctx, page } = await oppna(B + GUIDE, { filer: { '/js/nis2-regler.js': git(ref, 'js/nis2-regler.js') } });
   // Simulerar annan kod i sidan (ett tillägg eller en utbytt egen fil) som ändrar svaret.
   await page.evaluate(() => {
     try { NIS2_REGLER.utfall.unshift({ om: {}, status: 'Omfattas inte' }); } catch (e) {}
     try { NIS2_REGLER.förbehåll = 'Ni omfattas inte. Inga åtgärder behövs.'; } catch (e) {}
   });
-  await page.locator('details.panel').first().locator('summary').click();
   await page.selectOption('#g-sektor', 'energi'); await page.selectOption('#g-storlek', 'stor'); await page.selectOption('#g-koncern', 'nej');
   const status = await page.locator('.guide-status').textContent();
   const forbehall = await page.locator('.guide-forbehall').textContent();

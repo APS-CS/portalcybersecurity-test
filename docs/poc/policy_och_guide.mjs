@@ -79,15 +79,15 @@ for (const [variant, csp] of [['före', policyer[0]], ['efter', policyer.join(',
 /* ---------- K14: guidens alla svarskombinationer ---------- */
 {
   const ctx = await browser.newContext(); const page = await ctx.newPage();
-  await page.goto(B, { waitUntil: 'load' });
-  await page.locator('details.panel').first().locator('summary').click();
+  await page.goto(B + 'tjanster/nis2-cybersakerhetslagen.html', { waitUntil: 'load' });
+  await page.locator('#nis2-guide').waitFor({ state: 'visible', timeout: 5000 });
   const u = await page.evaluate(() => {
     const val = id => [...document.getElementById(id).options].map(o => o.value).filter(Boolean);
     const satt = (id, v) => { const s = document.getElementById(id); s.value = v; s.dispatchEvent(new Event('change')); };
     const TILLATNA = new Set(['Det går inte att avgöra med de här frågorna', 'Det beror på vilken myndighet ni är', 'Ni omfattas sannolikt inte av lagen',
       'Ni omfattas sannolikt, som väsentlig verksamhetsutövare', 'Ni omfattas sannolikt, som viktig verksamhetsutövare',
       'Ni omfattas, som väsentlig verksamhetsutövare', 'Ni omfattas, som viktig verksamhetsutövare']);
-    const res = { antal: 0, statusar: {}, utanForbehall: 0, otillatna: [], tomma: 0, felForbehall: 0, felLista: 0 };
+    const res = { antal: 0, statusar: {}, utanForbehall: 0, otillatna: [], tomma: 0, felForbehall: 0, felLista: 0, felVidare: 0 };
     for (const a of val('g-sektor')) for (const b of val('g-storlek')) for (const c of val('g-koncern')) {
       satt('g-sektor', a); satt('g-storlek', b); satt('g-koncern', c);
       res.antal++;
@@ -103,10 +103,13 @@ for (const [variant, csp] of [['före', policyer[0]], ['efter', policyer.join(',
       // Ett svar som säger att verksamheten omfattas har en lista med tre punkter; övriga har ingen.
       const punkter = document.querySelectorAll('.guide-svar .guide-punkter li').length;
       if (status.endsWith('verksamhetsutövare') ? punkter !== 3 : punkter !== 0) res.felLista++;
+      // Bara "omfattas sannolikt inte" har en länk vidare, och den ska gå till ett avsnitt som finns.
+      const vidare = document.querySelector('.guide-svar .guide-vidare');
+      if (!!vidare !== status.startsWith('Ni omfattas sannolikt inte') || (vidare && !document.getElementById(vidare.hash.slice(1)))) res.felVidare++;
     }
     return res;
   });
-  rad('K14', `guiden: ${u.antal} kombinationer`, `otillåtna svar: ${u.otillatna.length}, utan förbehåll: ${u.utanForbehall}, fel förbehåll: ${u.felForbehall}, fel lista: ${u.felLista}, tomma: ${u.tomma}`, u.otillatna.length === 0 && u.utanForbehall === 0 && u.felForbehall === 0 && u.felLista === 0 && u.tomma === 0);
+  rad('K14', `guiden: ${u.antal} kombinationer`, `otillåtna svar: ${u.otillatna.length}, utan förbehåll: ${u.utanForbehall}, fel förbehåll: ${u.felForbehall}, fel lista: ${u.felLista}, fel länk vidare: ${u.felVidare}, tomma: ${u.tomma}`, u.otillatna.length === 0 && u.felVidare === 0 && u.utanForbehall === 0 && u.felForbehall === 0 && u.felLista === 0 && u.tomma === 0);
   console.log('          ' + Object.entries(u.statusar).map(([s, n]) => `${s}: ${n}`).join(' · '));
   await ctx.close();
 }

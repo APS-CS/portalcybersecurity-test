@@ -241,7 +241,7 @@ kolumnen; proven körs i Chromium.
 
 | Funktion | Används till | Utan stöd | Provat |
 |---|---|---|---|
-| JavaScript | Paneler, guide, skiss, mejlförberedare, filter | Panelerna är `<details>` och går att öppna; skissen visar standardexemplet ur HTML; mejlknappen är en vanlig `mailto:`; delar som kräver skript döljs (`.kraver-js`) | `prioriteringar_tillstand.mjs`, del 6 |
+| JavaScript | Paneler, guide, skiss, mejlförberedare, filter | Panelerna är `<details>` och går att öppna; skissen visar standardexemplet ur HTML; mejlknappen är en vanlig `mailto:`; NIS2-guiden och andra delar som kräver skript döljs (`hidden`, `.kraver-js`) | `prioriteringar_tillstand.mjs`, del 6 |
 | HTTPS och HSTS | Krypterad förbindelse; webbläsaren går direkt till https | Första besöket kan gå över http och omdirigeras av servern | Med stöd: `server.sh` (F01, F16) och `--url`. Utan stöd: inte provat |
 | CSP nivå 3 och Trusted Types | Skydd mot inbäddad kod och HTML-skrivning | Skydden gäller inte, men inget i sajten beror på dem | Med stöd: `klientkod.mjs`, KTRL. Utan stöd: inte provat |
 | View Transitions | Rörelse när ordningen byts | Ändringen sker direkt, som vid reducerad rörelse; en avbruten övergång ger inget fel | `prioriteringar_tillstand.mjs`, del 4 och 5 |

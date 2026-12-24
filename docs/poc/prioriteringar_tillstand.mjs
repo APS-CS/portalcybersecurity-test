@@ -27,7 +27,7 @@ const ORD = ['', 'Mycket låg', 'Låg', 'Medel', 'Hög', 'Mycket hög'];
 const ADJ = ['', 'mycket låg', 'låg', 'medelhög', 'hög', 'mycket hög'];
 const L = ['a', 'b', 'c', 'd', 'e'];
 // Skissen och guiden står på var sin sida.
-const SKISS_FIL = 'tjanster/sakerhetsgenomgang.html', GUIDE_FIL = '';
+const SKISS_FIL = 'tjanster/sakerhetsgenomgang.html', GUIDE_FIL = 'tjanster/nis2-cybersakerhetslagen.html';
 
 const browser = await webblasare();
 let fel = 0;
@@ -121,8 +121,10 @@ function konsekvent(s, ex, sort) {
     await page.selectOption('#skiss-profil', ex.id);
     for (const sort of ['effekt', 'kostnad']) {
       await page.check(`input[name="sortering"][value="${sort}"]`);
-      await page.waitForTimeout(60);
-      const s = await las(page);
+      // Bytet sker i en övergång, som dröjer olika länge efter belastning. Vänta
+      // in ett helt läge i högst 3 s; kommer det aldrig faller kontrollen nedan.
+      let s = await las(page);
+      for (let v = 0; v < 60 && konsekvent(s, ex, sort).length; v++) { await page.waitForTimeout(50); s = await las(page); }
       antal++;
       konsekvent(s, ex, sort).forEach(b => brott.push(`${ex.id}/${sort}: ${b}`));
       // Punkterna: fem stycken, inom kartan och inte på varandra.
@@ -156,7 +158,6 @@ function konsekvent(s, ex, sort) {
   // Avlyssning: kan annan kod läsa besökarens svar i guiden?
   const { ctx, page } = await oppna({ sida: GUIDE_FIL });
   await page.evaluate(() => { window.__hort = []; document.addEventListener('kundsignal', h => window.__hort.push(h.detail && h.detail.skal)); });
-  await page.click('#val-1 summary');
   for (const [id, v] of [['g-sektor', 'vard'], ['g-storlek', 'medelstor'], ['g-koncern', 'nej']]) await page.selectOption('#' + id, v);
   const hort = await page.evaluate(() => window.__hort);
   rad('K18', 'annan kod lyssnar på besökarens svar i guiden', hort.length ? `HÖRDE ${hort.length}: ${String(hort[0]).slice(0, 60)}` : 'hör ingenting', VARIANT === 'före' || !hort.length);
@@ -223,16 +224,17 @@ function konsekvent(s, ex, sort) {
     page.on('console', m => { if (m.type() === 'error') logg.push('fångat ' + m.text().split('\n')[0]); });
     await page.route(B + 'js/main.js', r => r.fulfill({ contentType: 'text/javascript', body: MAIN }));
     await page.route(B + fil, r => r.fulfill({ contentType: 'text/javascript', body: kropp }));
-    await page.goto(B, { waitUntil: 'load' });
-    await page.click('#val-1 summary');
+    const guidefil = fil.includes('nis2');   // guiden och panelerna står på var sin sida
+    await page.goto(B + (guidefil ? GUIDE_FIL : ''), { waitUntil: 'load' });
     const fragor = await page.locator('#nis2-guide select').count();
     if (fragor) for (const [id, v] of [['g-sektor', 'energi'], ['g-storlek', 'stor'], ['g-koncern', 'nej']]) await page.selectOption('#' + id, v);
     await page.waitForTimeout(150);
     const u = await page.evaluate(() => ({ status: document.querySelector('.guide-status')?.textContent ?? null,
       boka: [...document.querySelectorAll('a[data-boka]')].filter(a => a.href.includes('subject=')).length }));
+    const synlig = guidefil && await page.locator('#nis2-guide').isVisible();
     // Godkänt: guiden svarar med en verklig status eller visas inte alls, bokningslänkarna är ifyllda och inget fel slipper ut.
-    const ok = (fragor === 0 || (u.status && u.status.trim())) && u.boka === 4 && logg.length === 0;
-    rad('K19', namn, `guide ${fragor}/3, svar ${u.status === null ? '–' : '"' + u.status + '"'}, bokningslänkar ${u.boka}/4${logg.length ? ', ' + logg[0].slice(0, 60) : ''}`, VARIANT === 'före' || ok);
+    const ok = (guidefil ? (fragor === 0 ? !synlig : u.status && u.status.trim()) : u.boka === 4) && logg.length === 0;
+    rad('K19', namn, `${guidefil ? `guide ${fragor}/3, synlig: ${synlig}, svar ${u.status === null ? '–' : '"' + u.status + '"'}` : `bokningslänkar ${u.boka}/4`}${logg.length ? ', ' + logg[0].slice(0, 60) : ''}`, VARIANT === 'före' || ok);
     await ctx.close();
   }
 }
@@ -373,6 +375,9 @@ for (const [b, exempel] of slag.slice(0, 8)) console.log(`          ${String(exe
     status: document.getElementById('skiss-status').textContent.startsWith('Störst effekt först: ' + document.querySelector('#prio-rader th').firstChild.nodeValue.trim() + ' görs först.'),
   }));
   rad('K21', 'utan JavaScript: skissen', `${s.antalDolda} skriptdelar dolda: ${s.dolda}, skissen ${s.rader} med statusrad: ${s.status}${logg.length ? ', ' + logg[0] : ''}`, s.antalDolda > 0 && s.dolda && s.rader === 'ABCDE' && s.status && logg.length === 0);
+  await page.goto(B + GUIDE_FIL, { waitUntil: 'load' });
+  const guideDold = !(await page.locator('#nis2-guide').isVisible());
+  rad('K21', 'utan JavaScript: NIS2-guiden', `dold: ${guideDold}`, guideDold);
   await page.goto(B, { waitUntil: 'load' });
   await page.click('#val-2 summary');
   const u = await page.evaluate(() => ({

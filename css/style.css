@@ -726,8 +726,11 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
 .panel-del p { color: var(--ink-2); margin: 0 0 .9rem; max-width: 26em; }
 .panel-del p a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .panel-del .kalla { font-size: .875rem; margin-top: -.5rem; }
-.guide { grid-column: 1 / -1; border-top: 1px solid var(--rule); padding-top: 2.25rem; }
-.guide p { color: var(--ink-2); margin: 0; max-width: 44em; }
+.guide {
+  margin: 2.5rem 0 0; padding: clamp(1.5rem, 3.5vw, 2.25rem);
+  background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); font-size: 1rem;
+}
+.guide p { color: var(--ink-2); margin: 0; }
 @media (max-width: 900px) {
   .panel-kropp { grid-template-columns: minmax(0, 1fr); padding-left: .25rem; }
   .panel summary { grid-template-columns: 2.5rem minmax(0, 1fr) auto; }
@@ -855,8 +858,9 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
 }
 
 /* ---------- NIS2-guiden ---------- */
-.guide-fragor { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem 1.75rem; margin-top: 2rem; }
-@media (max-width: 900px) { .guide-fragor { grid-template-columns: minmax(0, 1fr); } }
+.guide-fragor { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 1.75rem; margin-top: 2rem; }
+.guide-fragor > :first-child { grid-column: 1 / -1; }
+@media (max-width: 560px) { .guide-fragor { grid-template-columns: minmax(0, 1fr); } }
 .guide-svar { margin-top: 2.25rem; border-left: 4px solid var(--mark); padding: .25rem 0 .25rem 1.25rem; min-height: 5.5rem; }
 .guide-svar p { margin: 0 0 .5rem; }
 /* Svaret är en hel mening, därför mindre än en rubrik; förklaringen står under. */
