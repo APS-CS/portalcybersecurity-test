@@ -357,7 +357,5 @@ IMY ska stå kvar under den.
 **Avsnittet Underlag (`index.html`).** De tre åtagandena överst ("30 dagar",
 "Utan dröjsmål", "Era kanaler") är ordagranna meningar ur
 `leverantorsinfo.html`, och `--lokalt` kontrollerar att de fortfarande står
-där. Ändras en text ska den andra följa med.
-
-Planerat: en egen incidentsida (`incident.html`). När den finns läggs en länk
-sist i rutan: "Mer om vad ni gör vid en incident".
+där. Ändras en text ska den andra följa med. När det finns uppdrag som får
+nämnas läggs en del "Referenser" till under åtagandena.
