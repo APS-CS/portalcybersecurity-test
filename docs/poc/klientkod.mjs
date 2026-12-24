@@ -150,9 +150,9 @@ for (const [variant, mainjs] of [['före', git(FORE_SAMMANSLAGNING, 'js/main.js'
   await ctx.close();
 }
 
-/* ---------- K06–K08 Ett fel i en del stoppar resten ---------- */
+/* ---------- K07–K08 Ett fel i en del stoppar resten ----------
+   K06 (spärrad rityta) utgick när ritytan under Arbetssätt togs bort. */
 const FELFALL = [
-  ['K06', 'ritytan ger null (getContext)', { init: () => { HTMLCanvasElement.prototype.getContext = () => null; } }],
   ['K07', 'regelfilen har fel form (sektorer: null)', { filer: { '/js/nis2-regler.js': 'const NIS2_REGLER = { verifierad: true, sektorer: null };' } }],
   ['K07', 'prioriteringsfilen har fel form (exempel: null)', { filer: { '/js/prioriteringar.js': 'const PRIORITERINGAR = { standard: "grund", exempel: null };' } }],
   ['K08', 'första delen kastar ett fel', { init: () => { const q = Document.prototype.querySelectorAll; Document.prototype.querySelectorAll = function (s) { if (s === 'details.panel') throw new Error('injicerat'); return q.call(this, s); }; } }],

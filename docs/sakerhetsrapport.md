@@ -888,6 +888,8 @@ K06  efter  inget                                                         | guid
 
 **Åtgärd.** `if (!ctx) { return; }`.
 
+**Efterhand.** Rullberättelsen och ritytan togs bort den 24 december 2026. Raden K06 finns därför inte längre i `klientkod.mjs`.
+
 **Återskapa.** I rigg B låter `klientkod.mjs`, rad K06, `HTMLCanvasElement.prototype.getContext` returnera `null` före alla skript. Sårbart: `Cannot read properties of null`, och efterföljande delar dör. Härdat: rullberättelsen hoppar över ritningen och resten fungerar.
 
 ---

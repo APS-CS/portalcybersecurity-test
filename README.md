@@ -245,7 +245,6 @@ kolumnen; proven körs i Chromium.
 | View Transitions | Rörelse när ordningen byts | Ändringen sker direkt, som vid reducerad rörelse; en avbruten övergång ger inget fel | `prioriteringar_tillstand.mjs`, del 4 och 5 |
 | `IntersectionObserver` | Menyn markerar aktuell sektion; skissen byter exempel tyst när den inte syns | Ingen markering i menyn; skissen räknas som osynlig tills besökaren rör vid den | Inte provat |
 | Unicode-egenskaper i reguljära uttryck (`\p{…}`) | `ren()` i mejlförberedaren | En uppräknad lista för tecken i BMP | `fuzz_ren.mjs` med `RESERV=1` |
-| `<canvas>` 2D | Rullberättelsen | Bara texten visas | `klientkod.mjs`, K06 |
 | `prefers-reduced-motion` | Ingen rörelse | – | `prioriteringar_tillstand.mjs`, del 4 |
 
 Datafilerna (`js/situationer.js`, `js/nis2-regler.js`, `js/prioriteringar.js`)

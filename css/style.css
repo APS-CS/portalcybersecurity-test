@@ -337,9 +337,11 @@ section { padding: var(--section) 0; }
 .tjanst .tjanst-mer { margin-top: 1rem; }
 
 /* ===================== ARBETSSÄTT ===================== */
-.princip { border-top: 2px solid var(--ink); padding-top: 1rem; }
-.princip h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; letter-spacing: 0; margin-bottom: .4rem; }
-.princip p { color: var(--ink-2); margin: 0; }
+.principer { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.75rem clamp(2rem, 4vw, 4rem); }
+.princip { border-top: 2px solid var(--ink); padding-top: 1.5rem; }
+.princip h3 { font-size: clamp(1.45rem, 1.2rem + .9vw, 1.9rem); margin-bottom: .75rem; }
+.princip p { color: var(--ink-2); font-size: clamp(1.05rem, 1rem + .25vw, 1.15rem); margin: 0; max-width: 26em; }
+@media (max-width: 800px) { .principer { grid-template-columns: minmax(0, 1fr); } }
 
 /* Prioriteringsskissen: "det viktigaste först" som något man kan pröva. */
 .skiss {
@@ -859,7 +861,6 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
   .nav-links a { font-size: .95rem; }
   .header-akut { order: 0; flex: none; border-bottom: 0; font-size: .9rem; }
   .header-cta { min-height: var(--tap); padding: .4em .9em; font-size: .9rem; }
-  .rull .rull-bild { top: var(--header-h); }   /* under sidhuvudet, inte bakom */
 }
 @media (max-height: 480px) and (orientation: landscape) and (min-width: 721px) and (max-width: 790px) {
   .header-inner, .nav-links { column-gap: .6rem; }
@@ -882,42 +883,14 @@ body[data-base="../"] .prose > p:first-of-type::first-letter {
 }
 
 /* =================================================================
-   ARBETSSÄTT: jätterubrik och rullberättelse
-   "Tydligt, prioriterat och utan genvägar" som något man ser: punkter
-   går från oreda till rader, sorteras och får stöd av raka linjer.
-   Ritytan styrs av js/main.js. Utan skript och utan rörelse står
-   texten kvar i vanlig följd.
+   ARBETSSÄTT: jätterubrik
+   Orden stryks under i tur och ordning när rubriken rullas in.
    ================================================================= */
 .jatte { font-size: clamp(2.4rem, 1rem + 6.5vw, 6.5rem); line-height: 1; letter-spacing: -.025em; max-width: 12em; margin-bottom: clamp(2.5rem, 6vw, 5rem); }
 .jatte span {
   background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 100% / 100% .06em;
   padding-bottom: .04em;
 }
-
-/* ===================== RULLBERÄTTELSE ===================== */
-.rull { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem clamp(2.5rem, 6vw, 6rem); align-items: start; }
-.rull-bild { position: sticky; top: calc(var(--header-h) + 2rem); }
-.rull-yta { display: block; width: 100%; max-width: 560px; height: auto; aspect-ratio: 1; }
-.rull-steg { list-style: none; margin: 0; padding: 0; }
-.rull-steg .princip {
-  min-height: 62vh; display: flex; flex-direction: column; justify-content: center;
-  border-top: 0; border-left: 4px solid var(--rule); padding: 0 0 0 clamp(1.25rem, 3vw, 2.5rem);
-  transition: border-color .3s ease;
-}
-.rull-steg .princip.aktiv { border-left-color: var(--mark); }
-.rull-steg .princip h3 { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.7rem, 1.2rem + 2vw, 2.8rem); letter-spacing: -.01em; margin-bottom: .75rem; }
-.rull-steg .princip p { font-size: clamp(1.1rem, 1rem + .5vw, 1.35rem); max-width: 24em; }
-@media (max-width: 900px) {
-  .rull { grid-template-columns: minmax(0, 1fr); }
-  .rull-bild { top: 0; z-index: 2; background: var(--bg-alt); padding: .5rem 0; }
-  .rull-yta { max-width: none; width: auto; height: 30vh; margin-inline: auto; }
-  .rull-steg .princip { min-height: max(32vh, 14rem); }   /* rem-golvet: luft även när telefonen ligger ned */
-}
-@media (scripting: none) {
-  .rull { grid-template-columns: minmax(0, 1fr); }
-  .rull-steg .princip { min-height: 0; padding-block: 1.25rem; }
-}
-
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) and (min-height: 620px) {
